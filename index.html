@@ -17,13 +17,13 @@
     <meta property="og:title" content="Hoppy Music — Festival & Sessions musicales à Louvres (Val d'Oise)">
     <meta property="og:description" content="Concerts éclectiques, artistes locaux et bières artisanales : le Hoppy Music Festival et les Hoppy Music Sessions à Louvres, dans le Val d'Oise.">
     <meta property="og:url" content="https://hoppymusic.fr/">
-    <meta property="og:image" content="https://hoppymusic.fr/assets/images/events/festival-2026/affiche.jpg">
+    <meta property="og:image" content="https://hoppymusic.fr/assets/images/events/session-2026-jazz/affiche.jpg">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Hoppy Music — Festival & Sessions musicales à Louvres (Val d'Oise)">
     <meta name="twitter:description" content="Concerts éclectiques, artistes locaux et bières artisanales : le Hoppy Music Festival et les Hoppy Music Sessions à Louvres, dans le Val d'Oise.">
-    <meta name="twitter:image" content="https://hoppymusic.fr/assets/images/events/festival-2026/affiche.jpg">
+    <meta name="twitter:image" content="https://hoppymusic.fr/assets/images/events/session-2026-jazz/affiche.jpg">
 
     <link rel="icon" type="image/png" href="assets/images/symbole_hoppy_music.png">
     <link rel="preload" as="image" href="assets/images/events/festival-2024/4.jpg" fetchpriority="high">
@@ -59,28 +59,28 @@
     {
         "@context": "https://schema.org",
         "@type": "MusicEvent",
-        "name": "Hoppy Music Festival — 2ᵉ édition",
-        "startDate": "2026-09-12T15:00:00+02:00",
-        "endDate": "2026-09-13T02:00:00+02:00",
+        "name": "Hoppy Music Session — Édition Jazz",
+        "startDate": "2026-11-21T17:00:00+01:00",
+        "endDate": "2026-11-22T01:00:00+01:00",
         "eventStatus": "https://schema.org/EventScheduled",
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
         "location": {
             "@type": "Place",
-            "name": "Louvres",
+            "name": "Espace Culturel Bernard Dague",
             "address": {
                 "@type": "PostalAddress",
-                "streetAddress": "6 rue du 8 Mai 1945",
+                "streetAddress": "4 rue du 8 Mai 1945",
                 "addressLocality": "Louvres",
                 "postalCode": "95380",
                 "addressRegion": "Val d'Oise",
                 "addressCountry": "FR"
             }
         },
-        "image": ["https://hoppymusic.fr/assets/images/events/festival-2026/affiche.jpg"],
-        "description": "Le Hoppy Music Festival revient pour sa 2ᵉ édition à Louvres : artistes locaux, bières artisanales, foodtrucks, village d'artisans et animations familiales.",
+        "image": ["https://hoppymusic.fr/assets/images/events/session-2026-jazz/affiche.jpg"],
+        "description": "Hoppy Music Session édition Jazz à Louvres : concerts, foodtruck et bières artisanales. Entrée 5€, gratuit pour les moins de 18 ans.",
         "offers": {
             "@type": "Offer",
-            "url": "https://fb.me/e/68LZyV0mZ",
+            "url": "https://www.helloasso.com/associations/culture-louvres-et-alentours/evenements/hoppy-music-session-jazz",
             "price": "5",
             "priceCurrency": "EUR",
             "availability": "https://schema.org/InStock"
@@ -520,6 +520,10 @@
             margin-bottom: var(--space-xl);
         }
 
+        .hero-next-info {
+            margin-bottom: var(--space-md);
+        }
+
         .hero-next {
             display: inline-flex;
             align-items: center;
@@ -882,6 +886,12 @@
             margin-bottom: 2px;
         }
 
+        .festival-header h2 .session-word {
+            font-family: var(--font-session);
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
         .festival-partners {
             font-size: 13px;
             color: var(--color-text-secondary);
@@ -1050,6 +1060,10 @@
             transition: transform var(--transition-slow);
         }
 
+        .session-photos img.poster-top {
+            object-position: center 2%;
+        }
+
         .session-photos:hover img {
             transform: scale(1.04);
         }
@@ -1076,6 +1090,11 @@
         .session-card-text {
             font-size: 14px;
             color: var(--color-text-secondary);
+        }
+
+        .session-card-text a {
+            color: var(--color-text);
+            font-weight: 700;
         }
 
         .session-badge-status {
@@ -1571,17 +1590,41 @@
                 <canvas id="heroLogoCanvas" class="hero-logo-canvas" aria-hidden="true"></canvas>
             </div>
             <h1 class="hero-baseline">Musiques éclectiques, artistes locaux et bières artisanales à Louvres, Val d'Oise</h1>
-            <a href="#festival" class="hero-next">
-                <span>
-                    <span class="hero-next-tag">Prochain rendez-vous</span><br>
-                    <span class="hero-next-title">Hoppy Music Festival — 12 septembre 2026</span>
-                </span>
+            <p class="hero-next-info">
+                <span class="hero-next-tag">Prochain rendez-vous</span><br>
+                <span class="hero-next-title">Hoppy Music Session Jazz — 21 novembre 2026</span>
+            </p>
+            <a href="https://www.helloasso.com/associations/culture-louvres-et-alentours/evenements/hoppy-music-session-jazz" target="_blank" class="hero-next">
+                <span class="hero-next-title">Billetterie</span>
             </a>
         </div>
         <div class="scroll-indicator">
             <svg fill="none" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
             </svg>
+        </div>
+    </section>
+
+    <!-- PROCHAIN ÉVÉNEMENT — SESSION JAZZ -->
+    <section class="festival-section section-shadow-top section-shadow-bottom" id="jazz">
+        <div class="festival-wrap">
+            <div class="festival-header">
+                <img src="assets/images/events/session-2026-jazz/affiche.jpg" alt="Affiche Hoppy Music Session édition Jazz — 21 novembre 2026" class="festival-poster reveal" width="1000" height="1415">
+                <div class="reveal reveal-delay-1">
+                    <p class="festival-edition-tag">Prochain rendez-vous — Session #4</p>
+                    <h2>Hoppy Music <span class="session-word">Session</span> Jazz</h2>
+                    <p>Une soirée jazz à Louvres : concerts, foodtruck et bières artisanales. Passez quand vous voulez, restez autant que vous voulez !</p>
+                    <ul class="festival-infos">
+                        <li>📅 Samedi 21 novembre 2026 — 17h → 1h</li>
+                        <li>🎟️ Entrée 5€ — gratuit pour les moins de 18 ans</li>
+                        <li>📍 Espace Culturel Bernard Dague, 4 rue du 8 Mai 1945, 95380 Louvres</li>
+                    </ul>
+                    <div class="festival-cta">
+                        <a href="https://www.helloasso.com/associations/culture-louvres-et-alentours/evenements/hoppy-music-session-jazz" target="_blank" class="btn-primary">Réserver ma place</a>
+                        <a href="#sessions" class="btn-secondary">Les Sessions</a>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -1597,13 +1640,13 @@
                 <p class="concept-card-tag">Format intimiste — plusieurs fois par an</p>
                 <h3>Hoppy Music <span class="session-word">Session</span></h3>
                 <p>Des soirées plus intimistes, dans des lieux qui changent à chaque fois : bar, brasserie, gymnase... Chaque Session a sa propre thématique, son ambiance, sa programmation. Souvent gratuites ou accessibles, toujours conviviales.</p>
-                <span class="concept-meta">4 éditions — dont 1 à venir</span>
+                <span class="concept-meta">Prochaine : Session Jazz — 21 novembre 2026</span>
             </div>
             <div class="concept-card festival split-right">
                 <p class="concept-card-tag">Format annuel — le grand rendez-vous</p>
                 <h3>Hoppy Music Festival</h3>
                 <p>Le rendez-vous annuel à Louvres : plusieurs scènes, une programmation complète, un village d'artisans, des foodtrucks, et bien sûr des bières artisanales. Une journée entière dédiée à la musique locale et à la convivialité.</p>
-                <span class="concept-meta">2ᵉ édition — 12 septembre 2026</span>
+                <span class="concept-meta">2 éditions — rendez-vous en 2027</span>
             </div>
         </div>
         <p class="concept-footnote reveal">
@@ -1618,23 +1661,21 @@
             <div class="festival-header">
                 <img src="assets/images/events/festival-2026/affiche.jpg" alt="Affiche Hoppy Music Festival 2026" class="festival-poster reveal" loading="lazy" width="672" height="950">
                 <div class="reveal reveal-delay-1">
-                    <p class="festival-edition-tag">2ᵉ édition</p>
+                    <p class="festival-edition-tag">2ᵉ édition — merci à tous !</p>
                     <h2>Hoppy Music Festival</h2>
-                    <p>Une journée placée sous le signe de la musique, de la convivialité et des découvertes : artistes locaux, bières artisanales, foodtrucks, artisans et animations pour toute la famille.</p>
+                    <p>Une journée placée sous le signe de la musique, de la convivialité et des découvertes : artistes locaux, bières artisanales, foodtrucks, artisans et animations pour toute la famille. Merci d'être venus si nombreux — rendez-vous en 2027 pour la 3ᵉ édition !</p>
                     <ul class="festival-infos">
-                        <li>📅 Samedi 12 septembre 2026 — 15h → 2h</li>
-                        <li>🎟️ Gratuit jusqu'à 18h, puis 5€</li>
+                        <li>📅 Samedi 12 septembre 2026</li>
                         <li>📍 6 rue du 8 Mai 1945, 95380 Louvres</li>
                     </ul>
                     <div class="festival-cta">
-                        <a href="https://fb.me/e/68LZyV0mZ" target="_blank" class="btn-primary">Voir l'événement Facebook</a>
-                        <a href="#soutien" class="btn-secondary">Soutenir le festival</a>
+                        <a href="#soutien" class="btn-primary">Soutenir le festival</a>
                     </div>
                 </div>
             </div>
 
             <div class="festival-block reveal">
-                <h3>Line-up 2026</h3>
+                <h3>Ils étaient sur scène en 2026</h3>
                 <div class="lineup-grid">
                     <div class="lineup-item"><span class="lineup-name">A Lady Music</span><span class="lineup-style">Mélodies envoûtantes</span></div>
                     <div class="lineup-item"><span class="lineup-name">Marcelle Julien Off</span><span class="lineup-style">Pop française</span></div>
@@ -1647,7 +1688,7 @@
             </div>
 
             <div class="festival-block reveal">
-                <h3>Sur place</h3>
+                <h3>Sur place en 2026</h3>
                 <div class="onsite-grid">
                     <div class="onsite-item"><strong>Foodtrucks</strong>Jetlagfood · Baraccras</div>
                     <div class="onsite-item"><strong>Brasserie</strong>Brasserie d'Orville</div>
@@ -1664,10 +1705,8 @@
                 <div class="merch-card">
                     <img src="assets/images/t-shirt.jpg" alt="T-shirt officiel Hoppy Music Festival 2026" loading="lazy" width="525" height="700">
                     <div>
-                        <p class="merch-price">18€</p>
-                        <p>Précommandez votre t-shirt édition Hoppy Music Festival. Une seule et même grande commande sera passée à la fin de l'événement : votre t-shirt vous sera remis en main propre par l'équipe, quelques semaines après le festival.</p>
-                        <p class="merch-note">Précommande uniquement — places limitées, on ne réimprime pas après coup !</p>
-                        <a href="https://www.helloasso.com/associations/culture-louvres-et-alentours/boutiques/pre-commande-t-shirt" target="_blank" class="btn-primary">Précommander mon t-shirt</a>
+                        <p>Envie du t-shirt édition Hoppy Music Festival ? Contactez-nous, on vous dit comment en récupérer un.</p>
+                        <a href="#" class="btn-primary email-link">Nous contacter pour un t-shirt</a>
                     </div>
                 </div>
             </div>
@@ -1735,14 +1774,14 @@
 
                 <div class="session-card upcoming reveal reveal-delay-3">
                     <div class="session-photos" data-gallery="jazz2026">
-                        <img src="assets/images/affiche_standard.jpg" alt="Hoppy Music Session #4 — Jazz" loading="lazy">
+                        <img src="assets/images/events/session-2026-jazz/affiche.jpg" alt="Hoppy Music Session #4 — Jazz" class="poster-top" loading="lazy">
                     </div>
                     <div class="session-card-content">
                         <span class="hop-badge"><img src="assets/images/symbole_hoppy_music.png" alt=""></span>
                         <span class="session-badge-status">À venir — Session #4</span>
                         <h3 class="session-card-title">Session Jazz</h3>
-                        <p class="session-card-meta">21 novembre 2026</p>
-                        <p class="session-card-text">Programmation complète bientôt disponible — restez connectés sur Instagram et Facebook.</p>
+                        <p class="session-card-meta">21 novembre 2026, 17h → 1h — Espace Culturel Bernard Dague, Louvres</p>
+                        <p class="session-card-text">Concerts jazz, foodtruck et bières artisanales. Entrée 5€, gratuit pour les moins de 18 ans. <a href="https://www.helloasso.com/associations/culture-louvres-et-alentours/evenements/hoppy-music-session-jazz" target="_blank">Réserver ma place →</a></p>
                     </div>
                 </div>
 
@@ -1925,7 +1964,7 @@
                 'assets/images/events/session-2026-roller/6.jpg'
             ],
             jazz2026: [
-                'assets/images/affiche_standard.jpg'
+                'assets/images/events/session-2026-jazz/affiche.jpg'
             ]
         };
 
