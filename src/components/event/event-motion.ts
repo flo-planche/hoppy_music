@@ -59,7 +59,7 @@ onPage('[data-event-page]', root => {
     if (!motion) return;
     root.classList.add('is-armed');
     // Arrivée depuis une carte : la photo s'agrandit d'abord (motion.css), le texte suit.
-    const lag = document.documentElement.dataset.vt === 'to-detail' ? 0.4 : 0;
+    const lag = document.documentElement.dataset.vt === 'to-detail' ? 0.3 : 0;
 
     // 1. Hero : titre ligne par ligne derrière un masque, puis le mot « Session » au feutre.
     const title = root.querySelector<HTMLElement>('[data-ev-title]');
