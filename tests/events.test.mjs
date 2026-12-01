@@ -109,12 +109,15 @@ test('Données réelles valides', () => {
 });
 
 test('Empreinte des états (scripts/state-hash.mjs) : change quand Jazz se termine, stable sinon', async () => {
-  const { computeStates, stateHash } = await import('../scripts/state-hash.mjs');
-  const h = iso => stateHash(computeStates(events, at(iso)));
+  const { computeStates, stateHash, monthBeat } = await import('../scripts/state-hash.mjs');
+  const h = iso => stateHash(computeStates(events, at(iso)), monthBeat(at(iso)));
   assert.equal(h('2026-11-21T10:00:00+01:00'), h('2026-11-21T16:59:00+01:00'));
   assert.notEqual(h('2026-11-21T16:59:00+01:00'), h('2026-11-21T17:00:00+01:00'));
   assert.notEqual(h('2026-11-22T00:59:00+01:00'), h('2026-11-22T01:00:00+01:00'));
   assert.equal(h('2026-12-01T12:00:00+01:00'), h('2026-12-15T12:00:00+01:00'));
+  // Battement mensuel (heure de Paris) : au moins un commit par mois, et au passage d'année.
+  assert.notEqual(h('2026-12-31T23:59:00+01:00'), h('2027-01-01T00:00:00+01:00'));
+  assert.equal(monthBeat(at('2026-11-30T23:30:00Z')), '2026-12');
   const jazzState = computeStates(events, at('2026-11-21T16:59:00+01:00')).find(s => s.id === jazz.id);
   assert.deepEqual(jazzState, { id: jazz.id, temporal: 'upcoming', ticket: 'open' });
 });
