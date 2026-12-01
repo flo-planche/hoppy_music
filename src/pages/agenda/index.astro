@@ -74,7 +74,7 @@ const allKinds = kinds([...upcoming, ...announced, ...cancelled, ...archives]);
                             <p class="ag-empty-big">Aucune date n'est confirmée pour le moment.</p>
                             <div class="ag-empty-text">
                                 <p>{announcedFestival
-                                    ? `La ${announcedFestival.shortTitle} du Hoppy Music Festival est annoncée pour ${announcedFestival.announcedYear} : sa date et sa programmation seront publiées ici dès leur confirmation.`
+                                    ? `La ${announcedFestival.shortTitle} du Hoppy Music Festival est annoncée pour ${announcedFestival.announcedYear} : sa date et sa programmation seront publiées sur cette page dès leur confirmation.`
                                     : 'Les prochains concerts seront publiés ici dès leur confirmation.'}</p>
                                 <p>Les annonces passent aussi par <SocialLinks />.</p>
                                 {lastHeld && <p class="ag-empty-last">La dernière soirée : <a href={c.path(lastHeld)}>{c.plainName(lastHeld)}</a>, {c.dateText(lastHeld).toLowerCase()}.</p>}
