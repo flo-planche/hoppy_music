@@ -1,0 +1,61 @@
+---
+// Programmation en grandes lignes : nom, style, créneau, présentation, Instagram (si cité
+// par l'organisateur) et lien vers les photos de l'artiste dans la galerie.
+// Sur desktop, la première photo de l'artiste suit le pointeur (event-motion.ts).
+import type { HoppyEvent } from '../../lib/types';
+import type { PhotoGroup } from './view';
+
+interface Props {
+  event: HoppyEvent;
+  past: boolean;
+  groups: PhotoGroup[];
+}
+const { event: e, past, groups } = Astro.props;
+const performers = e.performers || [];
+const fem = e.kind === 'session';
+const title = past ? (fem ? 'Ils étaient sur scène' : `Ils étaient sur scène en ${e.startDate?.slice(0, 4)}`) : 'Programmation';
+const groupOf = (name: string) => groups.find(g => g.performer && g.performer.name.toLowerCase() === name.toLowerCase());
+const photoWord = (n: number) => (n > 1 ? `Voir les ${n} photos` : 'Voir la photo');
+---
+{performers.length > 0 && (
+    <section class="ev-section ev-lineup" aria-labelledby="ev-lineup-title">
+        <div class="ev-wrap">
+            <h2 class="ev-h2" id="ev-lineup-title" data-ev-lines>{title}</h2>
+            <ul class="ev-acts">
+                {performers.map(p => {
+                    const g = groupOf(p.name);
+                    const thumb = g?.photos[0];
+                    return (
+                        <li class:list={['ev-act', { 'is-handle': p.name.startsWith('@') }]} data-photo={thumb ? (thumb.src800 || thumb.src) : undefined}>
+                            <h3 class="ev-act-name">
+                                {p.instagram
+                                    ? <a href={p.instagram} target="_blank" rel="noopener" aria-label={`${p.name} sur Instagram (nouvel onglet)`}>{p.name}</a>
+                                    : <span>{p.name}</span>}
+                            </h3>
+                            {(p.style || p.slot) && (
+                                <p class="ev-act-meta">
+                                    {p.style && <span>{p.style}</span>}
+                                    {p.slot && <span class="ev-act-slot">{p.slot}</span>}
+                                </p>
+                            )}
+                            {p.description && <p class="ev-act-desc">{p.description}</p>}
+                            {(p.instagram || g) && (
+                                <p class="ev-act-links">
+                                    {p.instagram && <a href={p.instagram} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">Instagram</a>}
+                                    {g && (
+                                        <a href={`#${g.id}`} class="ev-act-photos">
+                                            <span class="ev-act-strip" aria-hidden="true">
+                                                {g.photos.slice(0, 3).map(ph => <img src={ph.src800 || ph.src} alt="" width="56" height="70" loading="lazy" decoding="async">)}
+                                            </span>
+                                            <span>{photoWord(g.photos.length)}</span>
+                                        </a>
+                                    )}
+                                </p>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    </section>
+)}

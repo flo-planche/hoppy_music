@@ -1,0 +1,52 @@
+---
+// Autres éditions du même format, en cartes photo, dans l'ordre chronologique. Au clic, la
+// photo reçoit « event-<slug> » (event-motion.ts) et devient le hero de la page visée ; le nom
+// n'est pas posé d'avance, sinon les cartes du hub s'envoleraient vers le bas de cette page.
+import { getSite } from '../../lib/data.mjs';
+import { hasPage, formatDateShort } from '../../lib/events.mjs';
+import { srcset } from '../../lib/images.mjs';
+import type { HoppyEvent } from '../../lib/types';
+
+interface Props { event: HoppyEvent }
+const { event: e } = Astro.props;
+const c = getSite();
+const fem = e.kind === 'session';
+const all: HoppyEvent[] = c.lists.published().filter((o: HoppyEvent) => o.kind === e.kind && hasPage(o));
+const i = all.findIndex(o => o.id === e.id);
+const others = all.filter(o => o.id !== e.id);
+const relation = (o: HoppyEvent) => {
+  const j = all.findIndex(x => x.id === o.id);
+  if (j === i - 1) return 'Précédente';
+  if (j === i + 1) return 'Suivante';
+  return null;
+};
+const title = fem ? 'Les autres Sessions' : 'Les autres éditions';
+---
+{others.length > 0 && (
+    <section class="ev-section ev-others" aria-labelledby="ev-others-title">
+        <div class="ev-wrap">
+            <h2 class="ev-h2" id="ev-others-title" data-ev-lines>{title}</h2>
+            <ul class:list={['ev-cards', { 'is-single': others.length === 1 }]}>
+                {others.map(o => {
+                    const p = c.heroPhoto(o);
+                    const rel = relation(o);
+                    return (
+                        <li class="ev-card" data-vt-card>
+                            <a href={c.path(o)} class="ev-card-link">
+                                <div class="ev-card-media">
+                                    <img src={p.src800 || p.src} srcset={srcset(p)} sizes="(max-width: 640px) 85vw, 34vw" width={p.width} height={p.height} alt="" loading="lazy" decoding="async" data-vt-name={`event-${o.slug}`}>
+                                    {rel && <span class="ev-card-rel">{rel}<span class="visually-hidden">{fem ? ' Session' : ' édition'}</span></span>}
+                                </div>
+                                <div class="ev-card-body">
+                                    <p class="ev-card-kicker">{c.statusLabel(o)}</p>
+                                    <h3 class="ev-card-title">{fem ? (o.shortTitle || c.theme(o)) : o.title}</h3>
+                                    <p class="ev-card-meta">{formatDateShort(o)}{o.venue ? `, ${c.placeShort(o)}` : ''}</p>
+                                </div>
+                            </a>
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    </section>
+)}

@@ -1,0 +1,66 @@
+---
+// Fin de page selon l'état : billetterie ouverte → réservation ; complet / annulé / reporté /
+// pas encore en vente → l'état et l'agenda ; archive → le prochain rendez-vous publié.
+import SocialLinks from '../SocialLinks.astro';
+import { getSite } from '../../lib/data.mjs';
+import { srcset } from '../../lib/images.mjs';
+import type { HoppyEvent } from '../../lib/types';
+import type { ViewState } from './view';
+
+interface Props { event: HoppyEvent; state: ViewState }
+const { event: e, state } = Astro.props;
+const c = getSite();
+const fem = e.kind === 'session';
+const ticket = c.ticketLink(e);
+const hub = fem ? { path: '/sessions/', label: 'Toutes les Sessions' } : { path: '/festival/', label: 'Toutes les éditions' };
+const next: HoppyEvent | undefined = c.lists.upcoming().find((o: HoppyEvent) => o.id !== e.id);
+const announced: HoppyEvent | undefined = c.lists.announced().find((o: HoppyEvent) => o.id !== e.id);
+const nextPhoto = next ? c.heroPhoto(next) : null;
+const closed = !ticket && state !== 'past';
+---
+<section class:list={['ev-section', 'ev-end', `ev-end--${ticket ? 'open' : state}`]} aria-labelledby="ev-end-title">
+    <div class="ev-wrap">
+        {ticket ? (
+            <div class="ev-end-ticket" data-hide-after={ticket.hideAfter}>
+                <h2 class="ev-end-title" id="ev-end-title" data-ev-lines>{e.priceText || 'Billetterie ouverte'}</h2>
+                <p class="ev-end-line">{c.dateLine(e)}{e.venue ? `, ${c.placeShort(e)}` : ''}</p>
+                <p class="ev-end-actions">
+                    <a href={ticket.href} target="_blank" rel="noopener" class="btn-primary ev-btn-big" data-hide-after={ticket.hideAfter}>Réserver ma place<span class="visually-hidden"> (HelloAsso, nouvel onglet)</span></a>
+                    <a href={hub.path} class="btn-secondary">{hub.label}</a>
+                </p>
+            </div>
+        ) : closed ? (
+            <div>
+                <h2 class="ev-end-title" id="ev-end-title" data-ev-lines>{c.ticketText(e)}</h2>
+                <p class="ev-end-line">Les autres dates sont dans l'agenda, les annonces sur <SocialLinks />.</p>
+                <p class="ev-end-actions">
+                    <a href="/agenda/" class="btn-primary">Prochaines dates</a>
+                    <a href={hub.path} class="btn-secondary">{hub.label}</a>
+                </p>
+            </div>
+        ) : (
+            <div class="ev-end-next">
+                <div>
+                    <h2 class="ev-end-title" id="ev-end-title" data-ev-lines>Prochain rendez-vous</h2>
+                    {next ? (
+                        <p class="ev-end-line"><a href={c.path(next)}>{next.title}</a><br>{c.dateLine(next)}{next.venue ? `, ${c.placeShort(next)}` : ''}</p>
+                    ) : announced ? (
+                        <p class="ev-end-line"><strong>{announced.title}</strong><br>{announced.description || 'Date à venir.'}</p>
+                    ) : (
+                        <p class="ev-end-line">La prochaine date sera publiée dans l'agenda.</p>
+                    )}
+                    <p class="ev-end-line ev-end-social">Les annonces passent aussi par <SocialLinks />.</p>
+                    <p class="ev-end-actions">
+                        <a href="/agenda/" class="btn-primary">Voir l'agenda</a>
+                        <a href={hub.path} class="btn-secondary">{hub.label}</a>
+                    </p>
+                </div>
+                {next && nextPhoto && (
+                    <a class="ev-end-photo" href={c.path(next)} tabindex="-1" aria-hidden="true">
+                        <img src={nextPhoto.src800 || nextPhoto.src} srcset={srcset(nextPhoto)} sizes="(max-width: 1024px) 90vw, 40vw" width={nextPhoto.width} height={nextPhoto.height} alt="" loading="lazy" decoding="async">
+                    </a>
+                )}
+            </div>
+        )}
+    </div>
+</section>
