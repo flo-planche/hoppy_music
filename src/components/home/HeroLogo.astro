@@ -1,8 +1,9 @@
 ---
 // Logo de l'accueil. Sans JS, sans WebGL ou avec « réduire les animations » : le SVG.
-// Sinon, nuage de particules aux couleurs du houblon (Three.js 0.160.0, jsDelivr) :
-// les points se rassemblent en logo à l'arrivée, puis se dispersent quand le hero
-// quitte l'écran. La boucle s'arrête hors écran et onglet caché.
+// Sinon, particules aux couleurs du houblon (Three.js 0.160.0, jsDelivr) : une poussière
+// de scène occupe tout le hero, se rassemble en logo exactement à la place du SVG, réagit
+// au pointeur (desktop) et se disperse quand on fait défiler. Le canvas couvre le hero
+// entier (rien n'est rogné) ; tout le mouvement est calculé dans le vertex shader.
 ---
 <div class="hm-logo" id="hmLogo">
     <img src="/assets/images/hoppy-music-logo.svg" alt="Hoppy Music" class="hm-logo-img" width="549" height="275">
@@ -13,24 +14,140 @@
     import { onPage } from '../../scripts/lifecycle';
 
     const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+    const PALETTE = ['#F0A830', '#F04854', '#CC3F7E', '#8454A0', '#3C90A8'];
+
+    // Toutes les positions sont dans le repère du logo : x de -1 à 1 sur sa largeur,
+    // y vers le haut, même échelle. La caméra place ce repère pile sur le SVG.
+    const VERTEX = /* glsl */ `
+        uniform float uTime;
+        uniform float uLeave;
+        uniform float uAppear;
+        uniform float uUnit;
+        uniform float uDot;
+        uniform vec4 uBounds;
+        uniform vec2 uPointer;
+        uniform float uPush;
+        attribute vec3 aStart;
+        attribute vec4 aRand;
+        attribute vec3 aScatter;
+        attribute vec3 aColor;
+        attribute float aKind;
+        varying vec3 vColor;
+        varying float vAlpha;
+        varying float vSoft;
+
+        float ease(float t) {
+            float s = t * t * (3.0 - 2.0 * t);
+            return 1.0 - pow(1.0 - s, 3.0);
+        }
+
+        void main() {
+            float phase = aRand.x;
+            float sz = aRand.y;
+            float speed = aRand.w;
+            vec2 range = vec2(uBounds.y - uBounds.x, uBounds.w - uBounds.z);
+            float ambient = step(0.5, aKind);
+            float settle = smoothstep(2.3, 3.1, uTime);
+
+            // Poussière : dérive lente, montante, comme de la fumée sous les projecteurs.
+            vec2 drift = vec2(
+                sin(uTime * 0.17 * speed + phase) * 0.35 + uTime * 0.025 * speed,
+                cos(uTime * 0.13 * speed + phase * 1.7) * 0.25 + uTime * 0.04 * speed
+            );
+            vec2 n = aStart.xy + drift * mix(0.25, 1.0, ambient) / range;
+            n = mix(n, fract(n), ambient);
+            vec3 start = vec3(uBounds.x + n.x * range.x, uBounds.z + n.y * range.y, aStart.z);
+
+            float k = (1.0 - ambient) * ease(clamp((uTime - aRand.z) / 1.7, 0.0, 1.0));
+            vec3 target = position;
+            vec3 pos = mix(start, target, k);
+
+            // Trajectoire courbe et turbulence pendant le vol.
+            vec2 dir = target.xy - start.xy;
+            pos.xy += vec2(-dir.y, dir.x) * sin(k * 3.14159) * (fract(phase * 7.31) - 0.5) * 0.55 * (1.0 - ambient);
+            pos.xy += (1.0 - k) * vec2(
+                sin(uTime * 0.7 + phase * 3.0 + target.y * 4.0),
+                cos(uTime * 0.6 + phase * 2.0 + target.x * 3.0)
+            ) * 0.04;
+            // Une fois posé, un frémissement d'un demi-pixel.
+            pos.xy += k * vec2(sin(uTime * 1.3 + phase), cos(uTime * 1.1 + phase * 1.3)) * 0.0022;
+
+            // Balayage lumineux de gauche à droite, une fois le logo assemblé.
+            float sweepX = mod(uTime * 0.45, 3.6) - 1.5;
+            float wave = exp(-pow((target.x - sweepX - target.y * 0.35) * 4.5, 2.0)) * settle * (1.0 - ambient);
+
+            // Répulsion autour du pointeur, retour élastique (ressort côté JS).
+            vec2 d = pos.xy - uPointer;
+            float dist = max(length(d), 0.0001);
+            float f = 1.0 - smoothstep(0.0, 0.32, dist);
+            pos.xy += (d / dist) * f * f * 0.17 * uPush * mix(1.0, 0.5, ambient);
+
+            // Dispersion au défilement.
+            float lv = uLeave * uLeave;
+            pos += aScatter * lv * 1.5;
+            pos.y += lv * 0.25 * speed;
+
+            float depth = aStart.z * 0.5 + 0.5;
+            float twinkle = sin(uTime * (1.4 + speed * 2.2) + phase * 5.0);
+            float size;
+            float alpha;
+            if (ambient > 0.5) {
+                size = uDot * (1.1 + 4.2 * sz * sz) * (0.6 + depth * 0.8);
+                alpha = (0.1 + 0.2 * depth) / (0.7 + sz * 1.6) * (0.75 + 0.25 * twinkle) * mix(1.0, 0.6, settle);
+                vSoft = 1.0;
+            } else {
+                float flight = uDot * sz * (1.1 + depth * 1.9);
+                size = mix(flight, uDot * sz, k) * (1.0 + wave * 0.3 + lv * 0.6);
+                alpha = mix(0.12 + 0.26 * depth * depth, 0.78, k) * mix(0.72 + 0.28 * twinkle, 0.9 + 0.1 * twinkle, k);
+                alpha *= 1.0 + wave * 0.45;
+                vSoft = 1.0 - k * 0.85;
+            }
+            alpha *= uAppear * (1.0 - lv * 0.92);
+            vColor = mix(aColor, vec3(1.0), wave * 0.45 * k);
+            vAlpha = alpha;
+            gl_PointSize = clamp(size * uUnit, 1.0, 64.0);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+    `;
+
+    const FRAGMENT = /* glsl */ `
+        varying vec3 vColor;
+        varying float vAlpha;
+        varying float vSoft;
+        void main() {
+            float d = length(gl_PointCoord - 0.5) * 2.0;
+            if (d > 1.0) discard;
+            float body = 1.0 - smoothstep(mix(0.45, 0.0, vSoft), 1.0, d);
+            float core = (1.0 - smoothstep(0.0, 0.45, d)) * (1.0 - vSoft);
+            gl_FragColor = vec4(vColor + core * 0.22, body * vAlpha);
+        }
+    `;
 
     onPage('#hmLogo', wrap => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!('WebGLRenderingContext' in window)) return;
         const canvas = wrap.querySelector<HTMLCanvasElement>('.hm-logo-canvas');
         const img = wrap.querySelector<HTMLImageElement>('.hm-logo-img');
         if (!canvas || !img) return;
+        const hero = wrap.closest<HTMLElement>('[data-hero]') ?? wrap;
 
         let disposed = false;
         let rafId: number | null = null;
         const ac = new AbortController();
         let teardown = () => {};
 
+        // Le SVG reste masqué tant que les particules arrivent : pas de logo qui disparaît
+        // pour se reformer. S'il n'y a rien au bout de 3,5 s, le SVG revient en fondu.
+        wrap.classList.add('is-pending');
+        const giveUp = () => wrap.classList.remove('is-pending');
+        const pendingTimer = window.setTimeout(giveUp, 3500);
+        const bornAt = performance.now();
+
         (async () => {
             try {
-                // Three.js attend que le navigateur souffle : la photo du hero et le texte passent avant.
                 await new Promise<void>(resolve => {
-                    if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 2000 });
-                    else setTimeout(resolve, 400);
+                    if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 1200 });
+                    else setTimeout(resolve, 300);
                 });
                 if (disposed) return;
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -42,144 +159,224 @@
                 });
                 if (disposed) return;
 
-                // Échantillonnage du SVG : environ un point tous les 3 px à l'écran.
-                const box = wrap.getBoundingClientRect();
-                const sw = Math.max(120, Math.min(300, Math.round(box.width / 3.2) * 2));
+                const small = window.matchMedia('(max-width: 640px), (pointer: coarse)').matches;
+                const interactive = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+                // Échantillonnage du SVG : un point tous les ~2 px à l'écran.
+                const logoW = wrap.clientWidth;
+                const pitch = small ? 2.1 : 2.3;
+                const sw = Math.max(90, Math.min(200, Math.round(logoW / pitch)));
                 const sh = Math.round(sw * (img.naturalHeight / img.naturalWidth));
                 const sample = document.createElement('canvas');
                 sample.width = sw;
                 sample.height = sh;
-                const sctx = sample.getContext('2d');
-                if (!sctx) return;
+                const sctx = sample.getContext('2d', { willReadFrequently: true });
+                if (!sctx) throw new Error('canvas 2d indisponible');
                 sctx.drawImage(img, 0, 0, sw, sh);
                 const data = sctx.getImageData(0, 0, sw, sh).data;
 
-                const targets: number[] = [];
-                const colorTs: number[] = [];
-                for (let y = 0; y < sh; y += 2) {
-                    for (let x = 0; x < sw; x += 2) {
-                        if (data[(y * sw + x) * 4 + 3] > 128) {
-                            targets.push((x / sw - 0.5) * 2, -(y / sh - 0.5) * 2 * (sh / sw), 0);
-                            colorTs.push(x / sw);
-                        }
+                const pts: number[] = [];
+                for (let y = 0; y < sh; y++) {
+                    for (let x = 0; x < sw; x++) {
+                        if (data[(y * sw + x) * 4 + 3] > 110) pts.push(x, y);
                     }
                 }
-                const count = colorTs.length;
-                if (count < 50) return;
+                const logoCount = pts.length / 2;
+                if (logoCount < 50) throw new Error('logo vide');
+                const ambientCount = small ? 450 : 1300;
+                const count = logoCount + ambientCount;
 
-                const palette = ['#F0A830', '#F04854', '#CC3F7E', '#8454A0', '#3C90A8'].map(c => new THREE.Color(c));
-                const target = new Float32Array(targets);
-                const origin = new Float32Array(count * 3);
-                const scatter = new Float32Array(count * 3);
-                const positions = new Float32Array(count * 3);
-                const colors = new Float32Array(count * 3);
-                const phases = new Float32Array(count);
-                const delays = new Float32Array(count);
-                for (let i = 0; i < count; i++) {
-                    const s = Math.min(Math.max(colorTs[i], 0), 1) * (palette.length - 1);
+                const palette = PALETTE.map(c => new THREE.Color(c));
+                const colorAt = (t: number) => {
+                    const s = Math.min(Math.max(t, 0), 1) * (palette.length - 1);
                     const a = Math.floor(s);
-                    const col = palette[a].clone().lerp(palette[Math.min(a + 1, palette.length - 1)], s - a);
-                    colors.set([col.r, col.g, col.b], i * 3);
-                    phases[i] = Math.random() * Math.PI * 2;
-                    // Départ : un nuage large, comme de la fumée de scène ; les points de gauche arrivent d'abord.
-                    const ang = Math.random() * Math.PI * 2;
-                    // Rayon contenu dans le cadre du canvas, pour ne pas couper le nuage.
-                    const rad = 0.25 + Math.random() * 0.8;
-                    origin.set([Math.cos(ang) * rad, Math.sin(ang) * rad * 0.45, (Math.random() - 0.5) * 2], i * 3);
-                    delays[i] = colorTs[i] * 0.45 + Math.random() * 0.25;
-                    // Direction de dispersion au scroll.
-                    scatter.set([(Math.random() - 0.5) * 2.4, (Math.random() - 0.2) * 1.8, (Math.random() - 0.5) * 2], i * 3);
+                    return palette[a].clone().lerp(palette[Math.min(a + 1, palette.length - 1)], s - a);
+                };
+                const target = new Float32Array(count * 3);
+                const start = new Float32Array(count * 3);
+                const scatter = new Float32Array(count * 3);
+                const color = new Float32Array(count * 3);
+                const rand = new Float32Array(count * 4);
+                const kind = new Float32Array(count);
+                const ratio = sh / sw;
+                const jitter = 0.35 / sw;
+                for (let i = 0; i < count; i++) {
+                    const isLogo = i < logoCount;
+                    const r = Math.random;
+                    let tx = 0, ty = 0, ct = r();
+                    if (isLogo) {
+                        const x = pts[i * 2], y = pts[i * 2 + 1];
+                        tx = ((x + 0.5) / sw - 0.5) * 2 + (r() - 0.5) * jitter;
+                        ty = -((y + 0.5) / sh - 0.5) * 2 * ratio + (r() - 0.5) * jitter;
+                        ct = (x / sw) * 0.88 + (y / sh) * 0.12;
+                    }
+                    target.set([tx, ty, 0], i * 3);
+                    start.set([r(), r(), (r() - 0.5) * 2], i * 3);
+                    const ang = r() * Math.PI * 2;
+                    const pow = 0.4 + r() * 1.1;
+                    scatter.set([Math.cos(ang) * pow * 1.3, Math.sin(ang) * pow + 0.35, (r() - 0.5) * 1.2], i * 3);
+                    const col = colorAt(ct);
+                    if (!isLogo) col.lerp(new THREE.Color('#ffffff'), 0.25 + r() * 0.3);
+                    color.set([col.r, col.g, col.b], i * 3);
+                    // Phase, taille, retard (la gauche du logo arrive d'abord), vitesse.
+                    const delay = isLogo ? 0.15 + ct * 0.45 + r() * 0.4 : 0;
+                    rand.set([r() * Math.PI * 2, isLogo ? 0.8 + r() * 0.45 : r(), delay, 0.5 + r()], i * 4);
+                    kind[i] = isLogo ? 0 : 1;
                 }
-                positions.set(origin);
 
                 const geometry = new THREE.BufferGeometry();
-                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-                // Caméra orthographique : la taille des points est en pixels.
-                const pr = Math.min(window.devicePixelRatio || 1, 1.5);
-                const dot = Math.min(Math.max(box.width / 130, 1.8), 3.4);
-                const glow = new THREE.PointsMaterial({ size: dot * pr, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-                const core = new THREE.PointsMaterial({ size: dot * 0.36 * pr, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+                geometry.setAttribute('position', new THREE.BufferAttribute(target, 3));
+                geometry.setAttribute('aStart', new THREE.BufferAttribute(start, 3));
+                geometry.setAttribute('aScatter', new THREE.BufferAttribute(scatter, 3));
+                geometry.setAttribute('aColor', new THREE.BufferAttribute(color, 3));
+                geometry.setAttribute('aRand', new THREE.BufferAttribute(rand, 4));
+                geometry.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
+
+                const uniforms = {
+                    uTime: { value: 0 },
+                    uLeave: { value: 0 },
+                    uAppear: { value: 0 },
+                    uUnit: { value: 1 },
+                    uDot: { value: (2 / sw) * 1.75 },
+                    uBounds: { value: new THREE.Vector4(-2, 2, -2, 2) },
+                    uPointer: { value: new THREE.Vector2(99, 99) },
+                    uPush: { value: 0 },
+                };
+                const material = new THREE.ShaderMaterial({
+                    uniforms,
+                    vertexShader: VERTEX,
+                    fragmentShader: FRAGMENT,
+                    transparent: true,
+                    depthWrite: false,
+                    depthTest: false,
+                    blending: THREE.AdditiveBlending,
+                });
+                const points = new THREE.Points(geometry, material);
+                points.frustumCulled = false;
                 const scene = new THREE.Scene();
-                scene.add(new THREE.Points(geometry, glow));
-                scene.add(new THREE.Points(geometry, core));
+                scene.add(points);
                 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
                 camera.position.z = 5;
                 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
-                renderer.setPixelRatio(pr);
 
-                const resize = () => {
-                    const r = wrap.getBoundingClientRect();
-                    if (!r.width || !r.height) return;
-                    renderer.setSize(r.width, r.height, false);
-                    const halfW = 1.08;
-                    const halfH = halfW / (r.width / r.height);
-                    Object.assign(camera, { left: -halfW, right: halfW, top: halfH, bottom: -halfH });
+                // Le canvas couvre tout le hero (et un peu dessous, pour la dispersion), mais
+                // il est rangé dans .hm-logo : il suit le texte quand le hero défile.
+                const layout = () => {
+                    const w = wrap.clientWidth;
+                    const h = wrap.clientHeight;
+                    if (!w || !h) return;
+                    let offL = 0, offT = 0;
+                    if (wrap.offsetParent === hero) { offL = wrap.offsetLeft; offT = wrap.offsetTop; }
+                    else {
+                        const hr = hero.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+                        offL = wr.left - hr.left; offT = wr.top - hr.top;
+                    }
+                    const cw = Math.max(hero.clientWidth, w);
+                    const ch = Math.max(Math.round(hero.clientHeight * 1.2), h);
+                    Object.assign(canvas.style, { left: `${-offL}px`, top: `${-offT}px`, right: 'auto', bottom: 'auto', width: `${cw}px`, height: `${ch}px` });
+                    const pr = Math.min(window.devicePixelRatio || 1, cw * ch > 1.3e6 ? 1.25 : 1.5);
+                    renderer.setPixelRatio(pr);
+                    renderer.setSize(cw, ch, false);
+                    const u = w / 2;
+                    Object.assign(camera, {
+                        left: (-offL - w / 2) / u,
+                        right: (-offL + cw - w / 2) / u,
+                        top: (offT + h / 2) / u,
+                        bottom: (offT + h / 2 - ch) / u,
+                    });
                     camera.updateProjectionMatrix();
+                    // La poussière part de la partie visible du hero, pas de la marge du bas.
+                    uniforms.uBounds.value.set(camera.left, camera.right, (offT + h / 2 - hero.clientHeight) / u, camera.top);
+                    uniforms.uUnit.value = u * pr;
                 };
-                resize();
-                window.addEventListener('resize', resize, { signal: ac.signal });
-                wrap.classList.add('is-live');
-
-                let mx = 0, my = 0, tx = 0, ty = 0;
-                window.addEventListener('pointermove', e => {
-                    tx = (e.clientX / window.innerWidth - 0.5) * 2;
-                    ty = (e.clientY / window.innerHeight - 0.5) * 2;
+                layout();
+                let layoutQueued = false;
+                window.addEventListener('resize', () => {
+                    if (layoutQueued) return;
+                    layoutQueued = true;
+                    requestAnimationFrame(() => { layoutQueued = false; if (!disposed) layout(); });
                 }, { signal: ac.signal });
 
-                const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
-                const pos = geometry.attributes.position;
-                const start = performance.now();
+                // Pointeur (souris uniquement) : ressort amorti, qui dépasse un peu au retour.
+                let px = 0, py = 0, inside = false, sx = 99, sy = 99, push = 0, pushV = 0;
+                if (interactive) {
+                    hero.addEventListener('pointermove', e => {
+                        if (e.pointerType !== 'mouse') return;
+                        if (!inside) { sx = 99; }
+                        px = e.clientX; py = e.clientY; inside = true;
+                    }, { signal: ac.signal });
+                    hero.addEventListener('pointerleave', () => { inside = false; }, { signal: ac.signal });
+                }
+
+                window.clearTimeout(pendingTimer);
+                const late = performance.now() - bornAt > 3500;
+                wrap.classList.remove('is-pending');
+                wrap.classList.add('is-live');
+
+                // Arrivé après le repli SVG : on saute l'assemblage pour ne pas défaire le logo.
+                const t0 = performance.now() - (late ? 4000 : 0);
+                let last = performance.now();
                 let visible = true;
                 const frame = (now: number) => {
                     if (!visible || document.hidden || disposed) { rafId = null; return; }
                     rafId = requestAnimationFrame(frame);
-                    const t = (now - start) / 1000;
-                    // 0 en haut de page, 1 quand le logo a remonté d'une hauteur d'écran.
-                    const top = wrap.getBoundingClientRect().top;
-                    const leave = Math.min(Math.max((window.innerHeight * 0.35 - top) / (window.innerHeight * 0.6), 0), 1);
-                    mx += (tx - mx) * 0.04;
-                    my += (ty - my) * 0.04;
-                    camera.position.x = mx * 0.1;
-                    camera.position.y = -my * 0.07;
-                    camera.lookAt(0, 0, 0);
-                    glow.opacity = Math.min(t / 0.4, 1) * 0.95 * (1 - leave * 0.7);
-                    core.opacity = Math.min(t / 0.4, 1) * 0.7 * (1 - leave * 0.7);
-                    const a = pos.array as Float32Array;
-                    const spread = leave * leave;
-                    for (let i = 0; i < count; i++) {
-                        const k = expoOut(Math.max(0, (t - delays[i]) / 1.6));
-                        const ph = phases[i];
-                        const wob = 0.012 + spread * 0.05;
-                        for (let d = 0; d < 3; d++) {
-                            const j = i * 3 + d;
-                            const settled = origin[j] + (target[j] - origin[j]) * k;
-                            a[j] = settled + scatter[j] * spread + Math.sin(t * (0.8 + d * 0.3) + ph + d) * wob;
-                        }
+                    const dt = Math.min((now - last) / 1000, 0.05);
+                    last = now;
+                    const t = (now - t0) / 1000;
+                    const hr = hero.getBoundingClientRect();
+                    uniforms.uTime.value = t;
+                    uniforms.uAppear.value = late ? 1 : Math.min(t / 0.5, 1);
+                    uniforms.uLeave.value = Math.min(Math.max(-hr.top / (hr.height * 0.42), 0), 1);
+
+                    if (interactive) {
+                        const wr = wrap.getBoundingClientRect();
+                        const u = wr.width / 2;
+                        const wx = (px - wr.left - u) / u;
+                        const wy = -(py - wr.top - wr.height / 2) / u;
+                        const follow = 1 - Math.pow(1 - 0.2, dt * 60);
+                        if (sx > 50) { sx = wx; sy = wy; }
+                        sx += (wx - sx) * follow;
+                        sy += (wy - sy) * follow;
+                        pushV += ((inside ? 1 : 0) - push) * 70 * dt - pushV * 7 * dt;
+                        push += pushV * dt;
+                        uniforms.uPointer.value.set(sx, sy);
+                        uniforms.uPush.value = push;
                     }
-                    pos.needsUpdate = true;
                     renderer.render(scene, camera);
                 };
-                const startLoop = () => { if (rafId === null && visible && !document.hidden && !disposed) rafId = requestAnimationFrame(frame); };
+                const startLoop = () => {
+                    if (rafId === null && visible && !document.hidden && !disposed) {
+                        last = performance.now();
+                        rafId = requestAnimationFrame(frame);
+                    }
+                };
                 const io = new IntersectionObserver(entries => { entries.forEach(en => { visible = en.isIntersecting; }); startLoop(); });
-                io.observe(wrap);
+                io.observe(hero);
                 document.addEventListener('visibilitychange', startLoop, { signal: ac.signal });
                 startLoop();
 
                 teardown = () => {
                     io.disconnect();
-                    geometry.dispose(); glow.dispose(); core.dispose(); renderer.dispose();
+                    geometry.dispose();
+                    material.dispose();
+                    renderer.dispose();
+                    canvas.removeAttribute('style');
+                    wrap.classList.remove('is-live');
                 };
             } catch (err) {
+                window.clearTimeout(pendingTimer);
+                giveUp();
                 console.warn('Logo en particules indisponible, logo statique conservé.', err);
             }
         })();
 
         return () => {
             disposed = true;
+            window.clearTimeout(pendingTimer);
             if (rafId !== null) cancelAnimationFrame(rafId);
             ac.abort();
             teardown();
+            giveUp();
         };
     });
 </script>
