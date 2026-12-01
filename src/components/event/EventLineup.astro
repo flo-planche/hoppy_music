@@ -3,7 +3,8 @@
 // par l'organisateur) et lien vers les photos de l'artiste dans la galerie.
 // Sur desktop, la première photo de l'artiste suit le pointeur (event-motion.ts).
 import type { HoppyEvent } from '../../lib/types';
-import type { PhotoGroup } from './view';
+import { getSite } from '../../lib/data.mjs';
+import { otherAppearances, type PhotoGroup } from './view';
 
 interface Props {
   event: HoppyEvent;
@@ -11,6 +12,7 @@ interface Props {
   groups: PhotoGroup[];
 }
 const { event: e, past, groups } = Astro.props;
+const c = getSite();
 const performers = e.performers || [];
 const fem = e.kind === 'session';
 const title = past ? (fem ? 'Ils étaient sur scène' : `Ils étaient sur scène en ${e.startDate?.slice(0, 4)}`) : 'Programmation';
@@ -39,6 +41,7 @@ const photoWord = (n: number) => (n > 1 ? `Voir les ${n} photos` : 'Voir la phot
                                 </p>
                             )}
                             {p.description && <p class="ev-act-desc">{p.description}</p>}
+                            {otherAppearances(c, e, p.name).map(o => <p class="ev-act-desc ev-also">Aussi à l'affiche de <a href={c.path(o)}>{c.plainName(o)}</a></p>)}
                             {(p.instagram || g) && (
                                 <p class="ev-act-links">
                                     {p.instagram && <a href={p.instagram} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">Instagram</a>}

@@ -61,7 +61,7 @@ const word = 'HOPPY MUSIC';
             <h2 class="ft-kicker">Contact</h2>
             <p class="ft-lead">Une question, un artiste à nous conseiller&nbsp;?</p>
             <a href="/qui-sommes-nous/#contact" class="ft-btn email-link">Nous écrire</a>
-            <p class="ft-address">Louvres<br>Val-d'Oise, 95380<br>France</p>
+            <p class="ft-address">{org.postalCode} {org.city}<br>{org.department}</p>
         </div>
 
         <div class="ft-support">
@@ -101,7 +101,7 @@ const word = 'HOPPY MUSIC';
     <div class="ft-bottom">
         <p>© {c.copyrightYear} Hoppy Music, Louvres (Val-d'Oise)</p>
         {photographers.length > 0 && <p>Photos&nbsp;: {photographers.join(', ')}</p>}
-        <p>Mesure d'audience anonyme, sans cookie.</p>
+        <p><a href="/mentions-legales/">Mentions légales</a>, mesure d'audience anonyme sans cookie</p>
     </div>
 </footer>
 

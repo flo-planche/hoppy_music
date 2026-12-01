@@ -421,3 +421,4 @@ a.ip-next-title:hover { text-decoration: underline; }
 
 /* Reem Kufi a une espace très étroite : on l'ouvre sur les grands titres en capitales. */
 .ip-title, .ip-h2, .ip-place-title, .ip-next-title { word-spacing: 0.14em; }
+.ip-spot { scroll-margin-top: 110px; }

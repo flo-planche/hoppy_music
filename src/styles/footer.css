@@ -234,3 +234,4 @@
     .ft-nav ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-md); }
     .ft-bottom { flex-direction: column; }
 }
+.ft-bottom a { color: var(--color-text); text-underline-offset: 3px; }

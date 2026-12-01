@@ -52,7 +52,7 @@ export function llms(c) {
   const years = festivals.map(e => c.year(e));
   const announcedFestival = announced.find(e => e.kind === 'festival' && e.announcedYear);
   const festivalNote = [years.length ? `éditions ${years.join(' et ')}` : '', announcedFestival ? `prochaine annoncée pour ${announcedFestival.announcedYear}` : ''].filter(Boolean).join(', ');
-  const line = e => `- [${e.title}](${c.abs(eventPath(e))}) : ${c.dateText(e)}${formatHours(e) ? ', ' + formatHours(e) : ''}${e.venue ? ', ' + c.venueLine(e) : ''}`;
+  const line = e => `- [${e.title}](${c.abs(eventPath(e))}) : ${c.dateText(e)}${formatHours(e) ? ', ' + formatHours(e) : ''}${e.venue ? ', ' + c.venueLine(e) : ''}${e.performers?.length ? `. Programmation : ${e.performers.map(p => p.name).join(', ')}` : ''}${e.priceText ? `. Tarif : ${e.priceText.replace(/\.$/, '')}` : ''}`;
   const o = c.site.organization;
   return `# Hoppy Music
 
@@ -70,8 +70,7 @@ Ce fichier est généré automatiquement depuis les mêmes données que le site.
 ## Prochains rendez-vous
 
 ${upcoming.length ? upcoming.map(line).join('\n') : `- Aucune date confirmée pour le moment : l'agenda ${c.season} est à venir.`}
-${announced.map(e => `- ${e.title} : ${e.announcedYear ? `annoncé pour ${e.announcedYear}, ` : ''}date non annoncée.`).join('\n')}
-
+${announced.map(e => `- ${e.title} : ${e.announcedYear ? `annoncé pour ${e.announcedYear}, ` : ''}date non annoncée.\n`).join('')}
 ## Pages principales
 
 - [Accueil](${c.abs('/')})

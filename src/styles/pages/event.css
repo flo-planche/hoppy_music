@@ -617,3 +617,4 @@
 .ev-chapter-links a { color: var(--color-text); font-weight: 700; text-underline-offset: 4px; }
 /* Artiste sans photo : une ligne de setlist, sans colonne vide. */
 .ev-chapter.is-empty .ev-chapter-head { position: static; grid-column: 1 / -1; }
+.ev-also a { color: var(--color-text); text-underline-offset: 3px; }

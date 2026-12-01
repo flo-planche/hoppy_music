@@ -73,10 +73,13 @@ const ogTitleText = ogTitle || title;
     {canonical && <meta property="og:url" content={canonical}>}
     <meta property="og:image" content={abs(share.src)}>
     <meta property="og:image:alt" content={share.alt}>
+    {share.width && share.height && <meta property="og:image:width" content={String(share.width)}>}
+    {share.width && share.height && <meta property="og:image:height" content={String(share.height)}>}
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content={ogTitleText}>
     <meta name="twitter:description" content={description}>
     <meta name="twitter:image" content={abs(share.src)}>
+    <meta name="twitter:image:alt" content={share.alt}>
     <meta name="theme-color" content="#181617">
     <link rel="icon" type="image/png" href="/assets/images/symbole_hoppy_music.png">
     <link rel="sitemap" href="/sitemap.xml">

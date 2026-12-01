@@ -8,10 +8,12 @@
 // qu'une fois sur la page.
 import { srcset } from '../../lib/images.mjs';
 import type { HoppyEvent } from '../../lib/types';
-import { slugify, type PhotoGroup, type Performer } from './view';
+import { getSite } from '../../lib/data.mjs';
+import { slugify, otherAppearances, type PhotoGroup, type Performer } from './view';
 
 interface Props { event: HoppyEvent; groups: PhotoGroup[]; lineup?: { title: string } }
 const { event: e, groups, lineup } = Astro.props;
+const c = getSite();
 const shape = (p: { width?: number; height?: number }) => ((p.width || 4) > (p.height || 5) ? 'is-wide' : 'is-tall');
 
 let chapters: PhotoGroup[] = groups;
@@ -55,6 +57,7 @@ const count = (n: number) => (n > 1 ? `${n} photos` : n === 1 ? '1 photo' : '');
                                 {lineup && p?.slot && <p class="ev-chapter-meta">{p.slot}</p>}
                                 {lineup && p?.description && <p class="ev-chapter-desc">{p.description}</p>}
                                 {g.photos.length > 0 && <p class="ev-chapter-meta">{count(g.photos.length)}</p>}
+                                {lineup && p && otherAppearances(c, e, p.name).map(o => <p class="ev-chapter-meta ev-also">Aussi à l'affiche de <a href={c.path(o)}>{c.plainName(o)}</a></p>)}
                                 {lineup && p?.instagram && (
                                     <p class="ev-chapter-links"><a href={p.instagram} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">Instagram</a></p>
                                 )}

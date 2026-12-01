@@ -4,6 +4,7 @@
 // selon l'état et un lien d'itinéraire quand l'adresse est complète.
 import { getSite } from '../../lib/data.mjs';
 import { formatHours } from '../../lib/events.mjs';
+import { venueAnchor } from '../../lib/venue.mjs';
 import type { HoppyEvent } from '../../lib/types';
 
 interface Props { event: HoppyEvent }
@@ -25,7 +26,9 @@ if (e.venue) {
   facts.push({
     label: 'Lieu',
     value: c.venueLine(e) + (v.note ? ` (${v.note})` : ''),
-    link: v.street && !past ? { href: `https://www.openstreetmap.org/search?query=${encodeURIComponent(query)}`, text: 'Itinéraire', sr: ' sur OpenStreetMap (nouvel onglet)', external: true } : undefined,
+    link: v.street && !past
+      ? { href: `https://www.openstreetmap.org/search?query=${encodeURIComponent(query)}`, text: 'Itinéraire', sr: ' sur OpenStreetMap (nouvel onglet)', external: true }
+      : { href: `/infos-pratiques/#${venueAnchor(c.venueLine(e))}`, text: 'Les lieux Hoppy Music' },
   });
 }
 if (e.priceText || e.offers?.length) {

@@ -10,6 +10,7 @@ import { getSite } from '../../lib/data.mjs';
 import { formatDateLong, formatDateShort, startInstant as start } from '../../lib/events.mjs';
 import { srcset } from '../../lib/images.mjs';
 import { lcfirst, listFr } from '../../lib/text.mjs';
+import { venueAnchor } from '../../lib/venue.mjs';
 import type { HoppyEvent, Photo } from '../../lib/types';
 import '../../styles/pages/infos-pratiques.css';
 
@@ -70,7 +71,7 @@ const food = held.map(e => {
   const direct = info(e, 'food');
   if (direct) return { e, text: direct };
   const items = (e.onsite || []).filter(x => /restauration|foodtruck|bière|brasserie/i.test(x.label));
-  return { e, text: items.map(x => (x.label.toLowerCase() === x.value.toLowerCase() ? x.value : `${x.label.toLowerCase()} : ${x.value}`)).join(' ; ') };
+  return { e, text: items.map(x => lcfirst(x.value.replace(/\.$/, ''))).join(', ') };
 }).filter(x => x.text);
 
 const hero = c.manifest('session-2026-jazz').find((p: Photo) => p.src.endsWith('/photo-14.jpg')) || c.heroPhoto(published[0]) || c.site.defaultImage;
@@ -79,7 +80,7 @@ const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Infos pratiques', path 
 ---
 <BaseLayout
     title="Infos pratiques et FAQ – Hoppy Music à Louvres (95)"
-    description="Avant de venir à un événement Hoppy Music à Louvres ou Écouen : organisateur, lieux et adresses, tarifs pratiqués, billetterie, accès et réponses aux questions fréquentes."
+    description="Avant de venir à un concert Hoppy Music à Louvres ou Écouen : lieux et adresses, tarifs, billetterie, accès et questions fréquentes."
     path={path}
     image={hero}
     section="infos"
@@ -147,7 +148,7 @@ const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Infos pratiques', path 
                         <div class="ip-place-body">
                             <h3 class="ip-place-title">{p.title}</h3>
                             {p.spots.map(s => (
-                                <div class="ip-spot">
+                                <div class="ip-spot" id={venueAnchor(s.line)}>
                                     <p class="ip-spot-line">
                                         {s.line}{s.note && <Fragment> ({lcfirst(s.note)})</Fragment>}
                                         {!s.mapUrl && <span class="ip-spot-missing"> Adresse précise non publiée.</span>}

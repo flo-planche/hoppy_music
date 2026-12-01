@@ -65,3 +65,9 @@ export function photoGroups(e: HoppyEvent, photos: Photo[]): PhotoGroup[] {
   if (rest.length) groups.push({ id: 'photos-autour', name: 'Autour de la scène', photos: rest });
   return groups;
 }
+
+/** Autres pages d'événement où le même artiste a joué (lien croisé Festival ↔ Sessions). */
+export function otherAppearances(c: Site, e: HoppyEvent, name: string): HoppyEvent[] {
+  const key = name.toLowerCase();
+  return (c.lists.withPage() as HoppyEvent[]).filter(o => o.id !== e.id && (o.performers || []).some(p => p.name.toLowerCase() === key));
+}
