@@ -1,4 +1,4 @@
-/* FICHIER GÉNÉRÉ par scripts/generate.mjs à partir des styles de index.html et de scripts/templates/pages.css — ne pas modifier à la main. */
+/* FICHIER GÉNÉRÉ par scripts/generate.mjs (scripts/templates/base.css + pages.css + pages/*.css) — ne pas modifier à la main. */
 * {
     margin: 0;
     padding: 0;
@@ -1786,3 +1786,21 @@ a.concept-meta:hover { opacity: 0.8; }
 
 .page-main img { height: auto; }
 .page-main .session-photos img { height: 100%; }
+
+/* Styles propres à la page « agenda » (concaténés dans assets/css/site.css). */
+
+/* Styles propres à la page « festival-edition » (concaténés dans assets/css/site.css). */
+
+/* Styles propres à la page « festival-hub » (concaténés dans assets/css/site.css). */
+
+/* Styles propres à la page « home » (concaténés dans assets/css/site.css). */
+
+/* Styles propres à la page « infos-pratiques » (concaténés dans assets/css/site.css). */
+
+/* Styles propres à la page « not-found » (concaténés dans assets/css/site.css). */
+
+/* Styles propres à la page « qui-sommes-nous » (concaténés dans assets/css/site.css). */
+
+/* Styles propres à la page « session » (concaténés dans assets/css/site.css). */
+
+/* Styles propres à la page « sessions-hub » (concaténés dans assets/css/site.css). */
