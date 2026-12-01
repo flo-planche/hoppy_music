@@ -3,7 +3,7 @@
   "festival-2024": [
     {
       "src": "/assets/images/events/festival-2024/1.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/festival-2024/1-800.jpg",
       "width": 1190,
       "height": 1684,
       "alt": "Festivalière souriante, lunettes de soleil et maquillage, accoudée à la barrière devant la scène",
@@ -13,7 +13,7 @@
     },
     {
       "src": "/assets/images/events/festival-2024/2.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/festival-2024/2-800.jpg",
       "width": 1600,
       "height": 1131,
       "alt": "Duo de guitaristes acoustiques en chemises à carreaux chantant en plein air sous un ciel bleu",
@@ -23,7 +23,7 @@
     },
     {
       "src": "/assets/images/events/festival-2024/3.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/festival-2024/3-800.jpg",
       "width": 1600,
       "height": 1131,
       "alt": "Guitariste en casquette et chanteur au micro sur scène, sous une lumière violette",
@@ -33,7 +33,7 @@
     },
     {
       "src": "/assets/images/events/festival-2024/4.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/festival-2024/4-800.jpg",
       "width": 1190,
       "height": 1684,
       "alt": "Guitariste aux cheveux bouclés jouant une guitare électrique, un pied sur le retour de scène",
@@ -43,10 +43,10 @@
     },
     {
       "src": "/assets/images/events/festival-2024/5.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/festival-2024/5-800.jpg",
       "width": 1190,
       "height": 1684,
-      "alt": "Artiste électronique à ses machines sous de puissants faisceaux de lumière bleue",
+      "alt": "Artiste électronique à ses machines sous des faisceaux de lumière bleue",
       "subject": "scene",
       "heroCandidate": false,
       "existing": true
@@ -55,7 +55,7 @@
   "session-2025-ecouen": [
     {
       "src": "/assets/images/events/session-2025-ecouen/1.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/session-2025-ecouen/1-800.jpg",
       "width": 1600,
       "height": 1200,
       "alt": "Groupe sur scène dans la fumée et la lumière orangée de La Grange à Dîmes, quelques spectateurs au premier plan",
@@ -65,7 +65,7 @@
     },
     {
       "src": "/assets/images/events/session-2025-ecouen/2.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/session-2025-ecouen/2-800.jpg",
       "width": 1200,
       "height": 1600,
       "alt": "Quatre musiciens sur scène sous des faisceaux jaunes : guitares, clavier et batterie",
@@ -75,7 +75,7 @@
     },
     {
       "src": "/assets/images/events/session-2025-ecouen/3.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/session-2025-ecouen/3-800.jpg",
       "width": 1200,
       "height": 1600,
       "alt": "Chanteur bras levé entre guitariste et bassiste, sous des faisceaux bleus",
@@ -85,7 +85,7 @@
     },
     {
       "src": "/assets/images/events/session-2025-ecouen/4.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/session-2025-ecouen/4-800.jpg",
       "width": 1600,
       "height": 1200,
       "alt": "Chanteur à lunettes noires, guitariste et claviériste sur scène sous des lumières rouges",
@@ -106,7 +106,7 @@
   "session-2025-louvres": [
     {
       "src": "/assets/images/events/session-2025-louvres/3.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/session-2025-louvres/3-800.jpg",
       "width": 1200,
       "height": 1600,
       "alt": "Deux DJ aux platines sous la bannière Hoppy Music Festival, fûts de bière au premier plan, à la Brasserie d'Orville",
@@ -116,7 +116,7 @@
     },
     {
       "src": "/assets/images/events/session-2025-louvres/4.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/session-2025-louvres/4-800.jpg",
       "width": 1200,
       "height": 1600,
       "alt": "Public dansant dans la brasserie sous des faisceaux lumineux orange et roses",
@@ -156,7 +156,7 @@
   "session-2026-roller": [
     {
       "src": "/assets/images/events/session-2026-roller/1.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/session-2026-roller/1-800.jpg",
       "width": 1067,
       "height": 1600,
       "alt": "Rollers aux pieds, une adulte aide un enfant à s'équiper sur la piste du gymnase",
@@ -166,7 +166,7 @@
     },
     {
       "src": "/assets/images/events/session-2026-roller/2.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/session-2026-roller/2-800.jpg",
       "width": 1600,
       "height": 1067,
       "alt": "Patineurs en rollers jaunes slalomant entre des plots sur la piste",
@@ -176,7 +176,7 @@
     },
     {
       "src": "/assets/images/events/session-2026-roller/3.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/session-2026-roller/3-800.jpg",
       "width": 1600,
       "height": 1200,
       "alt": "File d'attente devant un foodtruck en plein air",
@@ -186,7 +186,7 @@
     },
     {
       "src": "/assets/images/events/session-2026-roller/4.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/session-2026-roller/4-800.jpg",
       "width": 1067,
       "height": 1600,
       "alt": "Silhouettes du public devant la scène baignée de lumière turquoise",
@@ -196,7 +196,7 @@
     },
     {
       "src": "/assets/images/events/session-2026-roller/5.jpg",
-      "src800": null,
+      "src800": "/assets/images/events/session-2026-roller/5-800.jpg",
       "width": 1600,
       "height": 1200,
       "alt": "DJ penché sur ses platines dans la fumée, éclairé par un tube lumineux turquoise",
@@ -206,9 +206,9 @@
     },
     {
       "src": "/assets/images/events/session-2026-roller/6.jpg",
-      "src800": null,
-      "width": 1920,
-      "height": 1440,
+      "src800": "/assets/images/events/session-2026-roller/6-800.jpg",
+      "width": 1600,
+      "height": 1200,
       "alt": "Photo de groupe de l'équipe bénévole dans le gymnase, à la fin de l'événement",
       "subject": "equipe",
       "heroCandidate": false,

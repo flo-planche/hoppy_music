@@ -41,11 +41,6 @@
 }
 .hm-h2 .session-word { font-size: 0.82em; vertical-align: 0.04em; }
 
-/* Masques de lignes de SplitText (enfants directs) : un peu d'air pour les accents des capitales. */
-.hm-hero-title > div,
-.hm-h2 > div,
-.hm-intro-text > div { padding-block: 0.14em; margin-block: -0.14em; }
-
 .hm-head {
     max-width: var(--hm-max);
     margin: 0 auto;
@@ -605,6 +600,7 @@
     right: -4%;
     top: 6%;
     width: min(46vw, 640px);
+    height: auto;
     opacity: 0.06;
     pointer-events: none;
 }
@@ -773,7 +769,7 @@
         scrollbar-width: none;
     }
     .hm-scards::-webkit-scrollbar { display: none; }
-    .hm-scard { scroll-snap-align: start; }
+    .hm-scard { scroll-snap-align: start; position: relative; }
     .hm-scard:nth-child(n) { margin-top: 0; }
     .hm-marquee-head { flex-wrap: wrap; }
     .hm-tl-year { grid-template-columns: 4.2rem 1fr; }
