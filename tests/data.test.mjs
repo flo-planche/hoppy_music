@@ -1,10 +1,11 @@
 // Tests des données enrichies (E0-S2) : champs ajoutés, validation, manifeste photos.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { validateEvents, validatePhotos } from '../src/lib/events.mjs';
 import { loadData, ROOT, validateData, readNow } from '../src/lib/data.mjs';
+import { lcfirst } from '../src/lib/text.mjs';
 
 const { events, photos } = loadData();
 const byId = id => events.find(e => e.id === id);
@@ -78,4 +79,25 @@ test('Validation complète au build (événements, manifeste, images) et horloge
   process.env.HOPPY_NOW = 'pas une date';
   assert.throws(() => readNow(), /HOPPY_NOW invalide/);
   if (saved === undefined) delete process.env.HOPPY_NOW; else process.env.HOPPY_NOW = saved;
+});
+
+test('lcfirst garde les sigles (« UK garage », « DJ set »)', () => {
+  assert.equal(lcfirst('UK garage'), 'UK garage');
+  assert.equal(lcfirst('DJ set'), 'DJ set');
+  assert.equal(lcfirst('Électro'), 'électro');
+  assert.equal(lcfirst(''), '');
+});
+
+test('Poids des photos : rien au-delà de 500 Ko, variantes 800 px déclarées', () => {
+  const dir = join(ROOT, 'public', 'assets', 'images');
+  const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? walk(join(d, f.name)) : [join(d, f.name)]));
+  for (const f of walk(dir).filter(f => /\.(jpe?g|png|webp)$/i.test(f))) {
+    assert.ok(statSync(f).size <= 500 * 1024, `${f} : ${Math.round(statSync(f).size / 1024)} Ko`);
+  }
+  for (const f of ['festival-2024/1.jpg', 'festival-2024/5.jpg']) {
+    assert.ok(statSync(join(dir, 'events', f)).size <= 300 * 1024, `${f} trop lourd`);
+  }
+  for (const list of Object.values(photos).filter(Array.isArray)) {
+    for (const p of list) if (p.width > 800 && !/affiche/.test(p.src)) assert.ok(p.src800, `${p.src} : variante 800 px manquante`);
+  }
 });

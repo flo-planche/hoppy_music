@@ -4,7 +4,8 @@
 //   B — données réelles au 21/11/2026 16:59 (billetterie Jazz ouverte) ;
 //   C — données réelles + événements de test au 01/03/2027 12:00 (complet, annulé, reporté,
 //       brouillon, festival sur deux jours, Jazz annulée) ;
-//   D — données invalides : le build doit échouer.
+//   D — données invalides : le build doit échouer ;
+//   E, F, G — données réelles au 21/11/2026 17:00, au 22/11/2026 00:30 et 01:00 (T02, T03, T04).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -84,7 +85,7 @@ function invalidData() {
   return dir;
 }
 
-let A; let B; let C; let D;
+let A; let B; let C; let D; let E; let F; let G;
 let server; let origin;
 before(async () => {
   const a = await astroBuild('a', { now: '2026-12-01T12:00:00+01:00' });
@@ -97,6 +98,12 @@ before(async () => {
   assert.equal(c.code, 0, c.log);
   C = { ...c, files: readSite(c.outDir) };
   D = await astroBuild('d', { now: '2026-12-01T12:00:00+01:00', dataDir: invalidData() });
+  for (const [name, now] of [['e', '2026-11-21T17:00:00+01:00'], ['f', '2026-11-22T00:30:00+01:00'], ['g', '2026-11-22T01:00:00+01:00']]) {
+    const r = await astroBuild(name, { now });
+    assert.equal(r.code, 0, r.log);
+    const built = { ...r, files: readSite(r.outDir) };
+    if (name === 'e') E = built; else if (name === 'f') F = built; else G = built;
+  }
   server = createSiteServer(A.outDir);
   await new Promise(r => server.listen(0, r));
   origin = `http://localhost:${server.address().port}`;
@@ -375,4 +382,73 @@ test('T14 — HTTP (comportement Vercel) : 404 réel, pages 200, sans slash 308,
   assert.equal(redir.headers.get('location'), '/sessions/jazz-2026/');
   const robots = await fetch(origin + '/robots.txt');
   assert.match(robots.headers.get('content-type'), /text\/plain/);
+});
+
+const archivesOf = agenda => agenda.split(/>Archives</)[1] || '';
+
+test('T02 / T03 — Jazz à 17h00 puis à 00h30 : en cours partout, pas d’archivage à minuit', () => {
+  for (const [label, X] of [['17h00', E], ['00h30', F]]) {
+    const home = text(X.files.get('index.html'));
+    assert.ok(home.includes('En ce moment'), `${label} : accueil sans « En ce moment »`);
+    assert.ok(home.includes('Hoppy Music Session Jazz — 21 novembre 2026'), label);
+    const jazz = X.files.get('sessions/jazz-2026/index.html');
+    assert.ok(text(jazz).includes('En cours'), `${label} : page Jazz sans « En cours »`);
+    assert.ok(!/s(’|'|&#39;)est tenue/.test(jazz), `${label} : Jazz déjà présentée au passé`);
+    // Vente ouverte jusqu'à la fin (1h) : CTA présent, retiré côté navigateur à 1h (data-hide-after).
+    assert.match(jazz, /<a href="[^"]*hoppy-music-session-jazz[^"]*"[^>]*data-hide-after="2026-11-22T00:00:00.000Z"/);
+    const ev = ldNodes(jazz).find(n => n['@type'] === 'MusicEvent');
+    assert.equal(ev.eventStatus, 'https://schema.org/EventScheduled');
+    assert.ok(X.files.get('llms.txt').includes('## Prochains rendez-vous\n\n- [Hoppy Music Session #4 — Jazz]'), label);
+    assert.ok(!archivesOf(X.files.get('agenda/index.html')).includes('/sessions/jazz-2026/'), `${label} : Jazz déjà dans les archives`);
+  }
+});
+
+test('T04 — Jazz à 01h00 le 22/11 : terminé, aucune vente, archives', () => {
+  const jazz = G.files.get('sessions/jazz-2026/index.html');
+  assert.ok(!jazz.includes('Réserver ma place'));
+  assert.ok(/s(’|'|&#39;)est tenue/.test(jazz), 'récapitulatif au passé attendu');
+  assert.equal(ldNodes(jazz).find(n => n['@type'] === 'MusicEvent').offers, undefined);
+  const home = G.files.get('index.html');
+  assert.ok(!text(home).includes('En ce moment'));
+  assert.ok(!home.includes('hoppy-music-session-jazz'), 'lien de réservation Jazz encore présent');
+  assert.ok(G.files.get('llms.txt').includes('## Prochains rendez-vous\n\n- Aucune date confirmée pour le moment.'));
+  assert.ok(archivesOf(G.files.get('agenda/index.html')).includes('/sessions/jazz-2026/'));
+});
+
+test('SEO — toutes les pages : description unique, og:image = photo réelle, fil d’Ariane visible et balisé', () => {
+  const descs = new Set();
+  for (const p of pagesOf(A.files)) {
+    const page = A.files.get(p);
+    const desc = /<meta name="description" content="([^"]+)"/.exec(page)[1];
+    assert.ok(!descs.has(desc), `${p} : meta description en double`);
+    descs.add(desc);
+    const og = /<meta property="og:image" content="([^"]+)"/.exec(page)[1];
+    assert.match(og, /^https:\/\/www\.hoppymusic\.fr\/assets\/images\/(events|team)\/[^"]+\.jpg$/, `${p} : og:image ${og}`);
+    assert.ok(!/affiche|poster|logo/i.test(og), `${p} : og:image doit être une photo, pas une affiche (${og})`);
+    if (p === 'index.html') continue;
+    assert.match(page, /<nav class="breadcrumb" aria-label="Fil d'Ariane">/, `${p} : fil d’Ariane visible manquant`);
+    assert.ok(ldNodes(page).some(n => n['@type'] === 'BreadcrumbList'), `${p} : BreadcrumbList manquant`);
+  }
+});
+
+test('T16 — URL avec paramètres UTM : 200 et canonical sans paramètres', async () => {
+  const res = await fetch(origin + '/sessions/jazz-2026/?utm_source=instagram&utm_medium=social');
+  assert.equal(res.status, 200);
+  assert.equal(canonical(await res.text()), `${BASE}/sessions/jazz-2026/`);
+});
+
+test('Accessibilité (HTML statique) : images dimensionnées, hero prioritaire, pas d’aria-label sur un paragraphe', () => {
+  for (const p of [...pagesOf(A.files), '404.html']) {
+    const page = A.files.get(p);
+    const imgs = [...page.matchAll(/<img\b[^>]*>/g)].map(m => m[0]).filter(t => !t.includes('data-lb-img'));
+    for (const img of imgs) {
+      assert.match(img, /\salt[=\s>]/, `${p} : img sans alt ${img.slice(0, 80)}`);
+      assert.match(img, /\swidth="\d+"/, `${p} : img sans width ${img.slice(0, 80)}`);
+      assert.match(img, /\sheight="\d+"/, `${p} : img sans height ${img.slice(0, 80)}`);
+    }
+    for (const img of imgs.filter(t => t.includes('fetchpriority="high"'))) assert.ok(!img.includes('loading="lazy"'), `${p} : image LCP en lazy`);
+    assert.ok(!/<p\b[^>]*\saria-label=/.test(page), `${p} : aria-label sur un <p>`);
+    // Nom accessible = texte visible (WCAG 2.5.3) : pas d'aria-label sur les liens « IG » / « FB ».
+    assert.ok(!/class="footer-social-link"[^>]*aria-label=/.test(page), `${p} : aria-label sur un lien réseau du pied de page`);
+  }
 });
