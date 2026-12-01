@@ -337,7 +337,7 @@ test('Transitions : ClientRouter présent partout, noms d’éléments partagés
   }
   // Carte (hub) → hero (page) : même nom
   assert.ok(A.files.get('sessions/index.html').includes('view-transition-name: event-jazz-2026'));
-  assert.match(A.files.get('sessions/jazz-2026/index.html'), /view-transition-name: event-jazz-2026[^"]*"[^>]*data-hero-img/);
+  assert.match(A.files.get('sessions/jazz-2026/index.html'), /class="ev-hero-media" style="view-transition-name: event-jazz-2026[^"]*"/, 'le cadre du hero (photo + voile) porte le nom partagé');
 });
 
 test('AC-14 — aucun nom de scène reconstitué (festival 2026) dans le HTML généré', () => {
@@ -412,7 +412,7 @@ test('T04 — Jazz à 01h00 le 22/11 : terminé, aucune vente, archives', () => 
   const home = G.files.get('index.html');
   assert.ok(!text(home).includes('En ce moment'));
   assert.ok(!home.includes('hoppy-music-session-jazz'), 'lien de réservation Jazz encore présent');
-  assert.ok(G.files.get('llms.txt').includes('## Prochains rendez-vous\n\n- Aucune date confirmée pour le moment.'));
+  assert.ok(G.files.get('llms.txt').includes('## Prochains rendez-vous\n\n- Aucune date confirmée pour le moment : l\'agenda 2027 est à venir.'));
   assert.ok(archivesOf(G.files.get('agenda/index.html')).includes('/sessions/jazz-2026/'));
 });
 
