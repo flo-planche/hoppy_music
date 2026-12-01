@@ -17,10 +17,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: site-generate
-  cancel-in-progress: false
-
 jobs:
   check:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
@@ -31,11 +27,15 @@ jobs:
         with:
           node-version: 24
       - run: node --test "tests/*.test.mjs"
-      - run: node scripts/generate.mjs --check
+      # Horloge figée à l'heure du commit : le contrôle ne dépend pas de l'heure d'exécution de la CI
+      - run: node scripts/generate.mjs --check --now="$(git log -1 --format=%cI)"
 
   regenerate:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    concurrency:
+      group: site-regenerate
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:

@@ -114,9 +114,17 @@ function ctx(site, events, now) {
     return `, de ${start} à ${end}${night}`;
   };
 
+  const dateText = e => {
+    if (e.endDate && !hasTime(e.endDate) && e.endDate !== e.startDate) {
+      return `Du ${formatDateLong(e)} au ${formatDateLong({ startDate: e.endDate })}`;
+    }
+    return capitalize(formatDateLong(e));
+  };
+  const nightEnd = e => Boolean(e.endDate && hasTime(e.endDate) && endsNextDay(e) && parisParts(toInstant(e.endDate)).h < 6);
+
   const dateLine = e => {
     const hours = formatHours(e);
-    return capitalize(formatDateLong(e)) + (hours ? ` — ${hours}` : '');
+    return dateText(e) + (hours ? ` — ${hours}` : '');
   };
 
   const statusPrefix = e => {
@@ -177,7 +185,7 @@ function ctx(site, events, now) {
 
   return {
     site, events, now, abs, orgId, theme, plainName, headingHtml, linkLabel, posterOrImage, photos,
-    venueLine, placeShort, dateLine, statusLabel, leadParagraph, ticketCta, ticketText, dept,
+    venueLine, placeShort, dateLine, dateText, nightEnd, statusLabel, leadParagraph, ticketCta, ticketText, dept,
   };
 }
 
@@ -455,7 +463,7 @@ function eventListItem(c, e) {
     <div>
         <p class="meta">${esc(c.statusLabel(e))}</p>
         <h3><a href="${eventPath(e)}">${esc(e.title)}</a></h3>
-        <p class="meta">${esc(capitalize(formatDateLong(e)))}${hours ? ' — ' + esc(hours) : ''}${e.venue ? ' · ' + esc(c.placeShort(e)) : ''}</p>
+        <p class="meta">${esc(c.dateText(e))}${hours ? ' — ' + esc(hours) : ''}${e.venue ? ' · ' + esc(c.placeShort(e)) : ''}</p>
     </div>
 </li>`;
 }
@@ -490,7 +498,7 @@ function eventPage(c, e) {
   const hours = formatHours(e);
 
   const facts = [];
-  facts.push(['Date', `${esc(capitalize(formatDateLong(e)))}${hours ? ' — ' + esc(hours) : ''}${endsNextDay(e) ? ' (fin dans la nuit)' : ''}`]);
+  facts.push(['Date', `${esc(c.dateText(e))}${hours ? ' — ' + esc(hours) : ''}${c.nightEnd(e) ? ' (fin dans la nuit)' : ''}`]);
   if (e.venue) facts.push(['Lieu', esc(c.venueLine(e))]);
   if (e.priceText || e.offers?.length) {
     const price = e.priceText || e.offers.map(o => `${o.label} : ${o.price === 0 ? 'gratuit' : o.price + ' €'}`).join(' · ');
@@ -647,7 +655,8 @@ ${editions.map((e, i) => indent(sessionCard(c, e, i, { forHub: true }), 20)).joi
 function sessionsHub(c) {
   const sessions = publishedEvents(c.events).filter(e => e.kind === 'session' && hasPage(e));
   const upcoming = sessions.filter(e => isActive(e, c.now));
-  const archives = sessions.filter(e => !isActive(e, c.now)).reverse();
+  const archives = sessions.filter(e => temporalState(e, c.now) === 'past').reverse();
+  const notHappening = sessions.filter(e => !isActive(e, c.now) && temporalState(e, c.now) !== 'past');
   const nextHtml = upcoming.length
     ? `<ul class="event-list">\n${upcoming.map(e => indent(eventListItem(c, e), 4)).join('\n')}\n</ul>`
     : `<div class="empty-state"><p>Aucune Session n’est annoncée pour le moment. La prochaine sera publiée ici et sur nos réseaux, ${socialSentence(c)}.</p></div>`;
@@ -659,7 +668,11 @@ function sessionsHub(c) {
         <section class="page-section">
             <div class="page-section-inner">
                 <h2>Prochaine Session</h2>
-${indent(nextHtml, 16)}
+${indent(nextHtml, 16)}${notHappening.length ? `
+                <h3>Annulée ou reportée</h3>
+                <ul class="event-list">
+${notHappening.map(e => indent(eventListItem(c, e), 20)).join('\n')}
+                </ul>` : ''}
             </div>
         </section>
         <section class="page-section">
@@ -917,7 +930,7 @@ ${ticket ? ticket.replace('></a>', '><span class="hero-next-title">Billetterie</
   regions['hero-next'] = indent(heroNext, 12);
 
   // --- À la une -------------------------------------------------------------
-  const lastSession = pastEvents(c.events, c.now).find(e => e.kind === 'session' && hasPage(e));
+  const lastSession = pastEvents(c.events, c.now).find(e => e.kind === 'session' && hasPage(e) && e.status !== 'cancelled');
   const featured = next || lastSession;
   if (featured) {
     const isPast = temporalState(featured, c.now) === 'past';
@@ -976,7 +989,7 @@ ${ticket ? ticket.replace('></a>', '><span class="hero-next-title">Billetterie</
     : `<a class="concept-meta" href="/festival/">${pastFestivalCount} édition${pastFestivalCount > 1 ? 's' : ''}${announcedFestival?.announcedYear ? ` — rendez-vous en ${announcedFestival.announcedYear}` : ''}</a>`;
 
   // --- Section festival ----------------------------------------------------
-  const currentFestival = festivals.find(e => isActive(e, c.now)) || [...festivals].reverse().find(e => temporalState(e, c.now) === 'past');
+  const currentFestival = festivals.find(e => isActive(e, c.now)) || [...festivals].reverse().find(e => temporalState(e, c.now) === 'past' && e.status !== 'cancelled');
   if (currentFestival) {
     const f = currentFestival;
     const isPast = temporalState(f, c.now) === 'past';
@@ -1045,7 +1058,7 @@ ${previous.map(p => `    <div class="past-card reveal">
     const p = c.photos(e);
     if (p.length) galleries[e.gallery || e.id] = p.map(x => ({ src: x.src, alt: x.alt }));
   }
-  regions.galleries = JSON.stringify(galleries, null, 4).replace(/\n/g, '\n        ');
+  regions.galleries = JSON.stringify(galleries, null, 4).replace(/</g, '\\u003c').replace(/\n/g, '\n        ');
 
   return regions;
 }
@@ -1090,7 +1103,7 @@ function llms(c) {
   const upcoming = upcomingEvents(c.events, c.now).filter(hasPage);
   const announced = unannouncedEvents(c.events, c.now);
   const archives = pastEvents(c.events, c.now).filter(hasPage);
-  const line = e => `- [${e.title}](${c.abs(eventPath(e))}) : ${capitalize(formatDateLong(e))}${formatHours(e) ? ', ' + formatHours(e) : ''}${e.venue ? ', ' + c.venueLine(e) : ''}`;
+  const line = e => `- [${e.title}](${c.abs(eventPath(e))}) : ${c.dateText(e)}${formatHours(e) ? ', ' + formatHours(e) : ''}${e.venue ? ', ' + c.venueLine(e) : ''}`;
   return `# Hoppy Music
 
 > Hoppy Music est un projet musical associatif à Louvres (95380, Val-d'Oise, Île-de-France), porté par l'association Culture Louvres et Alentours. Il organise le Hoppy Music Festival (annuel) et les Hoppy Music Sessions (soirées concerts thématiques tout au long de l'année).

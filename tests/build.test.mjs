@@ -199,3 +199,23 @@ test('eventLd n’émet pas de performer sans type confirmé', () => {
   assert.ok(raw.includes('A Lady Music'), 'programmation visible en HTML');
   assert.ok(typeof eventLd === 'function' && fest && site);
 });
+
+test('Revue — Session annulée jamais présentée comme « s’est tenue » ; reportée hors archives', () => {
+  const { site, events } = loadData();
+  const cancelledJazz = events.map(e => (e.id === 'session-2026-jazz' ? { ...e, status: 'cancelled' } : e));
+  const home = build({ now: NOW, site, events: cancelledJazz }).get('index.html');
+  assert.ok(!home.includes('La Session #4 s’est tenue'));
+  const future = { id: 'p', slug: 'reportee-2027', kind: 'session', publication: 'published', status: 'postponed', edition: 9, title: 'Hoppy Music Session #9 — Reportée', theme: 'Reportée', startDate: '2027-03-06', venue: { name: null, street: null, postalCode: null, city: 'Louvres', country: 'FR' }, ticketing: { state: 'closed' } };
+  const hub = build({ now: NOW, site, events: [...events, future] }).get('sessions/index.html');
+  const archivesPart = hub.split('Les Sessions passées')[1];
+  assert.ok(!archivesPart.includes('reportee-2027'));
+  assert.ok(hub.includes('Annulée ou reportée'));
+});
+
+test('Revue — festival sur plusieurs jours sans heure : « Du … au … », pas de « fin dans la nuit »', () => {
+  const { site, events } = loadData();
+  const multi = { id: 'm', slug: '2027', kind: 'festival', publication: 'published', status: 'scheduled', edition: 3, title: 'Hoppy Music Festival 2027', shortTitle: '3ᵉ édition', startDate: '2027-09-11', endDate: '2027-09-12', venue: { name: null, street: null, postalCode: '95380', city: 'Louvres', country: 'FR' }, ticketing: { state: 'not-announced' } };
+  const page = build({ now: NOW, site, events: [...events.filter(e => e.id !== 'festival-2027'), multi] }).get('festival/2027/index.html');
+  assert.ok(page.includes('Du samedi 11 septembre 2027 au dimanche 12 septembre 2027'));
+  assert.ok(!page.includes('fin dans la nuit'));
+});
