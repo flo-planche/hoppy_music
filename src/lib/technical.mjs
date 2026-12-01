@@ -14,6 +14,7 @@ export const STATIC_PAGES = [
   // … pages d'événements insérées ici (ordre chronologique)
   { path: '/infos-pratiques/', lastmod: 'all' },
   { path: '/qui-sommes-nous/', lastmod: 'site' },
+  { path: '/mentions-legales/', lastmod: 'site' },
 ];
 
 export function sitemapEntries(c) {
