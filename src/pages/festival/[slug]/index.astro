@@ -1,0 +1,19 @@
+---
+// Page d'une édition du Hoppy Music Festival (/festival/<année>/). Une page par édition publiée et datée.
+// Gabarit : src/components/event/EventPage.astro.
+import EventPage from '../../../components/event/EventPage.astro';
+import { getSite } from '../../../lib/data.mjs';
+import { hasPage } from '../../../lib/events.mjs';
+import type { HoppyEvent } from '../../../lib/types';
+
+export function getStaticPaths() {
+  const c = getSite();
+  return c.lists.published()
+    .filter((e: HoppyEvent) => e.kind === 'festival' && hasPage(e))
+    .map((e: HoppyEvent) => ({ params: { slug: e.slug }, props: { event: e } }));
+}
+
+interface Props { event: HoppyEvent }
+const { event } = Astro.props;
+---
+<EventPage event={event} section="festival" />

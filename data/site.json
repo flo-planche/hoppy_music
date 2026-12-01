@@ -1,5 +1,5 @@
 {
-  "$comment": "Données globales du site. L'hôte canonique est www (l'apex hoppymusic.fr redirige en 308 vers www, constaté le 01/12/2026).",
+  "$comment": "Données globales du site. L'hôte canonique est www (l'apex hoppymusic.fr redirige en 308 vers www, constaté le 01/12/2026). Deux entités distinctes : `organization` = l'association Culture Louvres et Alentours (Organization, @id /#association, sameAs = website + helloasso) ; `brand` = la marque Hoppy Music (Brand, @id /#brand), à laquelle appartiennent les comptes de `socials`.",
   "baseUrl": "https://www.hoppymusic.fr",
   "name": "Hoppy Music",
   "locale": "fr_FR",
@@ -11,6 +11,7 @@
   "logo": "/assets/images/HOPPY_MUSIC_Logo.png",
   "organization": {
     "name": "Culture Louvres et Alentours",
+    "alternateName": "Culture Louvres & Alentours",
     "city": "Louvres",
     "postalCode": "95380",
     "region": "Île-de-France",
@@ -18,6 +19,11 @@
     "foundingYear": 2023,
     "helloasso": "https://www.helloasso.com/associations/culture-louvres-et-alentours",
     "website": "https://www.culturelouvresetalentours.fr/"
+  },
+  "brand": {
+    "name": "Hoppy Music",
+    "logo": "/assets/images/HOPPY_MUSIC_Logo.png",
+    "baseline": "Musiques éclectiques. Artistes locaux. Bières artisanales."
   },
   "socials": [
     {

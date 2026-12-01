@@ -1,0 +1,75 @@
+---
+// Photo plein cadre en tête de page (image LCP) : toujours une photo réelle
+// (heroCandidate de data/photos.json via c.heroPhoto(event)), jamais l'affiche.
+// Le slot par défaut se superpose en bas de la photo (titre, statut…).
+//
+//   <HeroPhoto photo={c.heroPhoto(event)} transitionName={`event-${event.slug}`}>
+//     <h1>…</h1>
+//   </HeroPhoto>
+import type { Photo } from '../lib/types';
+import { srcset } from '../lib/images.mjs';
+
+interface Props {
+  photo: Photo;
+  /** view-transition-name partagé avec la carte d'origine (« event-<slug> »). */
+  transitionName?: string;
+  sizes?: string;
+  /** Hauteur du cadre (CSS), 72svh par défaut. */
+  height?: string;
+  class?: string;
+}
+const { photo, transitionName, sizes = '100vw', height = '72svh', class: className } = Astro.props;
+const vt = transitionName ? `view-transition-name: ${transitionName}; view-transition-class: event-photo;` : undefined;
+---
+<div class:list={['hero-photo', className]} style={`--hero-h: ${height}`}>
+    <img
+        src={photo.src}
+        srcset={srcset(photo)}
+        sizes={sizes}
+        width={photo.width}
+        height={photo.height}
+        alt={photo.alt}
+        fetchpriority="high"
+        loading="eager"
+        decoding="async"
+        style={vt}
+        data-hero-img
+    >
+    {Astro.slots.has('default') && <div class="hero-photo-content"><slot /></div>}
+</div>
+
+<style>
+    .hero-photo {
+        position: relative;
+        margin: 0;
+        min-height: var(--hero-h);
+        display: grid;
+        align-items: end;
+        overflow: hidden;
+        isolation: isolate;
+    }
+    .hero-photo img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: -2;
+    }
+    .hero-photo::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(to top, rgba(24, 22, 23, 1) 0%, rgba(24, 22, 23, 0.55) 35%, rgba(24, 22, 23, 0.1) 70%, rgba(24, 22, 23, 0.45) 100%);
+    }
+    .hero-photo-content {
+        width: 100%;
+        max-width: calc(1100px + 2 * var(--space-xl));
+        margin: 0 auto;
+        padding: 140px var(--space-xl) var(--space-xl);
+    }
+    @media (max-width: 640px) {
+        .hero-photo-content { padding: 120px var(--space-lg) var(--space-lg); }
+    }
+</style>

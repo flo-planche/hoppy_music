@@ -1,0 +1,44 @@
+---
+// Rendez-vous annoncé sans date (festival de l'année N, Session reportée). Cadre en pointillé :
+// rien n'est encore confirmé. Sans photo propre, on montre celle de la dernière édition du même
+// type, légendée comme telle (jamais présentée comme une photo de l'événement annoncé).
+import { getSite } from '../../lib/data.mjs';
+import { hasPage } from '../../lib/events.mjs';
+import { srcset } from '../../lib/images.mjs';
+import type { HoppyEvent, Photo } from '../../lib/types';
+import './lists.css';
+
+interface Props { event: HoppyEvent; headingLevel?: 3 | 4; transition?: boolean }
+const { event: e, headingLevel = 4, transition = true } = Astro.props;
+const c = getSite();
+const page = hasPage(e) ? c.path(e) : null;
+const own = (c.galleryPhotos(e) as Photo[]).length > 0;
+// Dernière édition du même type ayant eu lieu (photo d'archive légendée).
+const previous = (c.lists.past() as HoppyEvent[]).find(o => o.kind === e.kind && o.status !== 'cancelled' && (c.galleryPhotos(o) as Photo[]).length);
+const photo: Photo | null = own ? c.heroPhoto(e) : previous ? c.heroPhoto(previous) : null;
+const credit = !own && previous ? `Photo : ${c.plainName(previous)}` : null;
+const vt = transition && page && own ? `view-transition-name: event-${e.slug}; view-transition-class: event-photo;` : undefined;
+const H = `h${headingLevel}` as 'h3' | 'h4';
+const yearMark = e.announcedYear || (e.startDate ? c.year(e) : null);
+const fem = e.kind === 'session';
+const text = e.status === 'postponed'
+  ? `${fem ? 'Elle est reportée' : 'Il est reporté'} : la nouvelle date sera publiée ici dès qu'elle sera connue.`
+  : e.kind === 'festival' && e.announcedYear
+    ? `La ${e.shortTitle} du Hoppy Music Festival est annoncée pour ${e.announcedYear}. La date, le lieu et la programmation ne sont pas encore connus ; ils seront publiés ici dès leur confirmation.`
+    : 'La date sera publiée ici dès sa confirmation.';
+const href = page || (e.kind === 'festival' ? '/festival/#prochaine-edition' : '/sessions/');
+---
+<li class="an" data-kind={e.kind} data-vt-card={page ? '' : undefined}>
+    {yearMark && <span class="an-year" aria-hidden="true">{yearMark}</span>}
+    <div class="an-body">
+        <p class="an-kicker"><span class="badge badge--dashed">{e.status === 'postponed' ? (fem ? 'Reportée' : 'Reporté') : 'Date à venir'}</span></p>
+        <H class="an-title"><a href={href} set:html={c.titleHtml(e)} /></H>
+        <p class="an-text">{text}</p>
+    </div>
+    {photo && (
+        <figure class="an-photo">
+            <img src={photo.src800 || photo.src} srcset={srcset(photo)} sizes="(max-width: 1024px) 100vw, 30vw" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" style={vt}>
+            {credit && <figcaption>{credit}</figcaption>}
+        </figure>
+    )}
+</li>

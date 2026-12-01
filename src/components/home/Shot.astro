@@ -1,0 +1,31 @@
+---
+// Photo de l'accueil : srcset 800/pleine taille, dimensions intrinsèques (pas de CLS),
+// view-transition-name facultatif (photo de carte → hero de la page d'événement).
+import type { Photo } from '../../lib/types';
+import { srcset } from '../../lib/images.mjs';
+
+interface Props {
+  photo: Photo;
+  sizes?: string;
+  transitionName?: string;
+  eager?: boolean;
+  /** Image purement décorative (doublon d'un texte voisin). */
+  decorative?: boolean;
+  class?: string;
+}
+const { photo, sizes = '(max-width: 640px) 100vw, 50vw', transitionName, eager = false, decorative = false, class: className } = Astro.props;
+const style = transitionName ? `view-transition-name: ${transitionName}; view-transition-class: event-photo;` : undefined;
+---
+<img
+    class={className}
+    src={photo.src}
+    srcset={srcset(photo)}
+    sizes={srcset(photo) ? sizes : undefined}
+    width={photo.width}
+    height={photo.height}
+    alt={decorative ? '' : photo.alt}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+    style={style}
+>

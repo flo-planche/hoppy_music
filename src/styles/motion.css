@@ -1,0 +1,108 @@
+/* ============================================
+   MOTION & TRANSITIONS DE PAGE (docs/directives-ui-motion.md §2-3)
+   ============================================ */
+
+:root {
+    --ease-attack: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-release: cubic-bezier(0.7, 0, 0.84, 0);
+    /* Dégradé houblon : réservé au symbole, au rideau de transition et au logo. */
+    --houblon: linear-gradient(135deg, #F0A830 0%, #F04854 30%, #CC3F7E 55%, #8454A0 78%, #3C90A8 100%);
+}
+
+/* --- View Transitions (navigation client <ClientRouter />) ---------------- */
+
+/* Navigation et tab bar restent en place pendant la transition. */
+.nav { view-transition-name: site-nav; }
+.tabbar { view-transition-name: site-tabbar; }
+.nav-center { view-transition-name: site-logo; }
+
+::view-transition-old(site-nav),
+::view-transition-old(site-tabbar) { display: none; }
+::view-transition-new(site-nav),
+::view-transition-new(site-tabbar) { animation: none; }
+::view-transition-group(site-logo) { animation-duration: 650ms; animation-timing-function: var(--ease-attack); }
+
+/* Rideau : l'ancienne page recule et s'efface, la nouvelle monte derrière un masque,
+   le dégradé houblon (et le symbole) passe entre les deux. */
+::view-transition-image-pair(root) {
+    background:
+        url('/assets/images/symbole_hoppy_music.png') center / 72px no-repeat,
+        var(--houblon);
+}
+::view-transition-old(root) { animation: 350ms var(--ease-release) both hm-vt-out; }
+::view-transition-new(root) { animation: 650ms var(--ease-attack) 120ms both hm-vt-in; }
+
+/* Carte → page d'événement : la photo s'agrandit en hero, pas de rideau. */
+html[data-vt="to-detail"]::view-transition-image-pair(root) { background: var(--color-bg); }
+html[data-vt="to-detail"]::view-transition-old(root) { animation: 250ms ease both hm-fade-out; }
+html[data-vt="to-detail"]::view-transition-new(root) { animation: 450ms var(--ease-attack) 150ms both hm-fade-in; }
+
+::view-transition-group(*.event-photo) { animation-duration: 700ms; animation-timing-function: var(--ease-attack); }
+::view-transition-old(*.event-photo),
+::view-transition-new(*.event-photo) { height: 100%; object-fit: cover; overflow: clip; }
+
+@keyframes hm-vt-out { to { opacity: 0; transform: scale(0.96); } }
+@keyframes hm-vt-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hm-fade-out { to { opacity: 0; } }
+@keyframes hm-fade-in { from { opacity: 0; } }
+
+/* Repli sans View Transitions (Firefox ancien…) : rideau animé par src/scripts/transitions.ts. */
+.vt-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    pointer-events: none;
+    background:
+        url('/assets/images/symbole_hoppy_music.png') center / 72px no-repeat,
+        var(--houblon);
+    transform: translateY(100%);
+    visibility: hidden;
+}
+
+/* --- Révélations au scroll (composant Reveal, src/scripts/motion.ts) ------- */
+/* États initiaux cachés seulement avec JS actif, sans « reduced motion », et
+   jamais si le script motion n'a pas démarré (classe .no-motion posée par le garde-fou). */
+@media (prefers-reduced-motion: no-preference) {
+    .js:not(.no-motion) [data-reveal]:not(.is-revealed) { opacity: 0; }
+    .js:not(.no-motion) [data-reveal="lines"]:not(.is-revealed),
+    .js:not(.no-motion) [data-reveal="chars"]:not(.is-revealed) { opacity: 1; visibility: hidden; }
+}
+
+/* Masques de lignes (SplitText, Reveal « lines » / « chars ») : l'interlignage serré des titres
+   couperait les accents des capitales (« À » rendu « A ») et les jambages ; le masque déborde
+   donc au-dessus et au-dessous sans changer la mise en page. Entre deux lignes, les marges
+   négatives se fusionnent (la plus négative l'emporte) : toute la compensation est portée par
+   la marge haute, sinon chaque ligne ajoute 0,1em et le texte saute au découpage (CLS). */
+.split-line-mask {
+    padding-block: 0.2em 0.1em;
+    margin-block: -0.3em 0;
+}
+.split-line-mask:first-child { margin-top: -0.2em; }
+.split-line-mask:last-child { margin-bottom: -0.1em; }
+/* L'élément découpé forme son propre contexte : les marges des masques ne traversent pas
+   jusqu'aux blocs voisins (sous-titre, paragraphe suivant). */
+:has(> .split-line-mask) { display: flow-root !important; }
+/* « chars » : un mot ne se coupe jamais entre deux lettres. */
+.split-word { white-space: nowrap; }
+
+/* --- Accessibilité ----------------------------------------------------------- */
+.skip-link {
+    position: absolute;
+    left: var(--space-md);
+    top: -60px;
+    z-index: 4000;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+}
+.skip-link:focus { top: var(--space-md); }
+
+[data-focus-target]:focus { outline: none; }
+
+/* --- Lenis ----------------------------------------------------------------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }

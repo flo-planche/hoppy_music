@@ -1,0 +1,78 @@
+---
+// Carte d'événement. Photo réelle (heroCandidate), statut calculé à l'heure du build,
+// CTA de réservation seulement si la billetterie est ouverte (retiré par le navigateur
+// à la fin de l'événement : data-hide-after).
+//
+// variant "card" : grande carte (grilles Sessions / éditions) ;
+// variant "row"  : ligne compacte (agenda, listes « autres Sessions »).
+// La photo déclare le nom de transition « event-<slug> » (data-vt-name) partagé avec le hero
+// de la page de l'événement ; il n'est activé que sur la carte cliquée, juste avant la
+// navigation (src/scripts/transitions.ts). transitionName={false} : aucun nom.
+import { getSite } from '../lib/data.mjs';
+import { hasPage, formatDateShort, formatHours } from '../lib/events.mjs';
+import PhotoCard from './PhotoCard.astro';
+import type { HoppyEvent } from '../lib/types';
+
+interface Props {
+  event: HoppyEvent;
+  variant?: 'card' | 'row';
+  /** false : pas de transition partagée (doublon sur la page). */
+  transitionName?: string | false;
+  headingLevel?: 2 | 3 | 4;
+  /** id HTML (ancres historiques de l'accueil : #session-1, #jazz…). */
+  id?: string;
+  /** Ancien rendu des cartes de l'accueil : texte long et lien libellé. */
+  showText?: boolean;
+  class?: string;
+}
+const { event: e, variant = 'card', headingLevel = 3, id, showText = variant === 'card', class: className } = Astro.props;
+const c = getSite();
+const page = hasPage(e) ? c.path(e) : null;
+const transitionName = Astro.props.transitionName === false || !page ? undefined : (Astro.props.transitionName || `event-${e.slug}`);
+const photo = c.heroPhoto(e);
+const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+const ticket = c.ticketLink(e);
+const hours = e.startDate ? formatHours(e) : '';
+const meta = e.startDate
+  ? (variant === 'card'
+    ? `${formatDateShort(e)}${hours ? ', ' + hours : ''}${e.venue ? ' — ' + c.placeShort(e) : ''}`
+    : `${c.dateText(e)}${hours ? ' — ' + hours : ''}${e.venue ? ' · ' + c.placeShort(e) : ''}`)
+  : `${e.announcedYear ? `Annoncé pour ${e.announcedYear} — ` : ''}date à venir`;
+const label = page ? c.statusLabel(e) : (e.kind === 'festival' ? `Festival — ${e.shortTitle}` : 'Session');
+const text = `${e.cardText || e.description || ''}${e.priceText ? ' ' + e.priceText + '.' : ''}`;
+const title = variant === 'card' && e.kind === 'session' ? (e.shortTitle || e.title) : e.title;
+---
+{variant === 'card' ? (
+    <article class:list={['session-card', 'event-card', { upcoming: c.active(e) }, className]} id={id} data-vt-card>
+        <PhotoCard photo={photo} href={page || undefined} transitionName={transitionName} ratio="4 / 3" class="session-photos" decorative />
+        <div class="session-card-content">
+            <span class="hop-badge"><img src="/assets/images/symbole_hoppy_music.png" alt="" width="34" height="34"></span>
+            <span class="session-badge-status">{label}</span>
+            <H class="session-card-title">{page ? <a href={page}>{title}</a> : title}</H>
+            <p class="session-card-meta">{meta}</p>
+            {showText && text && <p class="session-card-text">{text}</p>}
+            <p class="session-card-links">
+                {ticket && <a href={ticket.href} target="_blank" rel="noopener" class="session-card-cta" data-hide-after={ticket.hideAfter}>Réserver ma place →</a>}
+                {page && <a href={page}>{c.linkLabel(e)} →</a>}
+            </p>
+        </div>
+    </article>
+) : (
+    <li class:list={['event-list-item', className]} id={id} data-vt-card>
+        <PhotoCard photo={photo} href={page || undefined} transitionName={transitionName} ratio="4 / 3" sizes="140px" decorative />
+        <div>
+            <p class="meta">{label}</p>
+            <H>{page ? <a href={page}>{e.title}</a> : e.title}</H>
+            <p class="meta">{meta}</p>
+            {!page && e.description && <p>{e.description}</p>}
+            {ticket && <p class="meta"><a href={ticket.href} target="_blank" rel="noopener" data-hide-after={ticket.hideAfter}>Réserver ma place →</a></p>}
+        </div>
+    </li>
+)}
+
+<style>
+    .event-card :global(.session-photos) { height: auto; }
+    .event-list-item :global(.photo-card img) { aspect-ratio: 4 / 3; }
+    .session-card-links { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-sm); }
+    .session-card-links a { color: var(--color-text); font-weight: 700; }
+</style>

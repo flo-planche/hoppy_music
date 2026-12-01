@@ -1,0 +1,18 @@
+---
+// Fil d'Ariane visible. Le JSON-LD BreadcrumbList est émis par BaseLayout (prop `breadcrumbs`).
+import type { Crumb } from '../lib/types';
+
+interface Props { crumbs: Crumb[] }
+const { crumbs } = Astro.props;
+---
+{crumbs.length > 0 && (
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <ol>
+            {crumbs.map((cr, i) => (
+                <li>{i === crumbs.length - 1
+                    ? <span aria-current="page">{cr.name}</span>
+                    : <a href={cr.path}>{cr.name}</a>}</li>
+            ))}
+        </ol>
+    </nav>
+)}

@@ -1,0 +1,81 @@
+---
+// « Prochain rendez-vous » (#a-la-une), calculé à l'heure du build :
+// - un événement à venir : date en très grand, infos, billetterie si elle est ouverte ;
+// - sinon : l'événement annoncé sans date (« date à venir ») et la dernière édition tenue.
+import Shot from './Shot.astro';
+import SocialLinks from '../SocialLinks.astro';
+import { formatDateShort } from '../../lib/events.mjs';
+import type { HoppyEvent } from '../../lib/types';
+import type { HomeData } from './home-data';
+
+interface Props { d: HomeData }
+const { d } = Astro.props;
+const { c, next, announced, lastPast } = d;
+
+const dayFmt = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric' });
+const monFmt = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', month: 'short' });
+const yFmt = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric' });
+const big = (e: HoppyEvent) => {
+  const dt = new Date(e.startDate!);
+  return { day: dayFmt.format(dt), month: monFmt.format(dt), year: yFmt.format(dt) };
+};
+const ticket = next ? c.ticketLink(next) : null;
+const nb = next ? big(next) : null;
+const year = announced ? String(c.year(announced)) : '';
+---
+<section class="hm-next" id="a-la-une">
+    {next && nb ? (
+        <div class="hm-next-grid">
+            <div class="hm-next-text">
+                <h2 class="hm-kicker">{c.state(next) === 'ongoing' ? 'En ce moment' : 'Prochain rendez-vous'}</h2>
+                <p class="hm-next-big" aria-hidden="true" data-reveal="pop">
+                    <span>{nb.day}</span><span class="hm-next-month">{nb.month}</span>
+                </p>
+                <p class="hm-next-title">{c.plainName(next)} — {formatDateShort(next)}</p>
+                <ul class="hm-facts">
+                    <li>{c.dateLine(next)}</li>
+                    {next.venue && <li>{c.venueLine(next)}</li>}
+                    {next.priceText && <li>{next.priceText}</li>}
+                </ul>
+                <p class="hm-actions">
+                    {ticket && <a href={ticket.href} target="_blank" rel="noopener" class="hm-btn hm-btn--solid" data-hide-after={ticket.hideAfter}>Réserver ma place</a>}
+                    <a href={c.path(next)} class="hm-btn">Toutes les infos</a>
+                </p>
+            </div>
+            <a class="hm-next-photo" href={c.path(next)} data-vt-card tabindex="-1" aria-hidden="true">
+                <Shot photo={c.heroPhoto(next)} transitionName={`event-${next.slug}`} sizes="(max-width: 1024px) 100vw, 46vw" decorative />
+            </a>
+        </div>
+    ) : (
+        <div class="hm-next-grid">
+            <div class="hm-next-text">
+                <h2 class="hm-kicker">Prochain rendez-vous</h2>
+                {announced ? (
+                    <Fragment>
+                        <p class="hm-next-big hm-next-big--year" aria-hidden="true"><span data-roll={year}>{year}</span></p>
+                        <p class="hm-next-title">{announced.title} — date à venir</p>
+                        {announced.description && <p class="hm-next-desc">{announced.description}</p>}
+                    </Fragment>
+                ) : (
+                    <p class="hm-next-title">La prochaine date sera publiée ici.</p>
+                )}
+                <p class="hm-next-desc">Pour être prévenu, suivez-nous sur <SocialLinks />.</p>
+                <p class="hm-actions"><a class="hm-link" href="/agenda/">Voir l'agenda et les archives</a></p>
+            </div>
+            {lastPast && (
+                <article class="hm-last" data-vt-card>
+                    <a class="hm-last-photo" href={c.path(lastPast)} tabindex="-1" aria-hidden="true">
+                        <Shot photo={c.heroPhoto(lastPast)} transitionName={`event-${lastPast.slug}`} sizes="(max-width: 1024px) 100vw, 46vw" decorative />
+                    </a>
+                    <div class="hm-last-body">
+                        <h3 class="hm-last-k">La dernière en date</h3>
+                        <p class="hm-last-title" set:html={c.headingHtml(lastPast)} />
+                        <p class="hm-last-meta">{c.dateText(lastPast)}, {c.placeShort(lastPast)}</p>
+                        {lastPast.cardText && <p class="hm-last-text">{lastPast.cardText}</p>}
+                        <a class="hm-link" href={c.path(lastPast)}>{c.linkLabel(lastPast)}</a>
+                    </div>
+                </article>
+            )}
+        </div>
+    )}
+</section>

@@ -1,18 +1,42 @@
 # Registre des validations éditoriales (à confirmer par l'association)
 
-Aucune de ces informations n'a été inventée ; les champs inconnus restent vides dans `data/events.json` tant qu'ils ne sont pas validés.
+Aucune de ces informations n'a été inventée ; les champs inconnus restent vides dans `data/events.json` tant qu'ils ne sont pas validés. Sources : textes et affiches de chaque événement (`docs/évenement/…`), texte de l'association, classement des photos par artiste (`data/photos.json`). Les numéros Q renvoient aux questions du PRD (§6.2).
 
-| # | Priorité | Sujet | État actuel sur le site | Action |
+## Points ouverts
+
+| # | Priorité | Sujet | État actuel des données | Action |
 |---|---|---|---|---|
-| V1 | P0 | **Horaire de la Session Jazz** : 17h–1h (site, HelloAsso) vs 17h–22h (fiche mairie) | 17h → 1h conservé | Confirmer l'horaire réel ; demander la correction de la source erronée |
-| V2 | P0 | Date et lieu du **festival 2027** | « 3ᵉ édition annoncée pour 2027, date à venir », sans page dédiée | Publier dès confirmation (créer l'objet dans `data/events.json`) |
-| V3 | P1 | Orthographe officielle **Gymnase Jean Colignon** et **Espace Culturel Bernard-Dague** (avec ou sans tiret) | Valeurs actuelles conservées | Vérifier auprès de la mairie |
-| V4 | P1 | Adresses précises : festival 2024, La Grange à Dîmes (Écouen), Brasserie d'Orville, gymnase ; nom du lieu du festival 2026 (6 rue du 8 Mai 1945) | Ville seule ou rue seule | Compléter `venue` |
-| V5 | P1 | Programmation de la Session Jazz (artistes) | « figure sur l'affiche » | Lister les artistes en texte |
-| V6 | P1 | Type de chaque artiste (groupe ou personne) pour le balisage `performer` | Non balisé | Ajouter `type` par artiste |
-| V7 | P2 | Transports, stationnement, accessibilité PMR, accueil des mineurs, paiement sur place, capacité | « contactez-nous » | Rédiger des réponses validées par lieu/événement |
-| V8 | P2 | Tarifs et gratuités des autres éditions (festival 2024/2026, Sessions #2/#3) | Non affichés | Compléter `priceText` si connu |
-| V9 | P2 | Droits d'utilisation des photos d'archives | Photos déjà publiées sur l'ancien site | Confirmer les droits / crédits photographes |
+| V1 | P0 | **Horaire de la Session Jazz** : 17h–1h (site, HelloAsso, affiche) vs 17h–22h (fiche mairie) | 17h → 1h conservé (l'affiche de l'organisateur confirme 1h) | Confirmer ; demander la correction de la fiche mairie (Q1) |
+| V2 | P0 | Date et lieu du **festival 2027** | « 3ᵉ édition annoncée pour 2027, date à venir », sans page | Publier dès confirmation (Q2) |
+| V3 | P1 | Orthographe **Espace Culturel Bernard-Dague** (site) ou « Bernard Dague » (affiche) ; **Gymnase Jean Colignon** ; casse **Novy Collectif** (texte source : « Novy collectif ») | Valeurs actuelles conservées | Vérifier auprès de la mairie et des artistes (Q5, Q8) |
+| V4 | P1 | Adresses : lieu précis du festival 2024 ; nom du lieu du festival 2026 (6 rue du 8 Mai 1945, même adresse que le Gymnase Jean Colignon) ; adresse de la Brasserie d'Orville | **Partiellement résolu** : Session #1 (95440 Écouen, cour arrière de la Mairie, `venue.note`) et Session Roller (6 rue du 8 Mai 1945) complétées | Compléter `venue` (Q7) |
+| V5 | P1 | **Programmation Jazz** : orthographe de Guillaume & Jonathan, Plat Band, Random DJ Crew, Tony Bird & Friends, Yep4 (le manifeste photo écrit « YEP4 ») ; ordre et horaires de passage ; style de chacun | Les 5 noms sont dans `performers`, sans style, sans créneau, sans type | Valider les noms ; ne pas rapprocher Random DJ Crew de Randomprogression (Q1) |
+| V6 | P1 | Type de chaque artiste (groupe ou personne) pour le balisage `performer` | **La Malle = MusicGroup** (source : « trio parisien »), Session #1 et festival 2024. Aucun autre type renseigné | Ajouter `type` artiste par artiste (Q6) |
+| V7 | P2 | Transports, stationnement, accessibilité PMR, accueil des mineurs, paiement sur place, capacité | Session #1 : accès, stationnement, transports d'avril 2025. Session Roller : règlement. Ailleurs : rien | Réponses validées par lieu/événement |
+| V8 | P2 | Tarifs des autres éditions | **Partiellement résolu** : festival 2024, festival 2026 (gratuit jusqu'à 18h puis 5 €) et Session Roller (5 €, gratuit moins de 18 ans) en `priceText`. Session #2 : tarif inconnu | Compléter Session #2 (Q4) |
+| V9 | P2 | Droits d'utilisation et crédits des photos | Crédit « Emmanuel Bonjour » renseigné pour le festival 2026 uniquement | Confirmer droits, crédits et licence (Q11) |
 | V10 | P2 | Politique vis-à-vis des robots d'entraînement IA (GPTBot, etc.) | Inchangée : tout robot autorisé (`User-agent: *`) | Décision de l'association ; OAI-SearchBot/Googlebot/Bingbot doivent rester autorisés |
-| V11 | P2 | Nom légal exact de l'association, adresse du siège | Seule la ville (Louvres, 95380) est publiée | Ne rien ajouter sans validation |
-| V12 | P2 | Accès Google Search Console, Bing Webmaster Tools, analytics | Aucun outil de mesure installé | Donner les accès, soumettre `https://www.hoppymusic.fr/sitemap.xml` |
+| V11 | P2 | Nom légal exact de l'association, adresse du siège | Seule la ville (Louvres, 95380) est publiée. `alternateName` « Culture Louvres & Alentours » (forme du logo) | Ne rien ajouter sans validation (Q10) |
+| V12 | P2 | Accès Google Search Console, Bing Webmaster Tools, analytics | Aucun outil de mesure installé | Donner les accès, soumettre `https://www.hoppymusic.fr/sitemap.xml` (Q12) |
+| V13 | P1 | **Noms de scène du festival 2026** : la source ne donne que des comptes Instagram (@a_lady_music, @marcelle_julien_off, @ajilinsta, @komlily.off, @emberdriveband, @benjaminbbeennjjaammiinn, @randomprogression) | `name` = pseudo Instagram (« @… »), `instagram` = URL reconstruite depuis le pseudo | Valider chaque nom de scène, l'accord pour lier les comptes et la validité des URL (Q6) |
+| V14 | P1 | Le festival est-il « annuel » ? Pas d'édition en 2025 | Plus aucun « annuel » ni dans les données ni dans les pages (migration Astro) | Formulation retenue : « éditions 2024 et 2026 » |
+| V15 | P1 | « Plusieurs scènes » au festival (accueil) | Aucune source ; Session Roller : « 1 grande scène » | Retirer, ou confirmer |
+| V16 | P1 | Session Roller : fin annoncée à 2h, dernier set à 1h | `endDate` 2h, créneau Isocells 23h30–1h | Confirmer |
+| V17 | P2 | Session #1 : le texte source dit « Hoppy Music Festival avec La Malle + Ariel Weiss » ; date du 18/04/2025 absente du texte ; rôle d'« À qui le tour 95 » | Mention « en collaboration avec » retirée ; lien `externalLinks` vers aquiletour95.com | Confirmer nom, date et rôle (Q3) |
+| V18 | P2 | Session #2 : tarif, heure de fin ; Randomprogression est-il le même artiste qu'au festival 2026 ? | Début 16h, pas de fin ; pas de compte Instagram sur la Session #2 | Confirmer (Q4) |
+| V19 | P2 | Date de création de l'association (2023 = rencontre ou déclaration ?) | `foundingYear: 2023` | Confirmer |
+| V20 | P2 | Bénévoles : missions, prénoms, accord pour des légendes nominatives ; droit à l'image du public (photos Jazz et équipe) | Aucune légende nominative | Q11 |
+| V21 | P2 | « Grand festival open air » et « scènes ouvertes » (texte asso) : Hoppy Music ou autres activités de l'association ? | Non repris dans les données | Q9 |
+| V22 | P3 | Lien Facebook court du festival 2026 `https://fb.me/e/68LZyV0mZ` : URL canonique de l'événement | Conservé tel quel dans `externalLinks` | Remplacer par l'URL facebook.com/events/… |
+| V23 | P2 | Partenaires à citer (Brasserie d'Orville, Ville de Louvres, Photonkaustic, foodtrucks) | Cités seulement dans l'édition concernée (`onsite`, `partners`) | Q13 |
+
+## Textes erronés des anciens gabarits : corrigés (migration Astro, 01/12/2026)
+
+Les phrases suivantes ont été retirées des pages lors du passage à Astro ; `tests/build.test.mjs` vérifie qu'elles ne reviennent pas dans le HTML construit :
+
+- « annuel » / « Chaque année » (festival) : remplacé par les éditions réelles, calculées depuis les données (« éditions 2024 et 2026, prochaine annoncée pour 2027 »), dans le hub festival, la FAQ, l'accueil et `llms.txt`. Seule reste l'ambition de l'association (« revenir chaque année en grandissant »), tirée de son texte.
+- « plusieurs scènes » (carte Festival de l'accueil) : retiré.
+- « bar, brasserie, gymnase » : remplacé par les lieux réels (accueil) ou la liste générée des Sessions et de leurs lieux (`/sessions/`).
+- « un village d'artisans » attribué à chaque édition : limité à 2026.
+- « Souvent gratuites ou accessibles » : remplacé par « les conditions d'entrée varient d'une Session à l'autre ».
+- V14 (« annuel ») et V15 (« plusieurs scènes ») sont donc clos côté site ; restent à confirmer auprès de l'association pour les supports externes.

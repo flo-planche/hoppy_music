@@ -1,0 +1,120 @@
+// Transitions de page avec <ClientRouter /> :
+// - type de transition (data-vt sur <html>) : "to-detail" quand on clique une carte d'événement ;
+// - rideau houblon de repli quand le navigateur ne gère pas les View Transitions ;
+// - classes d'état de <html> conservées d'une page à l'autre (Astro remplace ses attributs) ;
+// - focus placé sur le <h1> de la nouvelle page (le router annonce déjà le titre) ;
+// - photo partagée carte ↔ hero : seule la carte cliquée (ou, au retour, la carte de
+//   l'événement qu'on quitte) porte son view-transition-name. Les autres cartes n'en ont pas,
+//   sinon toutes les photos de la liste « partent » pendant la transition.
+import { supportsViewTransitions } from 'astro:transitions/client';
+
+const html = document.documentElement;
+const KEEP = ['js', 'motion-ready', 'no-motion', 'lenis', 'lenis-smooth'];
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let vtType: string | null = null;
+let navigating = false;
+
+// --- Photos partagées -----------------------------------------------------------
+// Une photo de carte (dans [data-vt-card] ou un lien) déclare son nom dans data-vt-name
+// (EventCard, PhotoCard, cartes d'événement) ; un nom posé en style inline par un autre
+// composant y est rangé au chargement. Le hero de la page d'événement garde le sien.
+const CARD = '[data-vt-card], a[href]';
+
+function cardPhotos(root: ParentNode) {
+  return Array.from(root.querySelectorAll<HTMLElement>('[data-vt-name], [style*="view-transition-name"]'))
+    .filter(el => el.parentElement?.closest(CARD));
+}
+
+function setName(el: HTMLElement, on: boolean) {
+  if (on && el.dataset.vtName) {
+    el.style.setProperty('view-transition-name', el.dataset.vtName);
+    el.style.setProperty('view-transition-class', 'event-photo');
+  } else {
+    el.style.removeProperty('view-transition-name');
+    el.style.removeProperty('view-transition-class');
+  }
+}
+
+/** Retire les noms de toutes les cartes de `root` ; seule `keep` (nom) reste active. */
+function sharePhotos(root: ParentNode, keep?: string | null) {
+  for (const el of cardPhotos(root)) {
+    const inline = el.style.getPropertyValue('view-transition-name');
+    if (!el.dataset.vtName && inline && inline !== 'none') el.dataset.vtName = inline;
+    setName(el, !!keep && el.dataset.vtName === keep);
+  }
+}
+
+/** Nom de la photo partagée de la page qu'on quitte : carte cliquée, sinon hero d'événement. */
+function activeName(root: ParentNode) {
+  const named = (el: HTMLElement) => el.style.getPropertyValue('view-transition-name');
+  const card = cardPhotos(root).find(named);
+  const hero = root.querySelector<HTMLElement>('[style*="view-transition-class: event-photo"]');
+  return (card && named(card)) || (hero && named(hero)) || null;
+}
+
+// Premier affichage : on range les noms inline. Les pages suivantes sont traitées avant
+// l'échange (astro:before-swap), sans toucher la carte qui reçoit la photo au retour.
+document.addEventListener('astro:page-load', () => sharePhotos(document), { once: true });
+
+document.addEventListener('astro:before-preparation', event => {
+  navigating = true;
+  const source = event.sourceElement as Element | undefined;
+  // Au clic sur une carte : sa photo seule prend le nom, juste avant la capture de l'ancienne page.
+  const card = source?.closest(CARD);
+  const photo = card ? (cardPhotos(card)[0] || cardPhotos(card.closest('[data-vt-card]') || card)[0]) : undefined;
+  sharePhotos(document, photo?.dataset.vtName ?? null);
+  vtType = source?.closest('[data-vt-card]') || photo ? 'to-detail' : null;
+  if (vtType) html.dataset.vt = vtType;
+  else delete html.dataset.vt;
+
+  if (supportsViewTransitions || reduced()) return;
+  // Repli : le rideau descend pendant le chargement de la page suivante.
+  const curtain = document.querySelector<HTMLElement>('.vt-curtain');
+  if (!curtain) return;
+  const originalLoader = event.loader;
+  event.loader = async () => {
+    curtain.style.visibility = 'visible';
+    const anim = curtain.animate(
+      [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }],
+      { duration: 450, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' },
+    );
+    await Promise.all([originalLoader(), anim.finished.catch(() => {})]);
+  };
+});
+
+document.addEventListener('astro:before-swap', event => {
+  // Nouvelle page : seule la carte qui correspond à la photo partagée de l'ancienne page
+  // (hero quitté au retour vers une liste, ou carte cliquée) garde son nom.
+  sharePhotos(event.newDocument, activeName(document));
+  const next = event.newDocument.documentElement;
+  for (const c of KEEP) if (html.classList.contains(c)) next.classList.add(c);
+  if (vtType) next.dataset.vt = vtType;
+});
+
+document.addEventListener('astro:after-swap', () => {
+  const curtain = document.querySelector<HTMLElement>('.vt-curtain');
+  if (!curtain || curtain.style.visibility !== 'visible') return;
+  const anim = curtain.animate(
+    [{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }],
+    { duration: 650, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' },
+  );
+  anim.finished.catch(() => {}).then(() => {
+    curtain.style.visibility = 'hidden';
+    anim.cancel();
+  });
+});
+
+document.addEventListener('astro:page-load', () => {
+  if (!navigating) return;
+  navigating = false;
+  delete html.dataset.vt;
+  vtType = null;
+  if (location.hash) return;
+  const target = document.querySelector<HTMLElement>('main h1') || document.querySelector<HTMLElement>('main');
+  if (target) {
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.dataset.focusTarget = '';
+    target.focus({ preventScroll: true });
+  }
+});

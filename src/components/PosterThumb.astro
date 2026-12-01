@@ -1,0 +1,29 @@
+---
+// Affiche en vignette (secondaire : jamais en hero ni en carte). Ouvre l'affiche en grand.
+import { getSite } from '../lib/data.mjs';
+import type { HoppyEvent } from '../lib/types';
+
+interface Props {
+  event: HoppyEvent;
+  /** Largeur affichée (CSS). */
+  width?: string;
+  class?: string;
+}
+const { event: e, width = '180px', class: className } = Astro.props;
+const c = getSite();
+const poster = e.poster ? c.photo(e.poster) : null;
+---
+{poster && (
+    <figure class:list={['poster-thumb', className]} style={`--w: ${width}`}>
+        <a href={poster.src} data-astro-prefetch="false" data-lightbox={`affiche-${e.slug}`} data-alt={poster.alt}>
+            <img src={poster.src} alt={poster.alt} width={poster.width} height={poster.height} loading="lazy" decoding="async">
+        </a>
+        <figcaption>Affiche</figcaption>
+    </figure>
+)}
+
+<style>
+    .poster-thumb { margin: 0; width: var(--w); max-width: 100%; }
+    .poster-thumb img { width: 100%; height: auto; border-radius: var(--radius-sm); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); }
+    figcaption { margin-top: var(--space-xs); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-secondary); }
+</style>

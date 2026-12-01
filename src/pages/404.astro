@@ -1,0 +1,68 @@
+---
+// Page 404 (servie par Vercel pour toute URL inconnue, statut 404). Non indexée.
+// Une scène prête mais vide (photo réelle du festival 2026), le prochain rendez-vous, des sorties.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Reveal from '../components/Reveal.astro';
+import { getSite } from '../lib/data.mjs';
+import { srcset } from '../lib/images.mjs';
+import { lcfirst } from '../lib/text.mjs';
+import type { HoppyEvent, Photo } from '../lib/types';
+import '../styles/pages/not-found.css';
+
+const c = getSite();
+const stage: Photo = c.manifest('festival-2026').find((p: Photo) => p.src.endsWith('/photo-09.jpg')) || c.site.defaultImage;
+const next: HoppyEvent | undefined = c.lists.upcoming()[0];
+const announced: HoppyEvent | undefined = (c.lists.announced() as HoppyEvent[]).find(e => e.announcedYear);
+const links = [
+  { href: '/', label: 'Accueil' },
+  { href: '/agenda/', label: 'Agenda' },
+  { href: '/sessions/', label: 'Les Sessions', session: true },
+  { href: '/festival/', label: 'Le festival' },
+  { href: '/infos-pratiques/', label: 'Infos pratiques' },
+  { href: '/qui-sommes-nous/', label: 'Qui sommes-nous' },
+];
+---
+<BaseLayout
+    title="Page introuvable – Hoppy Music"
+    description="Cette page n'existe pas ou a été déplacée. Retrouvez l'agenda, les Sessions et le festival Hoppy Music à Louvres."
+    path={null}
+    noindex
+    image={stage}
+    mainClass="page-main nf"
+>
+    <div class="nf-stage" data-about-motion>
+        <figure class="nf-photo" data-parallax>
+            <img src={stage.src} srcset={srcset(stage)} sizes="(max-width: 1023px) 100vw, 50vw" width={stage.width} height={stage.height} alt={stage.alt} fetchpriority="high" decoding="async">
+        </figure>
+        <div class="nf-text">
+            <p class="nf-code" aria-hidden="true">404</p>
+            <Reveal as="h1" variant="lines" class="nf-title">Page introuvable</Reveal>
+            <p class="nf-lead">La scène est prête, mais personne ne joue à cette adresse. Le lien est peut-être ancien, ou il manque une lettre.</p>
+
+            <div class="nf-next">
+                {next ? (
+                    <p>Le prochain concert, lui, existe bien : <a href={c.path(next)} set:html={c.titleHtml(next)} />, {lcfirst(c.dateText(next))}.</p>
+                ) : announced ? (
+                    <p>En attendant la prochaine date : {announced.description}</p>
+                ) : null}
+            </div>
+
+            <nav class="nf-links" aria-label="Pages du site">
+                <ul>
+                    {links.map((l, i) => (
+                        <li style={`--i: ${i}`}>
+                            <a href={l.href}><span>{l.session
+                                ? <Fragment>Les <span class="session-word">Sessions</span></Fragment>
+                                : l.label}</span></a>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+        </div>
+        <img src="/assets/images/symbole_hoppy_music.png" alt="" class="nf-hop hop-drift" width="160" height="160" aria-hidden="true" loading="lazy">
+    </div>
+</BaseLayout>
+
+<script>
+    import '../components/about/about-motion';
+</script>

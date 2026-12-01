@@ -19,39 +19,60 @@
         "city": "Louvres",
         "country": "FR"
       },
-      "genres": [],
+      "genres": [
+        "Drum & bass",
+        "Jungle",
+        "Southern metal",
+        "Breakbeat",
+        "Reggae",
+        "Stoner",
+        "Folk",
+        "Blues",
+        "Rock psyché",
+        "Musiques électroniques"
+      ],
       "performers": [
         {
-          "name": "Elisa Do Brasil"
+          "name": "Elisa Do Brasil",
+          "style": "Drum & bass / jungle"
         },
         {
-          "name": "Red Mourning"
+          "name": "Red Mourning",
+          "style": "Southern metal"
         },
         {
-          "name": "La Malle"
+          "name": "La Malle",
+          "style": "Breakbeat / brunk",
+          "type": "MusicGroup"
         },
         {
-          "name": "Imswan"
+          "name": "Imswan",
+          "style": "Reggae"
         },
         {
-          "name": "Starmonger"
+          "name": "Starmonger",
+          "style": "Stoner / fuzz"
         },
         {
-          "name": "Black Smoke Celebration"
+          "name": "Black Smoke Celebration",
+          "style": "Folk / blues"
         },
         {
-          "name": "Douglas"
+          "name": "Douglas",
+          "style": "Stoner rock"
         }
       ],
-      "description": "Pour sa première édition, le festival a réuni 7 artistes de la scène francilienne, avec les bières de la Brasserie d'Orville, des foodtrucks et un espace chill.",
+      "description": "Pour sa toute première édition, le Hoppy Music Festival a réuni à Louvres sept artistes de la scène francilienne, avec une programmation éclectique : drum & bass, southern metal, breakbeat, reggae, stoner, folk et blues. Familial et festif, il conjuguait les deux passions de l'association : la musique et la bière artisanale.",
+      "priceText": "Early ticket 15 € · plein tarif et prévente 20 € · tarif réduit 10 € (sur place, sur justificatif : demandeurs d'emploi, bénéficiaires du RSA, 65 ans et plus, jeunes détenteurs du Pass Culture) · gratuit pour les moins de 12 ans",
+      "seoDescription": "Retour sur le 1er Hoppy Music Festival, le 14 septembre 2024 à Louvres (95) : 7 artistes, de Red Mourning à Imswan, bières de la Brasserie d'Orville, foodtrucks et photos.",
       "onsite": [
         {
           "label": "Brasserie",
-          "value": "Brasserie d'Orville"
+          "value": "Bières ultra-locales de la Brasserie d'Orville"
         },
         {
           "label": "Restauration",
-          "value": "Foodtrucks"
+          "value": "Foodtrucks locaux"
         },
         {
           "label": "Détente",
@@ -80,6 +101,9 @@
           "alt": "Artistes sur scène au Hoppy Music Festival 2024"
         }
       ],
+      "practicalInfo": {
+        "agePolicy": "Gratuit pour les moins de 12 ans"
+      },
       "ticketing": {
         "state": "closed"
       },
@@ -93,16 +117,19 @@
       "status": "scheduled",
       "edition": 1,
       "title": "Hoppy Music Session #1 — La Malle + Ariel Weiss",
+      "seoTitle": "Session La Malle + Ariel Weiss à Écouen (2025) – Hoppy Music",
       "shortTitle": "La Malle + Ariel Weiss",
       "theme": "La Malle + Ariel Weiss",
       "anchor": "session-1",
-      "startDate": "2025-04-18",
+      "startDate": "2025-04-18T20:30:00+02:00",
+      "doorTime": "2025-04-18T20:00:00+02:00",
       "venue": {
         "name": "La Grange à Dîmes",
         "street": null,
-        "postalCode": null,
+        "postalCode": "95440",
         "city": "Écouen",
-        "country": "FR"
+        "country": "FR",
+        "note": "Cour arrière de la Mairie"
       },
       "genres": [
         "Break-beat punk",
@@ -110,14 +137,20 @@
       ],
       "performers": [
         {
-          "name": "La Malle"
+          "name": "La Malle",
+          "style": "Break-beat punk",
+          "type": "MusicGroup",
+          "description": "Trio parisien de break-beat punk, entre scène électronique underground, punk et metal."
         },
         {
-          "name": "Ariel Weiss"
+          "name": "Ariel Weiss",
+          "style": "Poésie rock",
+          "description": "Poésie rock aux guitares abrasives et aux grooves venimeux, formée à l'orée du bois de Vincennes."
         }
       ],
-      "description": "Trio break-beat punk et poésie rock, en collaboration avec l'association « À qui le tour 95 ».",
+      "description": "La première Session s'est jouée à La Grange à Dîmes, dans la cour arrière de la Mairie d'Écouen, avec le break-beat punk de La Malle et la poésie rock d'Ariel Weiss. Ouverture des portes à 20h, concert à 20h30, entrée gratuite sur réservation.",
       "priceText": "Gratuit sur réservation",
+      "isAccessibleForFree": true,
       "gallery": "ecouen",
       "images": [
         {
@@ -137,6 +170,18 @@
           "alt": "Public de la Hoppy Music Session #1 à Écouen"
         }
       ],
+      "practicalInfo": {
+        "venueAccess": "Entrée sous le porche à droite de l'Hôtel de Ville",
+        "parking": "Place de l'Église ou rue Jean Bullant (indications d'avril 2025)",
+        "transport": "Gare d'Écouen-Ezanville. Bus 269 direction Garges-Sarcelles (arrêt Mairie-Château) ou direction Hôtel de ville d'Attainville (arrêt route d'Ezanville). Indications d'avril 2025.",
+        "food": "Bar et petite restauration, bières artisanales de la Brasserie d'Orville"
+      },
+      "externalLinks": [
+        {
+          "label": "À qui le tour 95",
+          "url": "https://aquiletour95.com"
+        }
+      ],
       "ticketing": {
         "state": "closed"
       },
@@ -150,10 +195,11 @@
       "status": "scheduled",
       "edition": 2,
       "title": "Hoppy Music Session #2 — Warm up & nuit électronique",
+      "seoTitle": "Session électro à la Brasserie d'Orville, Louvres – Hoppy Music",
       "shortTitle": "Warm up & nuit électronique",
       "theme": "Nuit électronique",
       "anchor": "session-2",
-      "startDate": "2025-09-13",
+      "startDate": "2025-09-13T16:00:00+02:00",
       "venue": {
         "name": "Brasserie d'Orville",
         "street": null,
@@ -164,23 +210,38 @@
       "genres": [
         "Tech house",
         "House",
+        "Minimal techno",
         "Hardgroove"
       ],
       "performers": [
         {
-          "name": "Flo et Titou"
+          "name": "Flo et Titou",
+          "style": "Tech / house",
+          "slot": "Warm up dès 16h"
         },
         {
-          "name": "Emile"
+          "name": "Emile",
+          "style": "House tech",
+          "slot": "À partir de 20h"
         },
         {
-          "name": "Randomprogression"
+          "name": "Randomprogression",
+          "style": "Minimal techno",
+          "slot": "À partir de 20h"
         },
         {
-          "name": "Zdoogy"
+          "name": "Zdoogy",
+          "style": "Hardgroove",
+          "slot": "À partir de 20h"
         }
       ],
-      "description": "Flo et Titou, Emile, Randomprogression et Zdoogy pour une nuit tech/house et hardgroove dans les murs de la brasserie.",
+      "description": "Pour la rentrée 2025, Hoppy Music a pris les clés de la Brasserie d'Orville à Louvres. Warm up tech/house dès 16h avec Flo et Titou, puis nuit électronique à partir de 20h avec Emile, Randomprogression et Zdoogy.",
+      "onsite": [
+        {
+          "label": "Scénographie",
+          "value": "Son et scénographie dédiés"
+        }
+      ],
       "gallery": "louvres2025",
       "images": [
         {
@@ -209,10 +270,10 @@
       "theme": "Roller",
       "badge": "Spéciale Roller",
       "anchor": "session-3",
-      "startDate": "2026-05-23",
+      "startDate": "2026-05-23T17:00:00+02:00",
       "venue": {
         "name": "Gymnase Jean Colignon",
-        "street": null,
+        "street": "6 rue du 8 Mai 1945",
         "postalCode": "95380",
         "city": "Louvres",
         "country": "FR"
@@ -221,23 +282,56 @@
         "Pop",
         "Afrobeat",
         "Électro",
-        "UK garage"
+        "Dance",
+        "UK garage",
+        "Breaks"
       ],
       "performers": [
         {
-          "name": "Jayp"
+          "name": "Jayp",
+          "style": "Pop",
+          "slot": "17h–20h"
         },
         {
-          "name": "Novy Collectif"
+          "name": "Novy Collectif",
+          "style": "Afrobeat",
+          "slot": "20h–22h"
         },
         {
-          "name": "Meloww"
+          "name": "Meloww",
+          "style": "Électro",
+          "slot": "22h–23h30"
         },
         {
-          "name": "Isocells"
+          "name": "Isocells",
+          "style": "UK garage / breaks",
+          "slot": "23h30–1h"
         }
       ],
-      "description": "Jayp, Novy Collectif, Meloww et Isocells : pop, afrobeat, électro et UK garage, avec une piste de roller sur place.",
+      "description": "Le Gymnase Jean Colignon a accueilli une scène et une piste de roller. On pouvait venir rider, ou juste profiter : quatre artistes de 17h à 1h, un foodtruck et de la bière artisanale.",
+      "onsite": [
+        {
+          "label": "Scène",
+          "value": "1 grande scène, 4 artistes"
+        },
+        {
+          "label": "Piste",
+          "value": "Piste de roller"
+        },
+        {
+          "label": "Restauration",
+          "value": "Foodtruck"
+        },
+        {
+          "label": "Bière",
+          "value": "Bière artisanale"
+        },
+        {
+          "label": "Vestiaires",
+          "value": "À disposition"
+        }
+      ],
+      "priceText": "Entrée 5 €, gratuit pour les moins de 18 ans",
       "gallery": "roller2026",
       "images": [
         {
@@ -265,6 +359,29 @@
           "alt": "L'équipe Hoppy Music à la Session Roller"
         }
       ],
+      "endDate": "2026-05-24T02:00:00+02:00",
+      "offers": [
+        {
+          "label": "Entrée",
+          "price": 5,
+          "currency": "EUR"
+        },
+        {
+          "label": "Moins de 18 ans",
+          "price": 0,
+          "currency": "EUR"
+        }
+      ],
+      "practicalInfo": {
+        "agePolicy": "Gratuit pour les moins de 18 ans",
+        "food": "Foodtruck et bière artisanale",
+        "rules": [
+          "Roller autorisé uniquement sur la piste (pas de skate ni de trottinette)",
+          "Le reste du gymnase est accessible à pied",
+          "Pas de location de rollers sur place",
+          "Vestiaires à disposition"
+        ]
+      },
       "ticketing": {
         "state": "closed"
       },
@@ -278,8 +395,9 @@
       "status": "scheduled",
       "edition": 2,
       "title": "Hoppy Music Festival 2026",
+      "seoTitle": "Hoppy Music Festival 2026 à Louvres – 12 septembre",
       "shortTitle": "2ᵉ édition",
-      "startDate": "2026-09-12",
+      "startDate": "2026-09-12T15:00:00+02:00",
       "venue": {
         "name": null,
         "street": "6 rue du 8 Mai 1945",
@@ -296,36 +414,44 @@
       ],
       "performers": [
         {
-          "name": "A Lady Music",
-          "style": "Mélodies envoûtantes"
+          "name": "@a_lady_music",
+          "style": "Mélodies envoûtantes",
+          "instagram": "https://www.instagram.com/a_lady_music/"
         },
         {
-          "name": "Marcelle Julien Off",
-          "style": "Pop française"
+          "name": "@marcelle_julien_off",
+          "style": "Pop française",
+          "instagram": "https://www.instagram.com/marcelle_julien_off/"
         },
         {
-          "name": "Ajilinsta",
-          "style": "Reggae / Pop / Rap"
+          "name": "@ajilinsta",
+          "style": "Reggae / pop / rap",
+          "instagram": "https://www.instagram.com/ajilinsta/"
         },
         {
-          "name": "Komlily",
-          "style": "Vibes caribéennes"
+          "name": "@komlily.off",
+          "style": "Vibes caribéennes",
+          "instagram": "https://www.instagram.com/komlily.off/"
         },
         {
-          "name": "Emberdrive Band",
-          "style": "Rock alternatif"
+          "name": "@emberdriveband",
+          "style": "Rock alternatif",
+          "instagram": "https://www.instagram.com/emberdriveband/"
         },
         {
-          "name": "Benjamin Bbeennjjaammiinn",
-          "style": "Univers immersif"
+          "name": "@benjaminbbeennjjaammiinn",
+          "style": "Univers immersif",
+          "instagram": "https://www.instagram.com/benjaminbbeennjjaammiinn/"
         },
         {
-          "name": "Randomprogression",
-          "style": "Voyage sonore"
+          "name": "@randomprogression",
+          "style": "Voyage sonore",
+          "instagram": "https://www.instagram.com/randomprogression/"
         }
       ],
-      "description": "Une journée placée sous le signe de la musique, de la convivialité et des découvertes : artistes locaux, bières artisanales, foodtrucks, artisans et animations pour toute la famille.",
-      "pastNote": "Merci d'être venus si nombreux — rendez-vous en 2027 pour la 3ᵉ édition !",
+      "description": "Une journée de musique à Louvres avec des artistes locaux, des bières artisanales, des foodtrucks, un village d'artisans et d'associations, et des animations pour toute la famille.",
+      "priceText": "Entrée gratuite jusqu'à 18h, puis 5 €",
+      "pastNote": "Merci à toutes celles et ceux qui ont fait vivre cette 2ᵉ édition : artistes, artisans, bénévoles et public. Rendez-vous en 2027 pour la 3ᵉ !",
       "onsite": [
         {
           "label": "Foodtrucks",
@@ -341,7 +467,7 @@
         },
         {
           "label": "Associations",
-          "value": "Danse & découvertes locales"
+          "value": "Associations de danse et découvertes"
         },
         {
           "label": "Son & lumière",
@@ -352,12 +478,19 @@
           "value": "Pour toute la famille"
         }
       ],
+      "externalLinks": [
+        {
+          "label": "Événement Facebook",
+          "url": "https://fb.me/e/68LZyV0mZ"
+        }
+      ],
       "partners": "Avec le soutien de la Ville de Louvres.",
       "poster": {
         "src": "/assets/images/events/festival-2026/affiche.jpg",
         "alt": "Affiche du Hoppy Music Festival 2026 — samedi 12 septembre 2026 à Louvres"
       },
       "images": [],
+      "endDate": "2026-09-13T02:00:00+02:00",
       "ticketing": {
         "state": "closed"
       },
@@ -373,8 +506,8 @@
       "title": "Hoppy Music Session #4 — Jazz",
       "shortTitle": "Session Jazz",
       "theme": "Jazz",
-      "cardText": "Concerts jazz, foodtruck et bières artisanales.",
-      "description": "Concerts de jazz, foodtruck et bières artisanales, avec entrée et sortie libres tout au long de la soirée.",
+      "cardText": "Cinq noms à la programmation, un foodtruck et des bières artisanales.",
+      "description": "Une soirée jazz à l'Espace Culturel Bernard-Dague de Louvres, avec Guillaume & Jonathan, Plat Band, Random DJ Crew, Tony Bird & Friends et Yep4. Entrée et sortie libres toute la soirée, entre les concerts, le foodtruck et les bières artisanales.",
       "seoTitle": "Hoppy Music Session Jazz 2026 à Louvres – 21 novembre",
       "anchor": "jazz",
       "startDate": "2026-11-21T17:00:00+01:00",
@@ -389,14 +522,30 @@
       "genres": [
         "Jazz"
       ],
-      "performers": [],
+      "performers": [
+        {
+          "name": "Guillaume & Jonathan"
+        },
+        {
+          "name": "Plat Band"
+        },
+        {
+          "name": "Random DJ Crew"
+        },
+        {
+          "name": "Tony Bird & Friends"
+        },
+        {
+          "name": "Yep4"
+        }
+      ],
       "onsite": [
         {
           "label": "Restauration",
           "value": "Foodtruck"
         },
         {
-          "label": "Bar",
+          "label": "Bières",
           "value": "Bières artisanales"
         }
       ],
@@ -412,7 +561,7 @@
           "currency": "EUR"
         }
       ],
-      "priceText": "Entrée 5 € — gratuit pour les moins de 18 ans",
+      "priceText": "Entrée 5 €, gratuit pour les moins de 18 ans",
       "practicalInfo": {
         "agePolicy": "Gratuit pour les moins de 18 ans",
         "access": "Entrée et sortie libres pendant la soirée"
@@ -441,7 +590,7 @@
       "announcedYear": 2027,
       "page": false,
       "venue": null,
-      "description": "La 3ᵉ édition du Hoppy Music Festival est annoncée pour 2027. La date et la programmation seront publiées ici dès qu'elles seront confirmées.",
+      "description": "La 3ᵉ édition du Hoppy Music Festival est annoncée pour 2027. La date et la programmation seront publiées sur ce site dès qu'elles seront confirmées.",
       "ticketing": {
         "state": "not-announced"
       },

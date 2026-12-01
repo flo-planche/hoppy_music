@@ -1,0 +1,47 @@
+---
+// Accueil (/). Récit : qui (hero) → quand (prochain rendez-vous) → quoi (festival, Sessions)
+// → preuve (artistes, visages, histoire) → rejoindre (soutien, réseaux, contact).
+// Ancres historiques : #a-la-une, #festival, #sessions, #session-1… #jazz (cartes),
+// #histoire, #soutien, #contact.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeHero from '../components/home/HomeHero.astro';
+import NextDate from '../components/home/NextDate.astro';
+import Intro from '../components/home/Intro.astro';
+import Formats from '../components/home/Formats.astro';
+import ArtistsMarquee from '../components/home/ArtistsMarquee.astro';
+import FacesWall from '../components/home/FacesWall.astro';
+import Story from '../components/home/Story.astro';
+import JoinUs from '../components/home/JoinUs.astro';
+import { homeData } from '../components/home/home-data';
+import { srcset } from '../lib/images.mjs';
+import { organizationLd, brandLd, websiteLd } from '../lib/jsonld.mjs';
+import '../styles/home.css';
+
+const d = homeData();
+const { c } = d;
+const lcp = d.heroSlides[0]?.photo;
+---
+<BaseLayout
+    title="Hoppy Music – Festival et concerts à Louvres (95)"
+    description="Festival et Sessions de concerts à Louvres (Val-d'Oise), portés par l'association Culture Louvres et Alentours : agenda, programmations et infos pratiques."
+    path="/"
+    image={lcp ? { src: lcp.src, alt: lcp.alt } : c.site.defaultImage}
+    section="home"
+    navTransparent
+    mainClass="home-main"
+    jsonld={[organizationLd(c), brandLd(c), websiteLd(c)]}
+    preloadImage={lcp ? { src: lcp.src, srcset: srcset(lcp), sizes: '100vw' } : undefined}
+>
+    <HomeHero d={d} />
+    <NextDate d={d} />
+    <Intro d={d} />
+    <Formats d={d} />
+    <ArtistsMarquee d={d} />
+    <FacesWall d={d} />
+    <Story d={d} />
+    <JoinUs d={d} />
+</BaseLayout>
+
+<script>
+    import '../components/home/home-motion';
+</script>

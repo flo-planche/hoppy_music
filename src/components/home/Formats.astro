@@ -1,0 +1,78 @@
+---
+// Les deux formats : le festival (#festival, éditions en grand) et les Sessions
+// (#sessions, une carte par Session avec son ancre historique #session-1… #jazz).
+// Les photos de cartes portent view-transition-name « event-<slug> » (sauf l'événement
+// déjà « à la une », qui le porte plus haut).
+import Shot from './Shot.astro';
+import type { HoppyEvent } from '../../lib/types';
+import type { HomeData } from './home-data';
+
+interface Props { d: HomeData }
+const { d } = Astro.props;
+const { c, festivals, pastFestivals, announcedFestival, sessions, hasActiveSession, vtName, monthYear } = d;
+
+const village = festivals.find(e => e.onsite?.some(o => /village/i.test(o.label)));
+const editionsLine = pastFestivals.length
+  ? `${pastFestivals.length > 1 ? `${pastFestivals.length} éditions ont eu lieu` : 'Une édition a eu lieu'}, en ${[...pastFestivals].reverse().map(monthYear).join(' et en ')}.`
+  : '';
+const flag = (e: HoppyEvent) => {
+  if (e.status === 'cancelled') return e.kind === 'session' ? 'Annulée' : 'Annulé';
+  if (e.status === 'postponed') return e.kind === 'session' ? 'Reportée' : 'Reporté';
+  if (c.active(e)) return c.state(e) === 'ongoing' ? 'En cours' : 'À venir';
+  return '';
+};
+---
+<section class="hm-fest" id="festival">
+    <div class="hm-head">
+        <h2 class="hm-h2" data-split>Hoppy Music Festival</h2>
+        <div class="hm-head-text">
+            <p>Le grand rendez-vous de Hoppy Music à Louvres : une journée et une soirée de concerts d'artistes locaux, avec des bières artisanales, des foodtrucks{village ? <Fragment> et, en {c.year(village)}, un village d'artisans et d'associations</Fragment> : null}. {editionsLine}</p>
+            <a class="hm-link" href="/festival/">Découvrir le Hoppy Music Festival</a>
+        </div>
+    </div>
+
+    <div class="hm-editions">
+        {festivals.map((e, i) => (
+            <article class:list={['hm-edition', i % 2 ? 'hm-edition--b' : 'hm-edition--a']} data-vt-card>
+                <a class="hm-edition-photo" href={c.path(e)} tabindex="-1" aria-hidden="true" data-reveal="clip">
+                    <Shot photo={c.heroPhoto(e)} transitionName={vtName(e)} sizes={i % 2 ? '(max-width: 1024px) 100vw, 38vw' : '(max-width: 1024px) 100vw, 62vw'} decorative />
+                </a>
+                <div class="hm-edition-body">
+                    <p class="hm-edition-year" aria-hidden="true">{c.year(e)}</p>
+                    <h3 class="hm-edition-title"><a href={c.path(e)}>Hoppy Music Festival {c.year(e)}</a>{flag(e) && <span class="hm-flag">{flag(e)}</span>}</h3>
+                    <p class="hm-edition-meta">{c.dateText(e)}{e.venue ? `, ${c.placeShort(e)}` : ''}</p>
+                    {e.cardText && <p class="hm-edition-text">{e.cardText}</p>}
+                </div>
+            </article>
+        ))}
+        {announcedFestival && (
+            <p class="hm-edition-next">
+                <span class="hm-edition-next-y">{c.year(announcedFestival)}</span>
+                <span>{announcedFestival.shortTitle ? `${announcedFestival.shortTitle} : ` : ''}date et programmation à venir.</span>
+            </p>
+        )}
+    </div>
+</section>
+
+<section class="hm-sessions" id="sessions">
+    <div class="hm-head">
+        <h2 class="hm-h2" data-split>Hoppy Music <span class="session-word" data-draw>Sessions</span></h2>
+        <div class="hm-head-text">
+            <p>Des soirées plus courtes, chacune avec son lieu, son thème et sa programmation. Les conditions d'entrée varient d'une Session à l'autre et sont indiquées sur chaque page. {hasActiveSession ? '' : 'La prochaine sera annoncée ici.'}</p>
+            <a class="hm-link" href="/sessions/">Voir toutes les Hoppy Music Sessions</a>
+        </div>
+    </div>
+
+    <ol class="hm-scards" reversed>
+        {sessions.map(e => (
+            <li class="hm-scard" id={e.anchor} data-vt-card>
+                <a class="hm-scard-photo" href={c.path(e)} tabindex="-1" aria-hidden="true" data-reveal="clip">
+                    <Shot photo={c.heroPhoto(e)} transitionName={vtName(e)} sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 24vw" decorative />
+                </a>
+                <p class="hm-scard-num" aria-hidden="true">#{e.edition}</p>
+                <h3 class="hm-scard-title"><a href={c.path(e)}><span class="session-word">Session</span> <span class="visually-hidden">#{e.edition} </span><span class="hm-scard-theme">{c.theme(e)}</span></a></h3>
+                <p class="hm-scard-meta">{flag(e) && <span class="hm-flag">{flag(e)}</span>}{c.dateText(e)}<br>{c.placeShort(e)}</p>
+            </li>
+        ))}
+    </ol>
+</section>

@@ -1,0 +1,10 @@
+---
+// « Instagram et Facebook » en liens (phrase), depuis data/site.json.
+import { getSite } from '../lib/data.mjs';
+
+const { site } = getSite();
+const socials: Array<{ name: string; url: string }> = site.socials;
+---
+{socials.map((s, i) => (
+    <Fragment>{i > 0 && (i === socials.length - 1 ? ' et ' : ', ')}<a href={s.url} target="_blank" rel="noopener">{s.name}</a></Fragment>
+))}

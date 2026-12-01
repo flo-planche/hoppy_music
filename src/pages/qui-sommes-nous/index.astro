@@ -1,0 +1,270 @@
+---
+// Qui sommes-nous (/qui-sommes-nous/, ex-/association/) : l'association, son histoire,
+// l'équipe en photos, ce qu'elle organise, comment l'aider, contact.
+// Tout ce qui est daté ou chiffré vient de data/*.json ; aucun nom de bénévole.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Reveal from '../../components/Reveal.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import TeamWall from '../../components/about/TeamWall.astro';
+import Timeline from '../../components/about/Timeline.astro';
+import { getSite } from '../../lib/data.mjs';
+import { organizationLd, brandLd } from '../../lib/jsonld.mjs';
+import { formatDateLong, startInstant as start, TIME_ZONE } from '../../lib/events.mjs';
+import { srcset } from '../../lib/images.mjs';
+import { countFem, listFr } from '../../lib/text.mjs';
+import type { HoppyEvent, Photo } from '../../lib/types';
+import '../../styles/pages/qui-sommes-nous.css';
+
+const c = getSite();
+const startInstant = (e: HoppyEvent): number => start(e) ?? 0;
+const o = c.site.organization;
+const path = '/qui-sommes-nous/';
+const monthYear = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: TIME_ZONE });
+const byId = new Map((c.events as HoppyEvent[]).map(e => [e.id, e]));
+const when = (e: HoppyEvent) => monthYear.format(new Date(startInstant(e)));
+
+// Éditions qui ont eu lieu (ni annulées ni à venir).
+const held = (list: HoppyEvent[]) => list.filter(e => c.state(e) === 'past' && e.status !== 'cancelled');
+const festivals = held(c.lists.festivals());
+const sessions = held(c.lists.sessions());
+const sortedFestivals = [...festivals].sort((a, b) => startInstant(a) - startInstant(b));
+const firstFestival = sortedFestivals[0];
+const festivalCities = [...new Set(festivals.map(e => e.venue?.city).filter(Boolean))] as string[];
+const sortedSessions = [...sessions].sort((a, b) => startInstant(a) - startInstant(b));
+const firstSession = sortedSessions[0];
+const lastFestival = sortedFestivals[sortedFestivals.length - 1];
+const lastSession = sortedSessions[sortedSessions.length - 1];
+const upcoming: HoppyEvent[] = c.lists.upcoming();
+const next = upcoming[0];
+const announcedFestival = (c.lists.announced() as HoppyEvent[]).find(e => e.kind === 'festival' && e.announcedYear);
+const sessionCities = [...new Set(sessions.map(e => e.venue?.city).filter(Boolean))] as string[];
+
+// Photos : toutes réelles, tirées du manifeste.
+const all = Object.fromEntries(Object.keys(c.photoManifest).filter(k => k !== '$comment').map(k => [k, c.manifest(k) as Photo[]]));
+const find = (key: string, src: string) => (all[key] || []).find(p => p.src === src);
+const team = (c.manifest('benevoles') as Array<Photo & { event?: string }>).map(p => {
+  const e = p.event ? byId.get(p.event) : undefined;
+  return { ...p, origin: e ? `${c.plainName(e)}, ${when(e)}` : undefined };
+});
+const groupShot = find('session-2026-roller', '/assets/images/events/session-2026-roller/6.jpg');
+const hero = groupShot || team.find(p => p.heroCandidate) || team[0] || c.site.defaultImage;
+const heroEvent = groupShot ? byId.get('session-2026-roller') : undefined;
+const banner = find('session-2026-jazz', '/assets/images/events/session-2026-jazz/photo-17.jpg');
+const bannerEvent = byId.get('session-2026-jazz');
+const pick = (key: string, src: string) => find(key, src) || null;
+const helpPhotos = {
+  benevole: team.find(p => p.src.endsWith('photo-05.jpg')) || team[0],
+  artiste: pick('session-2026-jazz', '/assets/images/events/session-2026-jazz/photo-07.jpg'),
+  don: pick('session-2025-louvres', '/assets/images/events/session-2025-louvres/photo-02.jpg'),
+  tshirt: pick('session-2026-jazz', '/assets/images/events/session-2026-jazz/photo-15.jpg'),
+};
+const thumb = (p?: Photo | null) => (p ? p.src800 || p.src : undefined);
+
+const festPhoto = lastFestival ? c.heroPhoto(lastFestival) : null;
+const sessPhoto = lastSession ? c.heroPhoto(lastSession) : null;
+const festivalYears = festivals.map(e => String(c.year(e))).sort();
+
+const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Qui sommes-nous', path }];
+const aboutLd = {
+  '@type': 'AboutPage',
+  '@id': c.abs(path) + '#page',
+  url: c.abs(path),
+  name: 'Qui sommes-nous',
+  inLanguage: 'fr-FR',
+  mainEntity: { '@id': c.orgId },
+  isPartOf: { '@id': c.abs('/#website') },
+};
+---
+<BaseLayout
+    title="Qui sommes-nous – Culture Louvres et Alentours, Hoppy Music"
+    description={`Culture Louvres et Alentours, association née en ${o.foundingYear} à Louvres (95), organise le Hoppy Music Festival et les Hoppy Music Sessions. Histoire, bénévoles, soutien, contact.`}
+    path={path}
+    image={hero}
+    section="about"
+    breadcrumbs={crumbs}
+    jsonld={[organizationLd(c), brandLd(c), aboutLd]}
+    navTransparent
+    mainClass="page-main qsn"
+    preloadImage={{ src: hero.src, srcset: srcset(hero), sizes: '100vw' }}
+>
+    <div data-about-motion>
+        <header class="qsn-hero">
+            <figure class="qsn-hero-media" data-parallax>
+                <img src={hero.src} srcset={srcset(hero)} sizes="100vw" width={hero.width} height={hero.height} alt={hero.alt} fetchpriority="high" decoding="async">
+                {heroEvent && <figcaption class="qsn-hero-caption">L'équipe bénévole à la fin de la <Fragment set:html={c.headingHtml(heroEvent)} />, {when(heroEvent)}.</figcaption>}
+            </figure>
+            <div class="qsn-hero-text">
+                <Breadcrumb crumbs={crumbs} />
+                {/* Seule la ligne principale est découpée : le sous-titre, plus petit, prendrait
+                    l'interlignage du titre une fois découpé (saut de mise en page). */}
+                <h1 class="qsn-title">
+                    <Reveal as="span" variant="lines" class="qsn-title-main">Culture Louvres et Alentours,</Reveal>
+                    <Reveal as="span" variant="fade" delay={0.4} class="qsn-title-sub">l'association derrière Hoppy Music</Reveal>
+                </h1>
+            </div>
+        </header>
+
+        <section class="qsn-intro" aria-label="En bref">
+            <p class="qsn-lead">
+                Une association de {o.city}, dans le {o.department}, née en {o.foundingYear}. Elle organise le
+                <a href="/festival/">Hoppy Music Festival</a> et les <a href="/sessions/">Hoppy Music Sessions</a> :
+                des artistes du coin, de la bière artisanale et un public de tous les âges.
+            </p>
+        </section>
+
+        <section class="qsn-story" id="histoire" aria-labelledby="histoire-titre">
+            <div class="qsn-story-head">
+                <Reveal as="h2" variant="lines" id="histoire-titre" class="qsn-h2">Notre histoire</Reveal>
+            </div>
+            <div class="qsn-story-body">
+                <p class="qsn-story-open" data-scrub-words>
+                    En {o.foundingYear}, une bande de passionnés se rencontre autour de la bière artisanale et de la musique.
+                    Ils partagent aussi quelques valeurs, et l'envie de faire quelque chose ensemble pour leur coin.
+                </p>
+                <div class="qsn-story-cols">
+                    <p>
+                        De là naît {o.name}. L'idée : mettre en commun ce que chacun sait faire et proposer aux habitants
+                        du Nord-Est du Val-d'Oise une vie culturelle qui tienne dans la durée.
+                    </p>
+                    <p>
+                        Pour parler au plus grand nombre, il fallait un festival. Familial et festif, avec nos deux
+                        passions dedans : la musique et la bière artisanale.
+                    </p>
+                    {firstFestival && firstSession && (
+                        <p>
+                            Le premier Hoppy Music Festival a lieu à {firstFestival.venue?.city} en {when(firstFestival)}.
+                            Les Sessions suivent à partir d'{when(firstSession)} : des soirées plus courtes, chaque fois dans
+                            un lieu et sur un thème différents.
+                        </p>
+                    )}
+                    <p>
+                        On aimerait revenir chaque année en grandissant petit à petit, et créer du lien entre les gens
+                        du territoire, dans une démarche locale, bienveillante et éco-responsable.
+                    </p>
+                </div>
+                <div class="qsn-hop">
+                    <img src="/assets/images/symbole_hoppy_music.png" alt="" width="72" height="72" class="qsn-hop-icon" loading="lazy">
+                    <p><span class="qsn-hop-word" lang="en">Hop</span> veut dire houblon en anglais. D'où Hoppy Music.</p>
+                </div>
+            </div>
+            <div class="qsn-timeline-wrap">
+                <h3 class="qsn-h3">Les dates</h3>
+                <Timeline />
+            </div>
+        </section>
+
+        {banner && (
+            <figure class="qsn-banner">
+                <Reveal variant="clip" class="qsn-banner-photo">
+                    <img src={banner.src} srcset={srcset(banner)} sizes="(max-width: 1023px) 100vw, 40vw" width={banner.width} height={banner.height} alt={banner.alt} loading="lazy" decoding="async">
+                </Reveal>
+                <figcaption class="qsn-banner-text">
+                    <Reveal as="p" variant="lines" class="qsn-banner-quote">Venez pour la bière, restez pour la musique, ou l'inverse, on ne juge pas&nbsp;!</Reveal>
+                    {bannerEvent && <span class="qsn-banner-src">La bannière du bar, <Fragment set:html={c.headingHtml(bannerEvent)} />, {when(bannerEvent)}.</span>}
+                </figcaption>
+            </figure>
+        )}
+
+        {team.length > 0 && (
+            <section class="qsn-team" id="benevoles" aria-labelledby="benevoles-titre">
+                <div class="qsn-team-head">
+                    <Reveal as="h2" variant="lines" id="benevoles-titre" class="qsn-h2">L'équipe bénévole</Reveal>
+                    <div class="qsn-team-text">
+                        <p>Au bar, à l'accueil, à la pompe à bière : les soirées Hoppy Music tiennent grâce aux bénévoles de l'association.</p>
+                        <p>Envie d'en être ? <a href="#contact" class="email-link">Écrivez-nous</a>.</p>
+                    </div>
+                </div>
+                <TeamWall photos={team} />
+            </section>
+        )}
+
+        <section class="qsn-do" id="organise" aria-labelledby="organise-titre">
+            <Reveal as="h2" variant="lines" id="organise-titre" class="qsn-h2">Ce que nous organisons</Reveal>
+            <div class="qsn-do-grid">
+                <a class="qsn-do-item qsn-do-festival" href="/festival/">
+                    {festPhoto && (
+                        <Reveal variant="clip" class="qsn-do-photo">
+                            <img src={festPhoto.src800 || festPhoto.src} srcset={srcset(festPhoto)} sizes="(max-width: 1023px) 100vw, 58vw" width={festPhoto.width} height={festPhoto.height} alt={festPhoto.alt} loading="lazy" decoding="async">
+                        </Reveal>
+                    )}
+                    <span class="qsn-do-name">Hoppy Music Festival</span>
+                    <span class="qsn-do-text">
+                        Le grand rendez-vous{festivalCities.length ? `, à ${listFr(festivalCities)}` : ''}.
+                        {festivalYears.length > 0 && ` Éditions ${listFr(festivalYears)}`}{announcedFestival ? `, la prochaine est annoncée pour ${announcedFestival.announcedYear}.` : '.'}
+                    </span>
+                </a>
+                <a class="qsn-do-item qsn-do-sessions" href="/sessions/">
+                    {sessPhoto && (
+                        <Reveal variant="clip" delay={0.12} class="qsn-do-photo">
+                            <img src={sessPhoto.src800 || sessPhoto.src} srcset={srcset(sessPhoto)} sizes="(max-width: 1023px) 100vw, 36vw" width={sessPhoto.width} height={sessPhoto.height} alt={sessPhoto.alt} loading="lazy" decoding="async">
+                        </Reveal>
+                    )}
+                    <span class="qsn-do-name">Hoppy Music <span class="session-word" data-marker>Sessions</span></span>
+                    <span class="qsn-do-text">
+                        Des soirées entre deux festivals, chaque fois dans un lieu et sur un thème différents.
+                        {sessions.length > 0 && ` ${countFem(sessions.length, 'Session', 'Sessions').replace(/^./, ch => ch.toUpperCase())} depuis ${firstSession ? when(firstSession) : ''}, à ${listFr(sessionCities)}.`}
+                    </span>
+                </a>
+            </div>
+            <p class="qsn-do-next">
+                {next
+                    ? <Fragment>Prochain rendez-vous : <a href={c.path(next)} set:html={c.titleHtml(next)} />, le {formatDateLong(next)}. </Fragment>
+                    : <Fragment>Pas de nouvelle date confirmée pour l'instant. </Fragment>}
+                Toutes les éditions sont sur l'<a href="/agenda/">agenda</a>.
+            </p>
+        </section>
+
+        <section class="qsn-help" id="soutenir" aria-labelledby="soutenir-titre">
+            <div class="qsn-help-head">
+                <Reveal as="h2" variant="lines" id="soutenir-titre" class="qsn-h2">Nous soutenir</Reveal>
+                <p>Il y a plusieurs façons de donner un coup de main.</p>
+            </div>
+            <ul class="qsn-help-list">
+                <li class="qsn-help-row" data-photo={thumb(helpPhotos.benevole)} data-tilt="-2" data-dry-row>
+                    <span class="qsn-help-mask"><span class="qsn-help-name" data-dry-first>Devenir bénévole</span></span>
+                    <p data-dry-rest>Au bar, à l'accueil ou ailleurs : dites-nous que vous êtes partant, on vous prévient quand on a besoin de monde.</p>
+                    <a href="#contact" class="qsn-help-action email-link" data-dry-rest>Écrire à l'équipe</a>
+                </li>
+                <li class="qsn-help-row" data-photo={thumb(helpPhotos.artiste)} data-tilt="3" data-dry-row>
+                    <span class="qsn-help-mask"><span class="qsn-help-name" data-dry-first>Proposer un artiste</span></span>
+                    <p data-dry-rest>Vous jouez dans le coin, ou vous connaissez un groupe qui mérite une scène ? Envoyez-nous un lien vers sa musique.</p>
+                    <a href="#contact" class="qsn-help-action email-link" data-dry-rest>Proposer un artiste</a>
+                </li>
+                <li class="qsn-help-row" data-photo={thumb(helpPhotos.don)} data-tilt="-3" data-dry-row>
+                    <span class="qsn-help-mask"><span class="qsn-help-name" data-dry-first>Faire un don</span></span>
+                    <p data-dry-rest>Les dons passent par HelloAsso. Ils aident l'association à monter les prochaines soirées et à faire jouer des artistes de la région.</p>
+                    <a href={o.helloasso} target="_blank" rel="noopener" class="qsn-help-action qsn-help-action--main" data-dry-rest>Faire un don<span class="visually-hidden"> sur HelloAsso (nouvel onglet)</span></a>
+                </li>
+                <li class="qsn-help-row" data-photo={thumb(helpPhotos.tshirt)} data-tilt="2" data-dry-row>
+                    <span class="qsn-help-mask"><span class="qsn-help-name" data-dry-first>Porter le t‑shirt</span></span>
+                    <p data-dry-rest>Il existe un t-shirt Hoppy Music. Écrivez-nous pour savoir comment en récupérer un.</p>
+                    <a href="#contact" class="qsn-help-action email-link" data-dry-rest>Demander un t-shirt</a>
+                </li>
+            </ul>
+            <div class="qsn-pointer-photo" data-pointer-photo aria-hidden="true"><img alt="" width="288" height="360" decoding="async"></div>
+        </section>
+
+        <section class="qsn-contact" id="contact" aria-labelledby="contact-titre">
+            <Reveal as="h2" variant="lines" id="contact-titre" class="qsn-contact-title">Nous contacter</Reveal>
+            <div class="qsn-contact-body">
+                <p>
+                    Une question, un artiste à nous conseiller, l'envie de rejoindre l'équipe ou juste de dire bonjour :
+                    écrivez-nous, quelqu'un de l'équipe vous répondra.
+                </p>
+                <a href="#contact" class="btn-primary email-link qsn-contact-btn">Nous écrire</a>
+                <p>On est aussi sur <SocialLinks />.</p>
+                <dl class="qsn-contact-facts">
+                    <div><dt>Association</dt><dd>{o.name}</dd></div>
+                    <div><dt>Ville</dt><dd>{o.city} ({o.postalCode}), {o.department}</dd></div>
+                    {o.website && <div><dt>Site de l'association</dt><dd><a href={o.website} target="_blank" rel="noopener">{o.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></dd></div>}
+                </dl>
+                {o.website && <p class="qsn-contact-note">Les activités de l'association en dehors de Hoppy Music sont présentées sur son site.</p>}
+            </div>
+        </section>
+    </div>
+</BaseLayout>
+
+<script>
+    import '../../components/about/about-motion';
+</script>

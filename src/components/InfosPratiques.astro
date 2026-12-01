@@ -1,0 +1,54 @@
+---
+// Fiche pratique d'un événement (date, lieu, tarifs, billetterie, accès…), uniquement
+// à partir des champs renseignés dans data/events.json : rien n'est deviné.
+import { getSite } from '../lib/data.mjs';
+import { formatHours } from '../lib/events.mjs';
+import type { HoppyEvent } from '../lib/types';
+
+interface Props {
+  event: HoppyEvent;
+  /** Titre (visuellement masqué par défaut). */
+  title?: string;
+  showTitle?: boolean;
+}
+const { event: e, title = 'Informations pratiques', showTitle = false } = Astro.props;
+const c = getSite();
+const past = c.state(e) === 'past';
+const hours = formatHours(e);
+const info = (e.practicalInfo || {}) as Record<string, string | string[] | undefined>;
+const text = (k: string) => (typeof info[k] === 'string' ? (info[k] as string) : undefined);
+
+const facts: Array<[string, string]> = [];
+facts.push(['Date', `${c.dateText(e)}${hours ? ' — ' + hours : ''}${c.nightEnd(e) ? ' (fin dans la nuit)' : ''}`]);
+if (e.venue) facts.push(['Lieu', c.venueLine(e) + (e.venue.note ? ` (${e.venue.note})` : '')]);
+if (e.priceText || e.offers?.length) {
+  const price = e.priceText || e.offers!.map(o => `${o.label} : ${o.price === 0 ? 'gratuit' : o.price + ' €'}`).join(' · ');
+  facts.push([past ? 'Tarif pratiqué' : 'Tarifs', price]);
+}
+facts.push(['Billetterie', c.ticketText(e)]);
+if (e.genres?.length) facts.push(['Genres', e.genres.join(', ')]);
+const extra: Array<[string, string]> = [
+  ['access', 'Accès'], ['venueAccess', 'Entrée du lieu'], ['agePolicy', 'Âge'], ['accessibility', 'Accessibilité'],
+  ['parking', 'Stationnement'], ['transport', 'Transports'], ['food', 'Restauration'],
+];
+for (const [k, label] of extra) if (text(k)) facts.push([label, text(k)!]);
+const rules = Array.isArray(info.rules) ? info.rules : [];
+---
+<div class="infos-pratiques">
+    <h2 class:list={[{ 'visually-hidden': !showTitle }, 'festival-block-title']}>{title}</h2>
+    <ul class="event-facts">
+        {facts.map(([k, v]) => <li><strong>{k}</strong><span>{v}</span></li>)}
+        {rules.length > 0 && (
+            <li><strong>Sur place</strong><span><ul class="event-rules">{rules.map(r => <li>{r}</li>)}</ul></span></li>
+        )}
+        <li><strong>Organisation</strong><span><a href="/qui-sommes-nous/">Association Culture Louvres et Alentours</a></span></li>
+        {e.externalLinks?.map(l => (
+            <li><strong>Voir aussi</strong><span><a href={l.url} target="_blank" rel="noopener">{l.label}</a></span></li>
+        ))}
+    </ul>
+</div>
+
+<style>
+    .event-rules { list-style: disc; padding-left: 1.1em; display: grid; gap: 2px; }
+    .event-facts a { color: var(--color-text); font-weight: 700; }
+</style>

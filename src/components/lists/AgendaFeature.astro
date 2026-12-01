@@ -1,0 +1,49 @@
+---
+// Rendez-vous confirmé, en grand : date géante, titre, lieu, entrée, réservation si ouverte,
+// photo réelle large. La photo porte « event-<slug> » (transition vers le hero de la page).
+import DateStamp from './DateStamp.astro';
+import { statusWord, seriesLabel } from './lists';
+import { getSite } from '../../lib/data.mjs';
+import { formatHours, hasPage } from '../../lib/events.mjs';
+import { srcset } from '../../lib/images.mjs';
+import type { HoppyEvent } from '../../lib/types';
+import './lists.css';
+
+interface Props {
+  event: HoppyEvent;
+  /** false : pas de nom de transition (doublon sur la page). */
+  transition?: boolean;
+  headingLevel?: 2 | 3;
+  as?: 'li' | 'article';
+}
+const { event: e, transition = true, headingLevel = 3, as: Tag = 'li' } = Astro.props;
+const c = getSite();
+const page = hasPage(e) ? c.path(e) : null;
+const photo = c.heroPhoto(e);
+const vt = transition && page ? `view-transition-name: event-${e.slug}; view-transition-class: event-photo;` : undefined;
+const ticket = c.ticketLink(e);
+const hours = formatHours(e);
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const ticketText = c.ticketText(e);
+const showTicketText = !ticket && c.ticket(e) !== 'none';
+---
+<Tag class:list={['af', `af--${e.kind}`, { 'is-off': !c.active(e) }]} data-vt-card data-kind={e.kind}>
+    <DateStamp event={e} size="xl" />
+    <div class="af-body">
+        <p class="af-kicker"><span class="badge">{statusWord(c, e)}</span> <span>{seriesLabel(e)}</span></p>
+        <H class="af-title">{page ? <a href={page} set:html={c.titleHtml(e)} /> : <span set:html={c.titleHtml(e)} />}</H>
+        <ul class="af-facts">
+            {hours && <li><span class="af-k">Horaires</span>{hours}</li>}
+            {e.venue && <li><span class="af-k">Lieu</span>{c.placeShort(e)}</li>}
+            {e.priceText && <li><span class="af-k">Entrée</span>{e.priceText}</li>}
+            {showTicketText && <li><span class="af-k">Billets</span>{ticketText}</li>}
+        </ul>
+        <p class="af-actions">
+            {ticket && <a class="btn-primary" href={ticket.href} target="_blank" rel="noopener" data-hide-after={ticket.hideAfter}>Réserver ma place</a>}
+            {page && <a class="af-more" href={page}>{c.linkLabel(e)}</a>}
+        </p>
+    </div>
+    {page
+        ? <a class="af-photo" href={page} tabindex="-1" aria-hidden="true" data-drift><img src={photo.src} srcset={srcset(photo)} sizes="(max-width: 1024px) 100vw, 46vw" width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" style={vt}></a>
+        : <span class="af-photo"><img src={photo.src} srcset={srcset(photo)} sizes="(max-width: 1024px) 100vw, 46vw" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"></span>}
+</Tag>

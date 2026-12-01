@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {
   temporalState, ticketState, isActive, validateEvents, endInstant, toInstant,
   formatHours, parisOffsetMinutes, upcomingEvents, pastEvents, unannouncedEvents, hasPage,
-} from '../scripts/lib/events.mjs';
-import { loadData } from '../scripts/generate.mjs';
+} from '../src/lib/events.mjs';
+import { loadData } from '../src/lib/data.mjs';
 
 const { events } = loadData();
 const jazz = events.find(e => e.id === 'session-2026-jazz');
@@ -53,10 +53,10 @@ test('T05 — événement estival en +02:00 : calcul exact en Europe/Paris', () 
 });
 
 test('Règle sans heure de fin : date seule terminée le lendemain à 6h (Paris)', () => {
-  const fest = events.find(e => e.id === 'festival-2026');
-  assert.equal(new Date(endInstant(fest)).toISOString(), '2026-09-13T04:00:00.000Z');
-  assert.equal(temporalState(fest, at('2026-09-13T05:59:00+02:00')), 'ongoing');
-  assert.equal(temporalState(fest, at('2026-09-13T06:00:00+02:00')), 'past');
+  const fest = events.find(e => e.id === 'festival-2024');
+  assert.equal(new Date(endInstant(fest)).toISOString(), '2024-09-15T04:00:00.000Z');
+  assert.equal(temporalState(fest, at('2024-09-15T05:59:00+02:00')), 'ongoing');
+  assert.equal(temporalState(fest, at('2024-09-15T06:00:00+02:00')), 'past');
 });
 
 test('T06 — aucun événement futur confirmé au 01/12/2026 ; festival 2027 non daté', () => {
@@ -106,4 +106,18 @@ test('T11 — brouillon : exclu des listes publiques', () => {
 
 test('Données réelles valides', () => {
   assert.deepEqual(validateEvents(events), []);
+});
+
+test('Empreinte des états (scripts/state-hash.mjs) : change quand Jazz se termine, stable sinon', async () => {
+  const { computeStates, stateHash, monthBeat } = await import('../scripts/state-hash.mjs');
+  const h = iso => stateHash(computeStates(events, at(iso)), monthBeat(at(iso)));
+  assert.equal(h('2026-11-21T10:00:00+01:00'), h('2026-11-21T16:59:00+01:00'));
+  assert.notEqual(h('2026-11-21T16:59:00+01:00'), h('2026-11-21T17:00:00+01:00'));
+  assert.notEqual(h('2026-11-22T00:59:00+01:00'), h('2026-11-22T01:00:00+01:00'));
+  assert.equal(h('2026-12-01T12:00:00+01:00'), h('2026-12-15T12:00:00+01:00'));
+  // Battement mensuel (heure de Paris) : au moins un commit par mois, et au passage d'année.
+  assert.notEqual(h('2026-12-31T23:59:00+01:00'), h('2027-01-01T00:00:00+01:00'));
+  assert.equal(monthBeat(at('2026-11-30T23:30:00Z')), '2026-12');
+  const jazzState = computeStates(events, at('2026-11-21T16:59:00+01:00')).find(s => s.id === jazz.id);
+  assert.deepEqual(jazzState, { id: jazz.id, temporal: 'upcoming', ticket: 'open' });
 });

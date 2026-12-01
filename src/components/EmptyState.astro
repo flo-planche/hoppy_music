@@ -1,0 +1,11 @@
+---
+// Message d'absence (aucune date, aucune photo…). Le texte vient du slot ;
+// `socials` ajoute « Suivez-nous sur Instagram et Facebook. ».
+import SocialLinks from './SocialLinks.astro';
+
+interface Props { socials?: boolean; class?: string }
+const { socials = false, class: className } = Astro.props;
+---
+<div class:list={['empty-state', className]}>
+    <p><slot />{socials && <Fragment> Suivez-nous sur <SocialLinks />.</Fragment>}</p>
+</div>

@@ -1,0 +1,25 @@
+---
+// Barre de réservation (billetterie ouverte uniquement) : date, tarif, bouton.
+// Fixée en bas d'écran (au-dessus de la tab bar en mobile), elle apparaît une fois le hero
+// passé (event-motion.ts) ; sans JS elle reste visible. Retirée à la fin de l'événement
+// par le garde-fou data-hide-after (src/scripts/site.ts).
+import { getSite } from '../../lib/data.mjs';
+import { formatDateShort, formatHours } from '../../lib/events.mjs';
+import type { HoppyEvent } from '../../lib/types';
+
+interface Props { event: HoppyEvent }
+const { event: e } = Astro.props;
+const c = getSite();
+const ticket = c.ticketLink(e);
+const hours = formatHours(e);
+const paid = e.offers?.find(o => o.price > 0);
+---
+{ticket && (
+    <aside class="ev-ticketbar" aria-label="Réservation" data-ev-ticketbar data-hide-after={ticket.hideAfter}>
+        <p class="ev-ticketbar-info">
+            <span class="ev-ticketbar-date">{formatDateShort(e)}{hours ? `, ${hours}` : ''}</span>
+            {paid && <span class="ev-ticketbar-price">{paid.label} {paid.price} €</span>}
+        </p>
+        <a href={ticket.href} target="_blank" rel="noopener" class="btn-primary" data-hide-after={ticket.hideAfter}>Réserver<span class="visually-hidden"> ma place sur HelloAsso (nouvel onglet)</span></a>
+    </aside>
+)}

@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-// Serveur statique de développement, sans dépendance, qui reproduit le
-// comportement utile de Vercel pour ce site :
+// Serveur statique sans dépendance qui sert dist/ comme Vercel (utilisé par les tests
+// de build ; pour prévisualiser, `npm run preview` suffit) :
 //   - /dossier/ sert /dossier/index.html
 //   - /dossier (sans slash final) redirige en 308 vers /dossier/ (trailingSlash: true)
 //   - une URL inconnue renvoie 404.html avec un vrai statut 404
-// Usage : node scripts/serve.mjs [port]
+// Usage : node scripts/serve.mjs [port] [dossier]   (dossier : dist par défaut)
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const ROOT = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -70,5 +70,5 @@ export function createSiteServer(root = ROOT) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.argv[2] || 4173);
-  createSiteServer().listen(port, () => console.log(`Hoppy Music → http://localhost:${port}/`));
+  createSiteServer(process.argv[3] ? resolve(process.argv[3]) : ROOT).listen(port, () => console.log(`Hoppy Music → http://localhost:${port}/`));
 }

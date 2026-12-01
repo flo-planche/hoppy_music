@@ -1,0 +1,81 @@
+---
+// Galerie de photos réelles, groupée par artiste (champ `performer` du manifeste),
+// dans l'ordre de la programmation, puis « Ambiance » pour le reste.
+// Chaque vignette est un lien vers l'image (fonctionne sans JS) qui ouvre la lightbox.
+//
+//   <Gallery photos={c.galleryPhotos(event)} group={event.id} performers={event.performers} />
+import PhotoCard from './PhotoCard.astro';
+import type { Photo } from '../lib/types';
+
+interface Props {
+  photos: Photo[];
+  /** Groupe de lightbox (navigation précédent/suivant entre ces photos). */
+  group: string;
+  /** Ordre des artistes (programmation de l'événement). */
+  performers?: Array<{ name: string }>;
+  /** false : une seule grille, sans intertitres. */
+  groupByPerformer?: boolean;
+  /** Niveau des intertitres par artiste. */
+  headingLevel?: 3 | 4;
+  /** Intertitre du groupe sans artiste. */
+  othersLabel?: string;
+}
+const { photos, group, performers = [], groupByPerformer = true, headingLevel = 3, othersLabel = 'Ambiance' } = Astro.props;
+const H = `h${headingLevel}` as 'h3' | 'h4';
+
+const key = (s?: string) => (s || '').toLowerCase();
+const groups: Array<{ name: string | null; photos: Photo[] }> = [];
+if (groupByPerformer && photos.some(p => p.performer)) {
+  const order = performers.map(p => p.name);
+  for (const name of order) {
+    const list = photos.filter(p => key(p.performer) === key(name));
+    if (list.length) groups.push({ name, photos: list });
+  }
+  const rest = photos.filter(p => !p.performer || !order.some(n => key(n) === key(p.performer)));
+  if (rest.length) groups.push({ name: othersLabel, photos: rest });
+} else {
+  groups.push({ name: null, photos });
+}
+---
+{photos.length > 0 && (
+    <div class="gallery">
+        {groups.map(g => (
+            <section class="gallery-group" aria-label={g.name || undefined}>
+                {g.name && <H class="gallery-title">{g.name}</H>}
+                <div class="gallery-grid">
+                    {g.photos.map((p, i) => (
+                        <PhotoCard
+                            photo={p}
+                            lightbox={group}
+                            caption={p.caption}
+                            ratio={i % 5 === 0 ? '3 / 2' : '4 / 5'}
+                            sizes="(max-width: 640px) 50vw, 25vw"
+                            class={i % 5 === 0 ? 'gallery-wide' : undefined}
+                        />
+                    ))}
+                </div>
+            </section>
+        ))}
+    </div>
+)}
+
+<style>
+    .gallery { display: grid; gap: var(--space-xl); }
+    .gallery-title {
+        font-family: var(--font-heading);
+        font-size: 16px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin: 0 0 var(--space-md);
+    }
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-md);
+        align-items: start;
+    }
+    .gallery-grid :global(.gallery-wide) { grid-column: span 2; }
+    @media (max-width: 640px) {
+        .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-sm); }
+    }
+</style>

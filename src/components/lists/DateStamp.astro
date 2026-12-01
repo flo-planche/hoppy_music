@@ -1,0 +1,18 @@
+---
+// Bloc date en Reem Kufi : le jour en très grand, mois et jour de semaine en petit.
+// Chaque morceau est dans un masque (data-drop) : la date « tombe » à l'apparition.
+import { dateParts } from './lists';
+import type { HoppyEvent } from '../../lib/types';
+import './lists.css';
+
+interface Props { event: HoppyEvent; size?: 'xl' | 'md'; showYear?: boolean }
+const { event: e, size = 'md', showYear = false } = Astro.props;
+const d = dateParts(e);
+---
+{d && (
+    <time class:list={['ds', `ds--${size}`]} datetime={d.iso} data-drop>
+        <span class="ds-mask"><span class="ds-wd">{d.weekday}</span></span>
+        <span class="ds-mask"><span class="ds-day">{d.day}{d.endDay && <span class="ds-to">→{d.endDay}</span>}</span></span>
+        <span class="ds-mask"><span class="ds-month">{d.endMonth && d.endMonth !== d.month ? `${d.month} → ${d.endMonth}` : d.month}{showYear && ` ${d.year}`}</span></span>
+    </time>
+)}

@@ -1,0 +1,124 @@
+---
+// Hub des Sessions (/sessions/) : principe, prochaine Session, toutes les Sessions passées en
+// grandes cartes photo, tableau récapitulatif (citable).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ListHero from '../../components/lists/ListHero.astro';
+import AgendaFeature from '../../components/lists/AgendaFeature.astro';
+import ArchiveRow from '../../components/lists/ArchiveRow.astro';
+import SessionSpread from '../../components/lists/SessionSpread.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import Reveal from '../../components/Reveal.astro';
+import { getSite } from '../../lib/data.mjs';
+import { formatDateLong, startInstant, TIME_ZONE } from '../../lib/events.mjs';
+import { countFem, listFr, lcfirst, ucfirst } from '../../lib/text.mjs';
+import { collectionLd, firstWidePhoto, secondaryPhoto } from '../../components/lists/lists';
+import { srcset } from '../../lib/images.mjs';
+import type { HoppyEvent } from '../../lib/types';
+import '../../styles/pages/sessions-hub.css';
+
+const c = getSite();
+const sessions: HoppyEvent[] = c.lists.sessions();
+const upcoming = sessions.filter(e => c.active(e));
+const archives = sessions.filter(e => c.state(e) === 'past').reverse();
+const notHappening = sessions.filter(e => !c.active(e) && c.state(e) !== 'past');
+const held = sessions.filter(e => c.state(e) === 'past' && e.status !== 'cancelled');
+const monthYear = (e: HoppyEvent) => new Intl.DateTimeFormat('fr-FR', { timeZone: TIME_ZONE, month: 'long', year: 'numeric' }).format(new Date(startInstant(e)!));
+const cities = [...new Set(held.map(e => e.venue?.city).filter(Boolean))] as string[];
+const heldSentence = held.length > 1
+  ? `${ucfirst(countFem(held.length, 'Session'))} ont eu lieu entre ${monthYear(held[0])} et ${monthYear(held[held.length - 1])}, à ${listFr(cities)}.`
+  : held.length === 1 ? `Une première Session a eu lieu en ${monthYear(held[0])} à ${cities[0]}.` : '';
+const principle = listFr(held.map(e => `la Session ${c.theme(e)} (${c.placeShort(e)})`));
+const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Sessions', path: '/sessions/' }];
+const latest = archives.find(e => e.status !== 'cancelled' && c.galleryPhotos(e).length);
+const heroPhoto = firstWidePhoto(c, archives) || (latest ? secondaryPhoto(c, latest, 'landscape') : c.site.defaultImage);
+const description = `Les Hoppy Music Sessions : soirées concerts à thème à ${listFr(cities)} (95). Programmations, lieux, tarifs pratiqués et photos des ${held.length} Sessions.`;
+const lead = `Les Hoppy Music Sessions sont des soirées de concerts organisées par l'association Culture Louvres et Alentours entre deux éditions du festival. ${heldSentence}`;
+---
+<BaseLayout
+    title="Hoppy Music Sessions – Concerts à Louvres et alentours (95)"
+    description={description}
+    path="/sessions/"
+    image={latest ? c.heroPhoto(latest) : c.site.defaultImage}
+    section="sessions"
+    breadcrumbs={crumbs}
+    jsonld={[collectionLd(c, '/sessions/', 'Hoppy Music Sessions', description, [...upcoming, ...notHappening, ...archives])]}
+    navTransparent
+    preloadImage={{ src: heroPhoto.src, srcset: srcset(heroPhoto), sizes: '100vw' }}
+>
+    <div data-list-page="sessions">
+        <ListHero
+            crumbs={crumbs}
+            layout="full"
+            titleHtml={'Hoppy Music <span class="session-word">Sessions</span> : concerts à Louvres et alentours'}
+            photos={[{ photo: heroPhoto }]}
+            lead={lead}
+        />
+
+        <section class="page-section sh-principle" aria-labelledby="h-principe">
+            <div class="sh-inner sh-principle-grid">
+                <h2 id="h-principe" class="sh-h2">Le principe</h2>
+                <div class="sh-principle-text">
+                    {principle && <p class="sh-quote">Chaque Session a son lieu, son thème et sa programmation : {principle}.</p>}
+                    <p>Les artistes viennent de la scène locale et francilienne. Les conditions d'entrée (gratuité, tarif, réservation) sont propres à chaque Session et indiquées sur sa page.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="page-section" aria-labelledby="h-prochaine">
+            <div class="sh-inner">
+                <h2 id="h-prochaine" class="sh-h2">Prochaine Session</h2>
+                {upcoming.length
+                    ? <ul class="sh-upcoming">{upcoming.map(e => <AgendaFeature event={e} />)}</ul>
+                    : (
+                        <div class="sh-empty">
+                            <p class="sh-empty-big">Pas de Session annoncée pour l'instant.</p>
+                            <p>La prochaine sera publiée ici et sur <SocialLinks />. Toutes les dates, festival compris, sont sur l'<a href="/agenda/">agenda</a>.</p>
+                        </div>
+                    )}
+                {notHappening.length > 0 && (
+                    <Fragment>
+                        <h3 class="sh-h3">Annulée ou reportée</h3>
+                        <ul class="sh-rows">{notHappening.map(e => <ArchiveRow event={e} />)}</ul>
+                    </Fragment>
+                )}
+            </div>
+        </section>
+
+        <section class="page-section" id="sessions-passees" aria-labelledby="h-passees">
+            <div class="sh-inner">
+                <Reveal as="h2" variant="lines" class="sh-h2 sh-h2--big" id="h-passees">Les Sessions passées</Reveal>
+                <div class="sh-spreads">
+                    {archives.map((e, i) => <SessionSpread event={e} index={i} />)}
+                </div>
+            </div>
+        </section>
+
+        {held.length > 0 && (
+            <section class="page-section sh-brief" aria-labelledby="h-bref">
+                <div class="sh-inner">
+                    <h2 id="h-bref" class="sh-h2">Les Sessions en bref</h2>
+                    <div class="sh-table-wrap" tabindex="0" role="region" aria-label="Tableau des Sessions (défilement horizontal)">
+                        <table class="sh-table">
+                            <thead><tr><th scope="col">Session</th><th scope="col">Date</th><th scope="col">Lieu</th><th scope="col">Musique</th><th scope="col">Entrée</th></tr></thead>
+                            <tbody>
+                                {held.map(e => (
+                                    <tr>
+                                        <th scope="row"><a href={c.path(e)}><span class="sh-n">#{e.edition}</span> {c.theme(e)}</a></th>
+                                        <td>{ucfirst(formatDateLong(e))}</td>
+                                        <td>{c.placeShort(e)}</td>
+                                        <td>{(e.genres || []).map((g, i) => (i ? lcfirst(g) : g)).join(', ')}</td>
+                                        <td>{e.priceText || 'Non communiqué'}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        )}
+    </div>
+</BaseLayout>
+
+<script>
+    import '../../components/lists/list-motion';
+</script>

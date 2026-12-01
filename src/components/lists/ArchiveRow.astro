@@ -1,0 +1,38 @@
+---
+// Ligne d'archive de la frise de l'agenda : date, photo, série et statut, titre, lieu.
+// Format citable : « Hoppy Music Session #4 — Jazz », « Samedi 21 novembre 2026 — 17h → 1h »,
+// « Espace Culturel Bernard-Dague, Louvres ».
+import { statusWord, seriesLabel, dateParts } from './lists';
+import { getSite } from '../../lib/data.mjs';
+import { formatHours, hasPage } from '../../lib/events.mjs';
+import type { HoppyEvent } from '../../lib/types';
+import './lists.css';
+
+interface Props { event: HoppyEvent; headingLevel?: 3 | 4; transition?: boolean }
+const { event: e, headingLevel = 4, transition = true } = Astro.props;
+const c = getSite();
+const page = hasPage(e) ? c.path(e) : null;
+const photo = c.heroPhoto(e);
+const d = dateParts(e);
+const vt = transition && page ? `view-transition-name: event-${e.slug}; view-transition-class: event-photo;` : undefined;
+const hours = formatHours(e);
+const H = `h${headingLevel}` as 'h3' | 'h4';
+const cancelled = e.status === 'cancelled' || e.status === 'postponed';
+---
+<li class:list={['ar', { 'is-off': cancelled }]} data-vt-card data-kind={e.kind}>
+    {d && (
+        <time class="ar-date" datetime={d.iso} data-drop>
+            <span class="ds-mask"><span class="ar-day">{d.day}{d.endDay && `→${d.endDay}`}</span></span>
+            <span class="ds-mask"><span class="ar-month">{d.weekday} {d.month}</span></span>
+        </time>
+    )}
+    {page
+        ? <a class="ar-photo" href={page} tabindex="-1" aria-hidden="true"><img src={photo.src800 || photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" style={vt}></a>
+        : <span class="ar-photo"><img src={photo.src800 || photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"></span>}
+    <div class="ar-body">
+        <p class="ar-kicker"><span class:list={['badge', { 'badge--muted': !cancelled }]}>{statusWord(c, e)}</span> <span>{seriesLabel(e)}</span></p>
+        <H class="ar-title">{page ? <a href={page} set:html={c.titleHtml(e)} /> : <span set:html={c.titleHtml(e)} />}</H>
+        <p class="ar-meta">{c.dateText(e)}{hours && ` — ${hours}`}</p>
+        {e.venue && <p class="ar-meta ar-place">{c.placeShort(e)}</p>}
+    </div>
+</li>
