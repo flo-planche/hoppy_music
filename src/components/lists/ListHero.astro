@@ -1,0 +1,60 @@
+---
+// En-tête des pages de liste. Deux mises en page :
+//   layout="full"   : une photo plein cadre (hubs), titre calé en bas à gauche ;
+//   layout="mosaic" : trois photos décalées de trois soirées différentes (agenda), légendées.
+// Le titre se découpe en lignes (data-reveal, socle motion) ; le chapeau passe sous la photo,
+// dans une colonne étroite décalée à droite. Le slot reçoit des éléments sous le chapeau.
+import Breadcrumb from '../Breadcrumb.astro';
+import { srcset } from '../../lib/images.mjs';
+import type { Crumb, Photo } from '../../lib/types';
+import './lists.css';
+
+interface Props {
+  crumbs: Crumb[];
+  title?: string;
+  titleHtml?: string;
+  lead?: string;
+  layout?: 'full' | 'mosaic';
+  /** Photos réelles ; `label` = événement d'origine (légende). */
+  photos: Array<{ photo: Photo; label?: string }>;
+  /** Variante du découpage du titre. */
+  split?: 'lines' | 'chars';
+}
+const { crumbs, title, titleHtml, lead, layout = 'full', photos, split = 'lines' } = Astro.props;
+const shown = layout === 'mosaic' ? photos.slice(0, 3) : photos.slice(0, 1);
+const sizes = layout === 'mosaic' ? '(max-width: 640px) 100vw, 34vw' : '100vw';
+---
+<header class:list={['lh', `lh--${layout}`]} data-lh>
+    <div class="lh-media">
+        {shown.map(({ photo, label }, i) => (
+            <figure class:list={['lh-frame', `lh-frame--${i + 1}`]}>
+                <div class="lh-crop" data-lh-crop>
+                    <img
+                        src={photo.src}
+                        srcset={srcset(photo)}
+                        sizes={sizes}
+                        width={photo.width}
+                        height={photo.height}
+                        alt={photo.alt}
+                        loading="eager"
+                        fetchpriority={i === 0 ? 'high' : undefined}
+                        decoding="async"
+                    >
+                </div>
+                {layout === 'mosaic' && label && <figcaption>{label}</figcaption>}
+            </figure>
+        ))}
+    </div>
+    <div class="lh-inner">
+        <Breadcrumb crumbs={crumbs} />
+        {titleHtml
+            ? <h1 class="lh-title" data-reveal={split} set:html={titleHtml} />
+            : <h1 class="lh-title" data-reveal={split}>{title}</h1>}
+    </div>
+</header>
+{(lead || Astro.slots.has('default')) && (
+    <div class="lh-after">
+        {lead && <p class="lh-lead" data-reveal="fade" data-reveal-delay="0.3">{lead}</p>}
+        <slot />
+    </div>
+)}

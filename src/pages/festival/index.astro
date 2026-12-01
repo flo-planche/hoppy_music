@@ -1,13 +1,19 @@
 ---
-// Hub du festival (/festival/) : le festival en bref, prochaine édition, éditions, questions.
+// Hub du festival (/festival/) : le festival en bref, prochaine édition, éditions en grands
+// blocs photo (chiffres tirés de data/ uniquement), questions.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHero from '../../components/PageHero.astro';
-import EventCard from '../../components/EventCard.astro';
-import EmptyState from '../../components/EmptyState.astro';
+import ListHero from '../../components/lists/ListHero.astro';
+import AgendaFeature from '../../components/lists/AgendaFeature.astro';
+import EditionBlock from '../../components/lists/EditionBlock.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import Reveal from '../../components/Reveal.astro';
 import { getSite } from '../../lib/data.mjs';
 import { formatDateShort } from '../../lib/events.mjs';
 import { countFem, listFr, lcfirst, ucfirst } from '../../lib/text.mjs';
+import { collectionLd, secondaryPhoto } from '../../components/lists/lists';
+import { srcset } from '../../lib/images.mjs';
 import type { HoppyEvent } from '../../lib/types';
+import '../../styles/pages/festival-hub.css';
 
 const c = getSite();
 const editions: HoppyEvent[] = [...c.lists.festivals()].reverse();
@@ -15,6 +21,7 @@ const held = editions.filter(e => c.state(e) === 'past' && e.status !== 'cancell
 const upcoming = editions.filter(e => c.active(e));
 const announced: HoppyEvent[] = c.lists.announced().filter((e: HoppyEvent) => e.kind === 'festival');
 const nextAnnounced = announced[0];
+const shown = editions.filter(e => !c.active(e) && !announced.includes(e));
 const chrono = [...held].reverse();
 const heldYears = chrono.map(e => c.year(e));
 const heldSentence = held.length
@@ -23,60 +30,83 @@ const heldSentence = held.length
 const genresSentence = chrono.filter(e => e.genres?.length).map(e => `${e.genres!.map(g => lcfirst(g)).join(', ')} en ${c.year(e)}`).join(' ; ');
 const description = `Le Hoppy Music Festival à Louvres (Val-d'Oise) : concerts d'artistes locaux, bières artisanales, foodtrucks. Éditions ${listFr(heldYears.map(String))}${nextAnnounced?.announcedYear ? ` ; prochaine édition annoncée pour ${nextAnnounced.announcedYear}` : ''}.`;
 const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Festival', path: '/festival/' }];
+const latest = held[0];
+const heroPhoto = latest ? secondaryPhoto(c, latest, 'landscape') : c.site.defaultImage;
 ---
 <BaseLayout
     title="Hoppy Music Festival – Festival de musique à Louvres (95)"
     description={description}
     path="/festival/"
-    image={editions[0] ? c.heroPhoto(editions[0]) : c.site.defaultImage}
+    image={latest ? c.heroPhoto(latest) : c.site.defaultImage}
     section="festival"
     breadcrumbs={crumbs}
+    jsonld={[collectionLd(c, '/festival/', 'Hoppy Music Festival', description, [...upcoming, ...announced.filter(e => e.startDate), ...shown])]}
+    navTransparent
+    preloadImage={{ src: heroPhoto.src, srcset: srcset(heroPhoto), sizes: '100vw' }}
 >
-    <PageHero
-        crumbs={crumbs}
-        eyebrow="Le grand rendez-vous"
-        title="Hoppy Music Festival à Louvres (Val-d'Oise)"
-        lead={`Le Hoppy Music Festival est le grand rendez-vous de Hoppy Music à Louvres, dans le Val-d'Oise, organisé par l'association Culture Louvres et Alentours. ${heldSentence}`}
-    />
+    <div data-list-page="festival">
+        <ListHero
+            crumbs={crumbs}
+            layout="full"
+            title="Hoppy Music Festival à Louvres (Val-d'Oise)"
+            photos={[{ photo: heroPhoto }]}
+            lead={`Le Hoppy Music Festival est le grand rendez-vous de Hoppy Music à Louvres, dans le Val-d'Oise, organisé par l'association Culture Louvres et Alentours. ${heldSentence}`}
+        />
 
-    <section class="page-section">
-        <div class="page-section-inner page-text">
-            <h2>Le festival en bref</h2>
-            {genresSentence && <p>Le festival programme des artistes de la scène francilienne et locale, dans tous les styles : {genresSentence}.</p>}
-            <p>La bière artisanale fait partie du projet depuis le début. <em>Hop</em> veut dire houblon en anglais.</p>
-            <p>Entre deux festivals, les <a href="/sessions/">Hoppy Music Sessions</a> prolongent l'aventure avec des soirées à thème à Louvres et alentours.</p>
-        </div>
-    </section>
-
-    <section class="page-section" id="prochaine-edition">
-        <div class="page-section-inner">
-            <h2>Prochaine édition</h2>
-            {upcoming.length
-                ? <ul class="event-list">{upcoming.map(e => <EventCard event={e} variant="row" transitionName={false} />)}</ul>
-                : announced.length
-                    ? <ul class="event-list">{announced.map(e => <EventCard event={e} variant="row" />)}</ul>
-                    : <EmptyState socials>La prochaine édition sera annoncée ici.</EmptyState>}
-        </div>
-    </section>
-
-    <section class="page-section">
-        <div class="page-section-inner">
-            <h2>Les éditions</h2>
-            <div class="sessions-grid">
-                {editions.map(e => <EventCard event={e} />)}
+        <section class="page-section fh-brief" aria-labelledby="h-bref">
+            <div class="fh-inner fh-brief-grid">
+                <h2 id="h-bref" class="fh-label">Le festival en bref</h2>
+                <div class="fh-brief-text">
+                    {genresSentence && <p class="fh-quote">Le festival programme des artistes de la scène francilienne et locale, dans tous les styles : {genresSentence}.</p>}
+                    <p>La bière artisanale fait partie du projet depuis le début. <em>Hop</em> veut dire houblon en anglais.</p>
+                    <p>Entre deux festivals, les <a href="/sessions/">Hoppy Music Sessions</a> prolongent l'aventure avec des soirées à thème à Louvres et alentours.</p>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section class="page-section">
-        <div class="page-section-inner page-text">
-            <h2>Questions sur le festival</h2>
-            <dl class="faq">
-                <dt>Le Hoppy Music Festival a-t-il lieu tous les ans ?</dt>
-                <dd>{heldSentence ? `${ucfirst(countFem(held.length, 'édition'))} ${held.length > 1 ? 'ont' : 'a'} eu lieu, en ${listFr(heldYears.map(String))}.` : ''} {nextAnnounced?.announcedYear ? `La prochaine édition est annoncée pour ${nextAnnounced.announcedYear}, sans date publiée à ce jour.` : 'La prochaine édition sera annoncée sur cette page.'}</dd>
-                <dt>Le festival est-il payant ?</dt>
-                <dd>Cela dépend de l'édition. {held.filter(e => e.priceText).map(e => `En ${c.year(e)} : ${lcfirst(e.priceText)}.`).join(' ')} Les tarifs de la prochaine édition seront publiés avec sa date.</dd>
-            </dl>
-        </div>
-    </section>
+        <section class="page-section fh-next" id="prochaine-edition" aria-labelledby="h-prochaine">
+            <div class="fh-inner">
+                <h2 id="h-prochaine" class="fh-label">Prochaine édition</h2>
+                {upcoming.length
+                    ? <ul class="fh-upcoming">{upcoming.map(e => <AgendaFeature event={e} />)}</ul>
+                    : nextAnnounced
+                        ? (
+                            <div class="fh-announce">
+                                <p class="fh-announce-year" aria-hidden="true" data-fill={String(nextAnnounced.announcedYear || '')}>{nextAnnounced.announcedYear}</p>
+                                <div class="fh-announce-body">
+                                    <p class="fh-announce-title"><span class="badge badge--dashed">Date à venir</span> {nextAnnounced.title}</p>
+                                    <p>{nextAnnounced.announcedYear
+                                        ? `La ${nextAnnounced.shortTitle} du Hoppy Music Festival est annoncée pour ${nextAnnounced.announcedYear}. La date, le lieu et la programmation ne sont pas encore connus ; ils seront publiés sur cette page et sur l'`
+                                        : `${nextAnnounced.title} est en préparation. La date sera publiée sur cette page et sur l'`}<a href="/agenda/">agenda</a> dès leur confirmation.</p>
+                                    <p>Les annonces passent aussi par <SocialLinks />.</p>
+                                </div>
+                            </div>
+                        )
+                        : <p class="fh-none">La prochaine édition sera annoncée ici. Suivez-nous sur <SocialLinks />.</p>}
+            </div>
+        </section>
+
+        <section class="page-section fh-editions" aria-labelledby="h-editions">
+            <div class="fh-inner">
+                <Reveal as="h2" variant="lines" class="fh-h2" id="h-editions">Les éditions</Reveal>
+                {shown.map(e => <EditionBlock event={e} />)}
+            </div>
+        </section>
+
+        <section class="page-section fh-faq" aria-labelledby="h-faq">
+            <div class="fh-inner fh-brief-grid">
+                <h2 id="h-faq" class="fh-label">Questions sur le festival</h2>
+                <dl class="fh-qa">
+                    <dt>Le Hoppy Music Festival a-t-il lieu tous les ans ?</dt>
+                    <dd>{heldSentence ? `${ucfirst(countFem(held.length, 'édition'))} ${held.length > 1 ? 'ont' : 'a'} eu lieu, en ${listFr(heldYears.map(String))}.` : ''} {nextAnnounced?.announcedYear ? `La prochaine édition est annoncée pour ${nextAnnounced.announcedYear}, sans date publiée à ce jour.` : 'La prochaine édition sera annoncée sur cette page.'}</dd>
+                    <dt>Le festival est-il payant ?</dt>
+                    <dd>Cela dépend de l'édition. {held.filter(e => e.priceText).map(e => `En ${c.year(e)} : ${lcfirst(e.priceText!)}.`).join(' ')} Les tarifs de la prochaine édition seront publiés avec sa date.</dd>
+                </dl>
+            </div>
+        </section>
+    </div>
 </BaseLayout>
+
+<script>
+    import '../../components/lists/list-motion';
+</script>

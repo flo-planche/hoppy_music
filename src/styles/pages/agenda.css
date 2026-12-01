@@ -1,0 +1,109 @@
+/* Agenda (/agenda/) : à venir, annoncé, archives en frise par année. */
+
+[data-list-page] [hidden] { display: none !important; }
+
+.ag-section { padding-left: var(--space-xl); padding-right: var(--space-xl); }
+.ag-inner { max-width: 1240px; margin: 0 auto; }
+
+.page-section .ag-h2 {
+    font-size: clamp(30px, 4vw, 56px);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    margin-bottom: var(--space-xl);
+}
+.page-section .ag-h3 {
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    color: var(--color-text-secondary);
+    margin: 0 0 var(--space-md);
+}
+
+.ag-upcoming { list-style: none; }
+
+/* Filtres : visibles seulement avec JS (posé dans <head> avant le rendu : pas de saut). */
+.ag-filters { display: none; gap: var(--space-sm); flex-wrap: wrap; }
+.js .ag-filters { display: flex; }
+.ag-filters button {
+    font: 700 14px/1 var(--font-body);
+    color: var(--color-text-secondary);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 2px;
+    padding: 9px 14px 8px;
+    cursor: pointer;
+    transition: color 0.3s var(--ease-attack), border-color 0.3s var(--ease-attack), background-color 0.3s var(--ease-attack);
+}
+.ag-filters button:hover { color: var(--color-text); border-color: var(--color-text-secondary); }
+.ag-filters button[aria-pressed="true"] { color: var(--color-bg); background: var(--color-text); border-color: var(--color-text); }
+.ag-filters button:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
+
+/* État vide : une phrase en grand, la suite en colonne étroite. */
+.ag-empty {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-lg);
+    padding: var(--space-xl) 0;
+    border-top: 1px solid var(--color-text);
+}
+.page-section .ag-empty-big {
+    grid-column: 1 / 8;
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    font-size: clamp(28px, 3.6vw, 52px);
+    line-height: 1.02;
+    color: var(--color-text);
+}
+.ag-empty-text { grid-column: 8 / 13; display: grid; gap: var(--space-sm); }
+.page-section .ag-empty-text p + p { margin-top: 0; }
+.page-section .ag-empty-last { color: var(--color-text); }
+
+.ag-announced { margin-top: var(--space-2xl); }
+.ag-announced-list { list-style: none; display: grid; gap: var(--space-lg); }
+.ag-cancelled { margin-top: var(--space-2xl); }
+.ag-rows { list-style: none; }
+
+.ag-hubs { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin-top: var(--space-xl); }
+.page-section .ag-hubs a { text-underline-offset: 4px; }
+
+/* Frise des archives : années collantes à gauche, fil vertical qui se dessine. */
+.ag-archives { padding-top: var(--space-2xl); }
+.ag-timeline { position: relative; }
+.ag-line {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-text);
+    transform-origin: 50% 0;
+}
+.ag-year {
+    display: grid;
+    grid-template-columns: minmax(140px, 3fr) 9fr;
+    gap: var(--space-lg);
+    padding-left: var(--space-lg);
+}
+.ag-year + .ag-year { margin-top: var(--space-xl); }
+.page-section .ag-year-num {
+    margin: 0;
+    font-size: clamp(56px, 7.5vw, 120px);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    position: sticky;
+    top: 96px;
+    align-self: start;
+    padding-top: var(--space-lg);
+}
+.ag-year-num span { display: inline-block; }
+.ag-year .ag-rows > .ar:first-child { border-top-color: var(--color-text-secondary); }
+
+@media (max-width: 1024px) {
+    .ag-empty-big, .ag-empty-text { grid-column: 1 / -1; }
+    .ag-year { grid-template-columns: 1fr; gap: 0; }
+    .page-section .ag-year-num { position: static; padding-top: 0; margin-bottom: var(--space-sm); }
+}
+@media (max-width: 640px) {
+    .ag-section { padding-left: var(--space-md); padding-right: var(--space-md); }
+    .ag-year { padding-left: var(--space-md); }
+    .page-section .ag-h2 { margin-bottom: var(--space-lg); }
+}

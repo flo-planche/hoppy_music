@@ -1,0 +1,62 @@
+/* Hub des Sessions (/sessions/). */
+
+.sh-inner { max-width: 1240px; margin: 0 auto; }
+[data-list-page="sessions"] .page-section { padding-left: var(--space-xl); padding-right: var(--space-xl); }
+
+.page-section .sh-h2 { font-size: clamp(28px, 3.4vw, 48px); line-height: 1; margin-bottom: var(--space-xl); }
+.page-section .sh-h2--big { font-size: clamp(40px, 6.4vw, 104px); line-height: 0.92; max-width: 10ch; margin-bottom: clamp(48px, 7vw, 110px); }
+.page-section .sh-h3 { font-size: 15px; letter-spacing: 0.08em; color: var(--color-text-secondary); margin: var(--space-2xl) 0 var(--space-md); }
+
+/* Principe : titre court à gauche, phrase citable en grand à droite. */
+.sh-principle-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-lg); align-items: start; }
+.sh-principle-grid .sh-h2 { grid-column: 1 / 4; margin: 0; padding-top: 6px; font-size: 15px; letter-spacing: 0.08em; color: var(--color-text-secondary); }
+.sh-principle-text { grid-column: 4 / 12; }
+.page-section .sh-quote {
+    font-size: clamp(21px, 2.1vw, 30px);
+    line-height: 1.38;
+    color: var(--color-text);
+    max-width: 40ch;
+    margin-bottom: var(--space-lg);
+    text-wrap: pretty;
+}
+.sh-principle-text p:not(.sh-quote) { max-width: 60ch; }
+
+.sh-upcoming, .sh-rows { list-style: none; }
+
+.sh-empty {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-lg);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--color-text);
+}
+.page-section .sh-empty-big { grid-column: 1 / 8; font-family: var(--font-heading); text-transform: uppercase; font-size: clamp(26px, 3.2vw, 46px); line-height: 1.04; color: var(--color-text); }
+.sh-empty > p:not(.sh-empty-big) { grid-column: 8 / 13; margin: 0; }
+
+/* Tableau « Les Sessions en bref » : lisible, sans fioriture, défilable sur mobile. */
+.sh-table-wrap { overflow-x: auto; border-top: 1px solid var(--color-text); }
+.sh-table-wrap:focus-visible { outline: 2px solid var(--color-text); outline-offset: 4px; }
+.sh-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 15px; }
+.sh-table th, .sh-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 14px var(--space-lg) 14px 0;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+}
+.sh-table thead th { font-family: var(--font-body); font-weight: 700; font-size: 13px; letter-spacing: 0.02em; padding-top: 12px; padding-bottom: 12px; }
+.sh-table tbody th { font-family: var(--font-heading); text-transform: uppercase; font-size: 17px; letter-spacing: 0.02em; color: var(--color-text); white-space: nowrap; }
+.page-section .sh-table tbody th a { color: var(--color-text); text-decoration: none; }
+.page-section .sh-table tbody th a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.sh-n { color: var(--color-text-secondary); margin-right: 4px; }
+.sh-table tbody td:nth-child(2), .sh-table tbody td:nth-child(3) { color: var(--color-text); }
+.sh-table tbody tr { transition: background-color 0.3s var(--ease-attack); }
+@media (hover: hover) { .sh-table tbody tr:hover { background: rgba(251, 252, 251, 0.03); } }
+
+@media (max-width: 1024px) {
+    .sh-principle-grid .sh-h2, .sh-principle-text { grid-column: 1 / -1; }
+    .page-section .sh-empty-big, .sh-empty > p:not(.sh-empty-big) { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+    [data-list-page="sessions"] .page-section { padding-left: var(--space-md); padding-right: var(--space-md); }
+}

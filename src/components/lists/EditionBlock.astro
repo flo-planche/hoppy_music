@@ -1,0 +1,60 @@
+---
+// Grand bloc d'une édition du festival (hub /festival/) : photo plein cadre avec l'année en
+// très grand, faits (date, lieu, entrée, nombre d'artistes publiés) et programmation résumée.
+// Seuls les chiffres tirés de data/ sont affichés (artistes listés, photos publiées).
+import { performerNames, statusWord } from './lists';
+import { getSite } from '../../lib/data.mjs';
+import { formatHours, hasPage } from '../../lib/events.mjs';
+import { srcset } from '../../lib/images.mjs';
+import { countFem } from '../../lib/text.mjs';
+import type { HoppyEvent } from '../../lib/types';
+import './lists.css';
+
+interface Props { event: HoppyEvent; headingLevel?: 2 | 3; transition?: boolean }
+const { event: e, headingLevel = 3, transition = true } = Astro.props;
+const c = getSite();
+const page = hasPage(e) ? c.path(e) : null;
+const photo = c.heroPhoto(e);
+const vt = transition && page ? `view-transition-name: event-${e.slug}; view-transition-class: event-photo;` : undefined;
+const names = performerNames(e);
+const hours = formatHours(e);
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const past = c.state(e) === 'past';
+const photoCount = c.galleryPhotos(e).length;
+const status = past && e.status !== 'cancelled' ? null : statusWord(c, e);
+const artists = names.length ? `${names.length} ${names.length > 1 ? 'artistes' : 'artiste'}` : null;
+---
+<article class="ed" data-vt-card id={`edition-${e.slug}`}>
+    <a class="ed-photo" href={page || undefined} tabindex="-1" aria-hidden="true" data-ed-photo>
+        <img src={photo.src} srcset={srcset(photo)} sizes="100vw" width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" style={vt}>
+        <span class="ed-year" data-fill={c.year(e)}>{c.year(e)}</span>
+    </a>
+    <div class="ed-grid">
+        <div class="ed-head">
+            {status && <p><span class="badge">{status}</span></p>}
+            <H class="ed-title">{page ? <a href={page}>{c.plainName(e)}</a> : c.plainName(e)}</H>
+            <p class="ed-sub">{e.shortTitle}</p>
+            {artists && <p class="ed-count"><span class="ed-count-n">{names.length}</span> {names.length > 1 ? 'artistes à l’affiche' : 'artiste à l’affiche'}</p>}
+        </div>
+        <dl class="ed-facts">
+            <div><dt>Date</dt><dd>{c.dateText(e)}{hours && `, ${hours}`}</dd></div>
+            {e.venue && <div><dt>Lieu</dt><dd>{c.placeShort(e) || e.venue.city}</dd></div>}
+            {e.priceText && <div><dt>Entrée</dt><dd>{e.priceText}</dd></div>}
+            {e.genres?.length ? <div><dt>Musique</dt><dd>{e.genres.join(', ')}</dd></div> : null}
+        </dl>
+        {names.length > 0 && (
+            <div class="ed-lineup">
+                <p class="ed-lineup-label">{past ? 'Sur scène' : 'Programmation'}</p>
+                <ul class="ed-names" data-names>
+                    {names.map(n => <li class:list={{ 'is-handle': n.startsWith('@') }}>{n}</li>)}
+                </ul>
+            </div>
+        )}
+        {page && (
+            <p class="ed-links">
+                <a href={page}>{c.linkLabel(e)}</a>
+                {past && photoCount > 0 && <span class="ed-photos">{countFem(photoCount, 'photo')} publiées</span>}
+            </p>
+        )}
+    </div>
+</article>

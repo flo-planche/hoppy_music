@@ -1,71 +1,142 @@
 ---
-// Agenda (/agenda/) : prochains rendez-vous, annoncés sans date, annulés, archives par année.
+// Agenda (/agenda/) : à venir (dates confirmées), annoncé sans date, annulé, archives par année
+// en frise. Tout est calculé à l'heure du build depuis data/events.json.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHero from '../../components/PageHero.astro';
-import EventCard from '../../components/EventCard.astro';
-import EmptyState from '../../components/EmptyState.astro';
+import ListHero from '../../components/lists/ListHero.astro';
+import AgendaFeature from '../../components/lists/AgendaFeature.astro';
+import AnnouncedCard from '../../components/lists/AnnouncedCard.astro';
+import ArchiveRow from '../../components/lists/ArchiveRow.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import Reveal from '../../components/Reveal.astro';
 import { getSite } from '../../lib/data.mjs';
 import { hasPage } from '../../lib/events.mjs';
+import { collectionLd, secondaryPhoto } from '../../components/lists/lists';
+import { srcset } from '../../lib/images.mjs';
 import type { HoppyEvent } from '../../lib/types';
+import '../../styles/pages/agenda.css';
 
 const c = getSite();
 const upcoming: HoppyEvent[] = c.lists.upcoming();
 const announced: HoppyEvent[] = c.lists.announced();
 const cancelled: HoppyEvent[] = c.lists.published().filter((e: HoppyEvent) => e.status === 'cancelled' && hasPage(e) && c.state(e) !== 'past');
 const archives: HoppyEvent[] = c.lists.past();
-const years = [...new Set(archives.map(e => c.year(e)))];
+const years = [...new Set(archives.map(e => c.year(e)))] as number[];
 const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Agenda', path: '/agenda/' }];
+const lastHeld = archives.find(e => e.status !== 'cancelled');
+const announcedFestival = announced.find(e => e.kind === 'festival' && e.announcedYear);
+
+// Hero : trois photos réelles de trois soirées différentes (les plus récentes), légendées.
+const mosaic = archives.filter(e => e.status !== 'cancelled' && c.galleryPhotos(e).length).slice(0, 3)
+  .map((e, i) => ({ photo: secondaryPhoto(c, e, i === 0 ? 'portrait' : i === 1 ? 'any' : 'portrait'), label: c.plainName(e) }));
+
+const title = 'Agenda des concerts Hoppy Music à Louvres (95)';
+const description = "Prochains concerts Hoppy Music à Louvres et dans le Val-d'Oise : dates confirmées du festival et des Sessions, puis archives de toutes les éditions depuis 2024.";
+const listed = [...upcoming, ...cancelled, ...announced.filter(e => hasPage(e)), ...archives];
+const kinds = (list: HoppyEvent[]) => new Set(list.map(e => e.kind));
+const allKinds = kinds([...upcoming, ...announced, ...cancelled, ...archives]);
 ---
 <BaseLayout
-    title="Agenda des concerts Hoppy Music à Louvres (95)"
-    description="Prochains concerts Hoppy Music à Louvres et dans le Val-d'Oise : dates confirmées du festival et des Sessions, puis archives de toutes les éditions depuis 2024."
+    title={title}
+    description={description}
     path="/agenda/"
-    image={c.site.defaultImage}
+    image={mosaic[0]?.photo || c.site.defaultImage}
     section="agenda"
     breadcrumbs={crumbs}
+    jsonld={[collectionLd(c, '/agenda/', 'Agenda des concerts Hoppy Music', description, listed)]}
+    navTransparent
+    preloadImage={mosaic[0] ? { src: mosaic[0].photo.src, srcset: srcset(mosaic[0].photo), sizes: '(max-width: 640px) 100vw, 34vw' } : undefined}
 >
-    <PageHero
-        crumbs={crumbs}
-        eyebrow="Agenda"
-        title="Agenda des concerts Hoppy Music"
-        lead="Toutes les dates du Hoppy Music Festival et des Hoppy Music Sessions, à Louvres et alentours. Seules les dates confirmées par l'association Culture Louvres et Alentours sont publiées ; les événements passés restent consultables dans les archives."
-    />
-
-    <section class="page-section" id="prochains">
-        <div class="page-section-inner">
-            <h2>Prochains rendez-vous</h2>
-            {upcoming.length
-                ? <ul class="event-list">{upcoming.map(e => <EventCard event={e} variant="row" />)}</ul>
-                : <EmptyState socials>Aucune date n'est confirmée pour le moment. Les prochains concerts seront publiés ici dès leur confirmation.</EmptyState>}
-            {announced.length > 0 && (
-                <Fragment>
-                    <h3>Annoncé, date à venir</h3>
-                    <ul class="event-list">{announced.map(e => <EventCard event={e} variant="row" headingLevel={4} />)}</ul>
-                </Fragment>
+    <div data-list-page="agenda">
+        <ListHero
+            crumbs={crumbs}
+            layout="mosaic"
+            split="chars"
+            title="Agenda des concerts Hoppy Music"
+            photos={mosaic}
+            lead="Toutes les dates du Hoppy Music Festival et des Hoppy Music Sessions, à Louvres et alentours. Seules les dates confirmées par l'association Culture Louvres et Alentours sont publiées ; les événements passés restent consultables dans les archives."
+        >
+            {allKinds.size > 1 && (
+                <div class="ag-filters" role="group" aria-label="Filtrer l'agenda" data-filters>
+                    <button type="button" aria-pressed="true" data-filter="all">Tout</button>
+                    <button type="button" aria-pressed="false" data-filter="festival">Festival</button>
+                    <button type="button" aria-pressed="false" data-filter="session">Sessions</button>
+                </div>
             )}
-            {cancelled.length > 0 && (
-                <Fragment>
-                    <h3>Annulé</h3>
-                    <ul class="event-list">{cancelled.map(e => <EventCard event={e} variant="row" headingLevel={4} />)}</ul>
-                </Fragment>
-            )}
-            <p class="agenda-hubs"><a href="/festival/">Tout savoir sur le festival</a> · <a href="/sessions/">Le principe des Sessions</a></p>
-        </div>
-    </section>
+        </ListHero>
 
-    <section class="page-section" id="archives">
-        <div class="page-section-inner">
-            <h2>Archives</h2>
-            {years.map(y => (
-                <Fragment>
-                    <h3>{y}</h3>
-                    <ul class="event-list">{archives.filter(e => c.year(e) === y).map(e => <EventCard event={e} variant="row" headingLevel={4} />)}</ul>
-                </Fragment>
-            ))}
-        </div>
-    </section>
+        <section class="page-section ag-section" id="prochains" aria-labelledby="h-prochains">
+            <div class="ag-inner">
+                <h2 id="h-prochains" class="ag-h2">Prochains rendez-vous</h2>
+                {upcoming.length
+                    ? <ul class="ag-upcoming">{upcoming.map(e => <AgendaFeature event={e} />)}</ul>
+                    : (
+                        <div class="ag-empty">
+                            <p class="ag-empty-big">Aucune date n'est confirmée pour le moment.</p>
+                            <div class="ag-empty-text">
+                                <p>{announcedFestival
+                                    ? `La ${announcedFestival.shortTitle} du Hoppy Music Festival est annoncée pour ${announcedFestival.announcedYear} : sa date et sa programmation seront publiées ici dès leur confirmation.`
+                                    : 'Les prochains concerts seront publiés ici dès leur confirmation.'}</p>
+                                <p>Les annonces passent aussi par <SocialLinks />.</p>
+                                {lastHeld && <p class="ag-empty-last">La dernière soirée : <a href={c.path(lastHeld)}>{c.plainName(lastHeld)}</a>, {c.dateText(lastHeld).toLowerCase()}.</p>}
+                            </div>
+                        </div>
+                    )}
+
+                {announced.length > 0 && (
+                    <div class="ag-announced">
+                        <h3 class="ag-h3">Annoncé, date à venir</h3>
+                        <ul class="ag-announced-list">{announced.map(e => <AnnouncedCard event={e} />)}</ul>
+                    </div>
+                )}
+
+                {cancelled.length > 0 && (
+                    <div class="ag-cancelled">
+                        <h3 class="ag-h3">Annulé</h3>
+                        <ul class="ag-rows">{cancelled.map(e => <ArchiveRow event={e} />)}</ul>
+                    </div>
+                )}
+
+                <p class="ag-hubs"><a href="/festival/">Tout savoir sur le festival</a><a href="/sessions/">Le principe des Sessions</a></p>
+            </div>
+        </section>
+
+        <section class="page-section ag-section ag-archives" id="archives" aria-labelledby="h-archives">
+            <div class="ag-inner">
+                <Reveal as="h2" variant="lines" class="ag-h2" id="h-archives">Archives</Reveal>
+                <div class="ag-timeline">
+                    <span class="ag-line" aria-hidden="true" data-timeline-line></span>
+                    {years.map(y => (
+                        <section class="ag-year" aria-labelledby={`h-annee-${y}`} id={`annee-${y}`}>
+                            <h3 class="ag-year-num" id={`h-annee-${y}`} data-year><span>{y}</span></h3>
+                            <ul class="ag-rows">{archives.filter(e => c.year(e) === y).map(e => <ArchiveRow event={e} />)}</ul>
+                        </section>
+                    ))}
+                </div>
+            </div>
+        </section>
+    </div>
 </BaseLayout>
 
-<style>
-    .agenda-hubs { margin-top: var(--space-lg); }
-</style>
+<script>
+    import '../../components/lists/list-motion';
+    import { onPage } from '../../scripts/lifecycle';
+    import { ScrollTrigger } from '../../scripts/motion';
+
+    // Filtres Tout / Festival / Sessions : sans JS les boutons sont masqués et tout est visible.
+    onPage('[data-filters]', group => {
+        const page = group.closest('[data-list-page]') as HTMLElement;
+        const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('button'));
+        const apply = (kind: string) => {
+            buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === kind)));
+            page.querySelectorAll<HTMLElement>('[data-kind]').forEach(el => { el.hidden = kind !== 'all' && el.dataset.kind !== kind; });
+            // Masque les années et blocs devenus vides.
+            page.querySelectorAll<HTMLElement>('.ag-year, .ag-announced, .ag-cancelled').forEach(block => {
+                block.hidden = !block.querySelector('[data-kind]:not([hidden])');
+            });
+            ScrollTrigger.refresh();
+        };
+        const ac = new AbortController();
+        buttons.forEach(b => b.addEventListener('click', () => apply(b.dataset.filter || 'all'), { signal: ac.signal }));
+        return () => ac.abort();
+    });
+</script>

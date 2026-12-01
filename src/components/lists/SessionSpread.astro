@@ -1,0 +1,45 @@
+---
+// Grande carte photo d'une Session (hub /sessions/) : numéro de Session, thème, date, lieu,
+// artistes. Mise en page alternée (photo à gauche / à droite) gérée par la liste parente.
+// La photo porte « event-<slug> » et glisse de quelques pixels sous le pointeur (desktop).
+import { performerNames, statusWord } from './lists';
+import { getSite } from '../../lib/data.mjs';
+import { formatHours, hasPage } from '../../lib/events.mjs';
+import { srcset } from '../../lib/images.mjs';
+import { listFr } from '../../lib/text.mjs';
+import type { HoppyEvent } from '../../lib/types';
+import './lists.css';
+
+interface Props { event: HoppyEvent; headingLevel?: 2 | 3; transition?: boolean; index?: number }
+const { event: e, headingLevel = 3, transition = true, index = 0 } = Astro.props;
+const c = getSite();
+const page = hasPage(e) ? c.path(e) : null;
+const photo = c.heroPhoto(e);
+const vt = transition && page ? `view-transition-name: event-${e.slug}; view-transition-class: event-photo;` : undefined;
+const names = performerNames(e);
+const hours = formatHours(e);
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const status = e.status === 'cancelled' || e.status === 'postponed' || c.active(e) ? statusWord(c, e) : null;
+const photoCount = c.galleryPhotos(e).length;
+---
+<article class:list={['ss', { 'ss--flip': index % 2 === 1 }]} data-vt-card>
+    <a class="ss-photo" href={page || undefined} tabindex="-1" aria-hidden="true" data-drift data-reveal="clip">
+        <img src={photo.src} srcset={srcset(photo)} sizes="(max-width: 1024px) 100vw, 58vw" width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" style={vt}>
+    </a>
+    <div class="ss-body">
+        <p class="ss-num" aria-hidden="true">#{e.edition}</p>
+        {status && <p class="ss-status"><span class="badge">{status}</span></p>}
+        <H class="ss-title">
+            {page
+                ? <a href={page}><span class="ss-series">Hoppy Music <span class="session-word">Session</span> #{e.edition}</span> <span class="ss-theme">{c.theme(e)}</span></a>
+                : <Fragment><span class="ss-series">Hoppy Music <span class="session-word">Session</span> #{e.edition}</span> <span class="ss-theme">{c.theme(e)}</span></Fragment>}
+        </H>
+        <dl class="ss-facts">
+            <div><dt>Date</dt><dd>{c.dateText(e)}{hours && `, ${hours}`}</dd></div>
+            {e.venue && <div><dt>Lieu</dt><dd>{c.placeShort(e)}</dd></div>}
+            {names.length > 0 && <div><dt>{names.length > 1 ? 'Artistes' : 'Artiste'}</dt><dd>{listFr(names)}</dd></div>}
+            {e.genres?.length ? <div><dt>Musique</dt><dd>{e.genres.join(', ')}</dd></div> : null}
+        </dl>
+        {page && <a class="ss-more" href={page}>{photoCount > 0 && c.state(e) === 'past' ? `Revoir la soirée en ${photoCount} photos` : c.linkLabel(e)}</a>}
+    </div>
+</article>

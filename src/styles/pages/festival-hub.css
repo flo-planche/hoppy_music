@@ -1,0 +1,72 @@
+/* Hub du festival (/festival/). */
+
+.fh-inner { max-width: 1240px; margin: 0 auto; }
+[data-list-page="festival"] .page-section { padding-left: var(--space-xl); padding-right: var(--space-xl); }
+
+/* Titre court en marge gauche, texte décalé à droite (grille 12 colonnes). */
+.fh-brief-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-lg); align-items: start; }
+.page-section .fh-label { font-size: 15px; letter-spacing: 0.08em; color: var(--color-text-secondary); margin: 0 0 var(--space-lg); padding-top: 6px; }
+.fh-brief-grid .fh-label { grid-column: 1 / 4; margin: 0; }
+.fh-brief-text, .fh-qa { grid-column: 4 / 12; }
+.page-section .fh-quote { font-size: clamp(21px, 2.1vw, 30px); line-height: 1.38; color: var(--color-text); max-width: 42ch; margin-bottom: var(--space-lg); text-wrap: pretty; }
+.fh-brief-text p:not(.fh-quote) { max-width: 60ch; }
+
+/* Prochaine édition annoncée : l'année en contour, qui se remplit au scroll. */
+.fh-upcoming { list-style: none; }
+.fh-announce {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-lg);
+    align-items: end;
+    border-top: 1px dashed rgba(251, 252, 251, 0.45);
+    border-bottom: 1px dashed rgba(251, 252, 251, 0.45);
+    padding: var(--space-lg) 0 var(--space-xl);
+}
+.page-section .fh-announce-year {
+    --fill: 100;
+    grid-column: 1 / 8;
+    position: relative;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(120px, 22vw, 340px);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(251, 252, 251, 0.7);
+}
+.fh-announce-year::after {
+    content: attr(data-fill);
+    position: absolute;
+    inset: 0;
+    color: var(--color-text);
+    -webkit-text-stroke: 0;
+    clip-path: inset(0 calc(100% - var(--fill) * 1%) 0 0);
+}
+.fh-announce-body { grid-column: 8 / 13; display: grid; gap: var(--space-sm); padding-bottom: var(--space-sm); }
+.page-section .fh-announce-body p + p { margin-top: 0; }
+.page-section .fh-announce-title {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    font-size: clamp(20px, 2vw, 28px);
+    line-height: 1.1;
+    color: var(--color-text);
+    margin-bottom: var(--space-sm);
+}
+.fh-announce-title .badge { vertical-align: middle; margin-right: 6px; }
+
+/* Éditions */
+.fh-editions { padding-top: var(--space-2xl); }
+.page-section .fh-h2 { font-size: clamp(40px, 6.4vw, 104px); line-height: 0.92; margin-bottom: clamp(40px, 5vw, 80px); }
+
+/* Questions */
+.fh-qa dt { font-family: var(--font-heading); text-transform: uppercase; font-size: clamp(17px, 1.5vw, 21px); letter-spacing: 0.02em; color: var(--color-text); padding-top: var(--space-md); border-top: 1px solid var(--color-border); }
+.fh-qa dt:not(:first-child) { margin-top: var(--space-lg); }
+.fh-qa dd { color: var(--color-text-secondary); max-width: 62ch; margin-top: var(--space-sm); }
+
+@media (max-width: 1024px) {
+    .fh-brief-grid .fh-label, .fh-brief-text, .fh-qa { grid-column: 1 / -1; }
+    .page-section .fh-announce-year, .fh-announce-body { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+    [data-list-page="festival"] .page-section { padding-left: var(--space-md); padding-right: var(--space-md); }
+}
