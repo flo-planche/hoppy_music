@@ -1,0 +1,42 @@
+---
+// Mosaïque des photos de l'équipe (data/photos.json, clé « benevoles »), sans aucun nom.
+// Quatre colonnes décalées qui glissent à contre-sens au scroll (desktop), photos révélées
+// par masque. Chaque vignette ouvre la lightbox ; la légende reprend l'alt et l'édition.
+import Reveal from '../Reveal.astro';
+import { srcset } from '../../lib/images.mjs';
+import type { Photo } from '../../lib/types';
+
+interface Props {
+  photos: Array<Photo & { origin?: string }>;
+  group?: string;
+  columns?: number;
+}
+const { photos, group = 'benevoles', columns = 4 } = Astro.props;
+const cols: Array<typeof photos> = Array.from({ length: columns }, () => []);
+photos.forEach((p, i) => cols[i % columns].push(p));
+---
+<div class="team-wall" data-counter-cols style={`--cols: ${columns}`}>
+    {cols.map((col, ci) => (
+        <div class="team-col" data-col>
+            {col.map(p => {
+                const caption = p.origin ? `${p.alt}, ${p.origin}` : p.alt;
+                return (
+                    <Reveal variant="clip" delay={ci * 0.08} class="team-shot">
+                        <a href={p.src} data-lightbox={group} data-astro-prefetch="false" data-srcset={srcset(p)} data-caption={caption}>
+                            <img
+                                src={p.src800 || p.src}
+                                srcset={srcset(p)}
+                                sizes="(max-width: 1023px) 50vw, 25vw"
+                                width={p.width}
+                                height={p.height}
+                                alt={p.alt}
+                                loading="lazy"
+                                decoding="async"
+                            >
+                        </a>
+                    </Reveal>
+                );
+            })}
+        </div>
+    ))}
+</div>

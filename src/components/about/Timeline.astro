@@ -1,0 +1,61 @@
+---
+// Frise de l'association, générée depuis data/site.json (année de création) et
+// data/events.json (éditions publiées, annulées exclues, festival annoncé sans date).
+import { getSite } from '../../lib/data.mjs';
+import { startInstant as start, TIME_ZONE } from '../../lib/events.mjs';
+import type { HoppyEvent } from '../../lib/types';
+
+const c = getSite();
+const startInstant = (e: HoppyEvent): number => start(e) ?? 0;
+const o = c.site.organization;
+const month = new Intl.DateTimeFormat('fr-FR', { month: 'long', timeZone: TIME_ZONE });
+
+type Item = { when: string; title: string; titleHtml?: string; href?: string; place?: string; note?: string };
+const years = new Map<number, Item[]>();
+const push = (y: number, item: Item) => {
+  if (!years.has(y)) years.set(y, []);
+  years.get(y)!.push(item);
+};
+
+push(o.foundingYear, { when: '', title: `Naissance de l'association ${o.name}`, place: o.city });
+
+const dated = (c.lists.withPage() as HoppyEvent[])
+  .filter(e => e.startDate && e.status !== 'cancelled')
+  .sort((a, b) => startInstant(a) - startInstant(b));
+for (const e of dated) {
+  const state = c.state(e);
+  push(Number(c.year(e)), {
+    when: month.format(new Date(startInstant(e))),
+    title: e.title,
+    titleHtml: c.titleHtml(e),
+    href: c.path(e),
+    place: c.placeShort(e),
+    note: e.status === 'postponed' ? 'reporté' : state === 'upcoming' ? 'à venir' : state === 'ongoing' ? 'en cours' : undefined,
+  });
+}
+for (const e of c.lists.announced() as HoppyEvent[]) {
+  if (e.announcedYear) push(e.announcedYear, { when: '', title: e.title, note: 'annoncé, date à venir' });
+}
+const rows = [...years.entries()].sort((a, b) => a[0] - b[0]);
+---
+<div class="timeline" data-timeline>
+<span class="timeline-line" data-timeline-line aria-hidden="true"></span>
+<ol class="timeline-list">
+    {rows.map(([y, items]) => (
+        <li class="timeline-year" data-timeline-year>
+            <span class="timeline-num-mask"><span class="timeline-num" data-timeline-num>{y}</span></span>
+            <ul class="timeline-items">
+                {items.map(it => (
+                    <li class="timeline-item" data-timeline-item>
+                        {it.when && <span class="timeline-when">{it.when}</span>}
+                        {it.href
+                            ? <a href={it.href} class="timeline-title" set:html={it.titleHtml || it.title} />
+                            : <span class="timeline-title">{it.title}</span>}
+                        {(it.place || it.note) && <span class="timeline-place">{[it.place, it.note].filter(Boolean).join(', ')}</span>}
+                    </li>
+                ))}
+            </ul>
+        </li>
+    ))}
+</ol>
+</div>
