@@ -1,0 +1,284 @@
+---
+// Accueil (/). Contenu porté de l'ancien site ; la page sera entièrement refaite.
+// Ancres historiques conservées : #a-la-une, #festival, #sessions, #session-1…, #jazz,
+// #histoire, #soutien, #contact.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroLogo from '../components/home/HeroLogo.astro';
+import EventCard from '../components/EventCard.astro';
+import Lineup from '../components/Lineup.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { getSite } from '../lib/data.mjs';
+import { formatDateShort, formatDateLong } from '../lib/events.mjs';
+import { organizationLd, brandLd, websiteLd } from '../lib/jsonld.mjs';
+import { lcfirst } from '../lib/text.mjs';
+import type { HoppyEvent } from '../lib/types';
+import '../styles/home.css';
+
+const c = getSite();
+const { site } = c;
+const upcoming: HoppyEvent[] = c.lists.upcoming();
+const announced: HoppyEvent[] = c.lists.announced();
+const sessions: HoppyEvent[] = c.lists.sessions();
+const festivals: HoppyEvent[] = c.lists.festivals();
+
+// --- Hero : prochain rendez-vous
+const next = upcoming[0];
+const nextTicket = next ? c.ticketLink(next) : null;
+const firstAnnounced = announced[0];
+
+// --- À la une : prochain événement, sinon dernière Session tenue
+const lastSession = c.lists.past().find((e: HoppyEvent) => e.kind === 'session' && e.status !== 'cancelled');
+const featured: HoppyEvent | undefined = next || lastSession;
+const fPast = featured ? c.state(featured) === 'past' : false;
+const fTicket = featured ? c.ticketLink(featured) : null;
+const fTag = !featured ? '' : fPast
+  ? `Dernière ${featured.kind === 'session' ? 'Session' : 'édition'} : merci à tous !`
+  : `${c.state(featured) === 'ongoing' ? 'En ce moment' : 'Prochain rendez-vous'} — ${featured.kind === 'session' ? 'Session #' + featured.edition : 'Festival ' + featured.shortTitle}`;
+const fText = !featured ? '' : fPast
+  ? `${featured.kind === 'session' ? `La Session #${featured.edition} s’est tenue` : `Le festival ${c.year(featured)} s’est tenu`} le ${formatDateLong(featured)} à ${featured.venue?.city || ''} : ${lcfirst(featured.description || '')}`
+  : featured.description || '';
+
+// --- Concept : métas des cartes
+const nextSession = upcoming.find(e => e.kind === 'session');
+const pastSessionCount = sessions.filter(e => c.state(e) === 'past').length;
+const nextFestival = upcoming.find(e => e.kind === 'festival');
+const announcedFestival = announced.find(e => e.kind === 'festival');
+const pastFestivalCount = festivals.filter(e => c.state(e) === 'past').length;
+
+// --- Section festival : édition en cours / à venir, sinon la dernière tenue
+const f: HoppyEvent | undefined = festivals.find(e => c.active(e)) || [...festivals].reverse().find(e => c.state(e) === 'past' && e.status !== 'cancelled');
+const fIsPast = f ? c.state(f) === 'past' : false;
+const festTicket = f ? c.ticketLink(f) : null;
+const previous = f ? festivals.filter(e => e.id !== f.id && c.state(e) === 'past').reverse() : [];
+const hasUpcomingSession = sessions.some(e => c.active(e));
+
+const heroImg = site.defaultImage;
+---
+<BaseLayout
+    title="Hoppy Music – Festival et concerts à Louvres (95)"
+    description="Festival et Sessions de concerts à Louvres (Val-d'Oise), portés par l'association Culture Louvres et Alentours : agenda, programmations et infos pratiques."
+    path="/"
+    image={heroImg}
+    section="home"
+    navTransparent
+    mainClass="home-main"
+    jsonld={[organizationLd(c), brandLd(c), websiteLd(c)]}
+    preloadImage={{ src: heroImg.src }}
+>
+    <section class="hero">
+        <img src={heroImg.src} alt="Concert Hoppy Music Festival à Louvres, Val d'Oise" class="hero-bg" fetchpriority="high" width="1190" height="1684">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <HeroLogo />
+            <h1 class="hero-baseline">Festival de musique et concerts à Louvres (Val-d'Oise)</h1>
+            <p class="hero-tagline">Musiques éclectiques, artistes locaux et bières artisanales</p>
+            {next ? (
+                <Fragment>
+                    <p class="hero-next-info">
+                        <span class="hero-next-tag">{c.state(next) === 'ongoing' ? 'En ce moment' : 'Prochain rendez-vous'}</span><br>
+                        <span class="hero-next-title">{c.plainName(next)} — {formatDateShort(next)}</span>
+                    </p>
+                    {nextTicket
+                        ? <a href={nextTicket.href} target="_blank" rel="noopener" class="hero-next" data-hide-after={nextTicket.hideAfter}><span class="hero-next-title">Billetterie</span></a>
+                        : <a href={c.path(next)} class="hero-next"><span class="hero-next-title">Toutes les infos</span></a>}
+                </Fragment>
+            ) : (
+                <Fragment>
+                    <p class="hero-next-info">
+                        <span class="hero-next-tag">Prochain rendez-vous</span><br>
+                        <span class="hero-next-title">{firstAnnounced ? `${firstAnnounced.title} — date à venir` : 'Programmation à venir'}</span>
+                    </p>
+                    <a href="/agenda/" class="hero-next"><span class="hero-next-title">Agenda &amp; archives</span></a>
+                </Fragment>
+            )}
+        </div>
+        <div class="scroll-indicator" aria-hidden="true">
+            <svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+        </div>
+    </section>
+
+    {featured && (
+        <section class="festival-section section-shadow-top section-shadow-bottom" id="a-la-une">
+            <div class="festival-wrap">
+                <div class="festival-header">
+                    <img src={c.heroPhoto(featured).src} alt={c.heroPhoto(featured).alt} width={c.heroPhoto(featured).width} height={c.heroPhoto(featured).height} class="festival-poster reveal" loading="lazy">
+                    <div class="reveal reveal-delay-1">
+                        <p class="festival-edition-tag">{fTag}</p>
+                        <h2 set:html={c.headingHtml(featured)} />
+                        <p>{fText}</p>
+                        <ul class="festival-infos">
+                            <li>📅 {c.dateLine(featured)}</li>
+                            {featured.priceText && <li>🎟️ {fPast ? 'Tarif pratiqué : ' + lcfirst(featured.priceText) : featured.priceText}</li>}
+                            {featured.venue && <li>📍 {c.venueLine(featured)}</li>}
+                        </ul>
+                        <div class="festival-cta">
+                            {fTicket && <a href={fTicket.href} target="_blank" rel="noopener" class="btn-primary" data-hide-after={fTicket.hideAfter}>Réserver ma place</a>}
+                            <a href={c.path(featured)} class={fTicket ? 'btn-secondary' : 'btn-primary'}>{fPast ? c.linkLabel(featured) : 'Toutes les infos'}</a>
+                            {fPast ? <a href="/agenda/" class="btn-secondary">Prochaines dates</a> : <a href="#sessions" class="btn-secondary">Les Sessions</a>}
+                        </div>
+                        {fPast && <p class="festival-next-note">Prochaine programmation à venir : suivez-nous sur <SocialLinks /> ou consultez l’<a href="/agenda/">agenda</a>.</p>}
+                    </div>
+                </div>
+            </div>
+        </section>
+    )}
+
+    <section class="concept-section section-shadow-top">
+        <div class="concept-intro reveal">
+            <p class="concept-eyebrow">Deux formats, une même énergie</p>
+            <h2>Session ou Festival ?</h2>
+            <p>Hoppy Music fait vivre la scène musicale locale à Louvres et dans le Val-d'Oise avec un festival et des Sessions de concerts organisées au fil de l'année. Le projet est porté par l'association <a href="/qui-sommes-nous/">Culture Louvres et Alentours</a> et repose sur des bénévoles. Venez pour la musique ou pour la bière, on ne juge pas.</p>
+        </div>
+        <div class="concept-grid">
+            <div class="concept-card session split-left">
+                <p class="concept-card-tag">Format intimiste, plusieurs fois par an</p>
+                <h3>Hoppy Music <span class="session-word">Session</span></h3>
+                <p>Des soirées plus courtes, chacune avec son lieu, son thème et sa programmation : La Grange à Dîmes à Écouen, la Brasserie d'Orville, le Gymnase Jean Colignon ou l'Espace Culturel Bernard-Dague à Louvres. Les conditions d'entrée varient d'une Session à l'autre et sont indiquées sur chaque page.</p>
+                {nextSession
+                    ? <a class="concept-meta" href={c.path(nextSession)}>Prochaine : {nextSession.shortTitle} — {formatDateShort(nextSession)}</a>
+                    : <a class="concept-meta" href="/sessions/">{pastSessionCount} Sessions depuis {sessions[0] ? c.year(sessions[0]) : ''} — prochaine date à venir</a>}
+            </div>
+            <div class="concept-card festival split-right">
+                <p class="concept-card-tag">Le grand rendez-vous</p>
+                <h3>Hoppy Music Festival</h3>
+                <p>Le grand rendez-vous de Hoppy Music à Louvres : une journée et une soirée de concerts d'artistes locaux, avec des bières artisanales, des foodtrucks et, en 2026, un village d'artisans et d'associations.</p>
+                {nextFestival
+                    ? <a class="concept-meta" href={c.path(nextFestival)}>Prochaine édition : {formatDateShort(nextFestival)}</a>
+                    : <a class="concept-meta" href="/festival/">{pastFestivalCount} édition{pastFestivalCount > 1 ? 's' : ''}{announcedFestival?.announcedYear ? ` — rendez-vous en ${announcedFestival.announcedYear}` : ''}</a>}
+            </div>
+        </div>
+        <p class="concept-footnote reveal">
+            <img src="/assets/images/symbole_hoppy_music.png" alt="" width="34" height="34">
+            <span><em>Hop</em> veut dire houblon en anglais : une bonne dose de musique houblonnée, entre amertume et bonne humeur.</span>
+        </p>
+    </section>
+
+    <section class="festival-section section-shadow-top section-shadow-bottom" id="festival">
+        <div class="festival-wrap">
+            {f && (
+                <Fragment>
+                    <div class="festival-header">
+                        <img src={c.heroPhoto(f).src} alt={c.heroPhoto(f).alt} width={c.heroPhoto(f).width} height={c.heroPhoto(f).height} class="festival-poster reveal" loading="lazy">
+                        <div class="reveal reveal-delay-1">
+                            <p class="festival-edition-tag">{fIsPast ? `${f.shortTitle} : merci à tous !` : `${f.shortTitle} — ${formatDateShort(f)}`}</p>
+                            <h2>Hoppy Music Festival</h2>
+                            <p>{f.description}{fIsPast && f.pastNote ? ' ' + f.pastNote : ''}</p>
+                            <ul class="festival-infos">
+                                <li>📅 {c.dateLine(f)}</li>
+                                {f.venue && <li>📍 {c.venueLine(f)}</li>}
+                            </ul>
+                            <div class="festival-cta">
+                                {fIsPast ? (
+                                    <Fragment>
+                                        <a href="#soutien" class="btn-primary">Soutenir le festival</a>
+                                        <a href={c.path(f)} class="btn-secondary">{c.linkLabel(f)}</a>
+                                    </Fragment>
+                                ) : (
+                                    <Fragment>
+                                        {festTicket && <a href={festTicket.href} target="_blank" rel="noopener" class="btn-primary" data-hide-after={festTicket.hideAfter}>Réserver ma place</a>}
+                                        <a href={c.path(f)} class={festTicket ? 'btn-secondary' : 'btn-primary'}>Toutes les infos</a>
+                                    </Fragment>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    <Lineup event={f} past={fIsPast} headingLevel={3} class="reveal" title={fIsPast ? `Ils étaient sur scène en ${c.year(f)}` : `Programmation ${c.year(f)}`} />
+
+                    {f.onsite?.length ? (
+                        <div class="festival-block reveal">
+                            <h3>Sur place en {c.year(f)}</h3>
+                            <div class="onsite-grid">
+                                {f.onsite.map(o => <div class="onsite-item"><strong>{o.label}</strong>{o.value}</div>)}
+                            </div>
+                            {f.partners && <p class="festival-partners" style="margin-top: var(--space-md);">{f.partners}</p>}
+                        </div>
+                    ) : null}
+                </Fragment>
+            )}
+
+            <div class="festival-block reveal">
+                <h3>Le t-shirt du festival</h3>
+                <div class="merch-card">
+                    <img src="/assets/images/t-shirt.jpg" alt="T-shirt officiel Hoppy Music Festival 2026" loading="lazy" width="525" height="700">
+                    <div>
+                        <p>Envie du t-shirt édition Hoppy Music Festival ? Contactez-nous, on vous dit comment en récupérer un.</p>
+                        <a href="/qui-sommes-nous/#contact" class="btn-primary email-link">Nous contacter pour un t-shirt</a>
+                    </div>
+                </div>
+            </div>
+
+            {previous.length > 0 && (
+                <div class="festival-past">
+                    <h3>{previous.length > 1 ? 'Éditions précédentes' : 'Édition précédente'}</h3>
+                    {previous.map(p => (
+                        <div class="past-card reveal">
+                            <img src={c.heroPhoto(p).src} alt={c.heroPhoto(p).alt} width={c.heroPhoto(p).width} height={c.heroPhoto(p).height} loading="lazy">
+                            <div>
+                                <h4>Hoppy Music Festival — {p.shortTitle}</h4>
+                                <p>{formatDateShort(p)}, {p.venue?.city || ''}. {p.cardText || p.description} <a href={c.path(p)}>{c.linkLabel(p)} →</a></p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    </section>
+
+    <section class="sessions-section" id="sessions">
+        <div class="sessions-wrap">
+            <div class="sessions-header reveal">
+                <h2>Hoppy Music <span class="session-word">Sessions</span></h2>
+                <p>Des rendez-vous plus fréquents, plus intimistes, toujours dans un lieu et sur un thème différents. {hasUpcomingSession ? 'Voici les éditions passées, et celle à venir.' : 'Voici les éditions passées ; la prochaine sera annoncée ici.'} <a href="/sessions/">Voir toutes les Hoppy Music Sessions</a></p>
+            </div>
+            <div class="sessions-grid">
+                {sessions.map(e => <EventCard event={e} id={e.anchor} class="reveal" />)}
+            </div>
+        </div>
+    </section>
+
+    <section class="histoire-section section-shadow-top section-shadow-bottom" id="histoire">
+        <img src="/assets/images/illustration_2.png" alt="" class="histoire-bg-doodle" aria-hidden="true" loading="lazy">
+        <div class="histoire-content">
+            <h2 class="histoire-title reveal">Notre histoire</h2>
+            <p class="histoire-text reveal">En 2023, une bande de passionnés se rencontre autour de la bière artisanale, de la musique et de valeurs communes. De là naît l'association Culture Louvres et Alentours, avec une envie : créer une émulation culturelle durable pour les habitants du Nord-Est du Val-d'Oise.</p>
+            <p class="histoire-text reveal reveal-delay-1"><em>Hop</em> veut dire houblon en anglais : le Hoppy Music Festival naît à Louvres en septembre 2024, puis les Hoppy Music Sessions prennent le relais tout au long de l'année à partir d'avril 2025.</p>
+            <p class="histoire-text reveal reveal-delay-2">L'ambition reste la même : revenir chaque année en grandissant, et tisser du lien social sur le territoire. <a href="/qui-sommes-nous/">L'association Culture Louvres et Alentours</a></p>
+        </div>
+    </section>
+
+    <section class="soutien-section" id="soutien">
+        <div class="soutien-content reveal">
+            <h2 class="soutien-title">Soutenez-nous</h2>
+            <p class="soutien-text">Hoppy Music est une aventure collective portée par des bénévoles. Chaque événement demande du temps, de l'énergie et un peu d'argent.</p>
+            <p class="soutien-text">Votre soutien nous permet de continuer à faire vivre la scène locale et à faire jouer des artistes émergents.</p>
+            <a href={site.organization.helloasso} target="_blank" rel="noopener" class="btn-primary">Faire un don</a>
+        </div>
+        <img src="/assets/images/events/session-2026-roller/2.jpg" alt="Hoppy Music en concert" class="soutien-illustration reveal" loading="lazy">
+    </section>
+
+    <section class="reseaux-section section-shadow-top">
+        <div class="reseaux-content">
+            <h2 class="reseaux-title reveal">Suivez-nous</h2>
+            <div class="reseaux-grid">
+                <img src="/assets/images/HMSIMG12x.jpg" alt="Public Hoppy Music à Louvres" class="reseaux-photo reveal" loading="lazy">
+                <img src="/assets/images/HMSIMG32x.jpg" alt="Concert live Hoppy Music Session" class="reseaux-photo reveal reveal-delay-1" loading="lazy">
+                <img src="/assets/images/HMSIMG42x.jpg" alt="Duo sur scène, Hoppy Music Session" class="reseaux-photo reveal reveal-delay-2" loading="lazy">
+                <img src="/assets/images/HMSIMG62x.jpg" alt="DJ set, Hoppy Music Session Louvres" class="reseaux-photo reveal reveal-delay-3" loading="lazy">
+            </div>
+            <div class="reseaux-links reveal">
+                {site.socials.map((s: { url: string; name: string }) => <a href={s.url} target="_blank" rel="noopener" class="reseaux-link">{s.name}</a>)}
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-section section-shadow-top" id="contact">
+        <img src="/assets/images/events/session-2026-roller/6.jpg" alt="L'équipe Hoppy Music après le festival" class="contact-bg" loading="lazy">
+        <div class="contact-overlay"></div>
+        <div class="contact-content">
+            <h2 class="contact-title reveal">Contactez-nous</h2>
+            <p class="contact-text reveal reveal-delay-1">Une question, une envie de collab, un artiste à nous conseiller ou juste envie de dire bonjour ? Toute l'équipe Hoppy Music sera ravie de vous répondre.</p>
+            <a href="/qui-sommes-nous/#contact" class="btn-primary email-link reveal reveal-delay-2">Nous écrire</a>
+        </div>
+    </section>
+</BaseLayout>

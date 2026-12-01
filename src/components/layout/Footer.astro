@@ -1,0 +1,41 @@
+---
+// Pied de page unifié.
+import { getSite } from '../../lib/data.mjs';
+
+const c = getSite();
+const { site } = c;
+---
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-col">
+            <img src="/assets/images/hoppy-music-logo.svg" alt="Hoppy Music" class="footer-logo" width="549" height="275" loading="lazy">
+            <div class="footer-socials">
+                {site.socials.map((s: { url: string; name: string; short: string }) => (
+                    <a href={s.url} target="_blank" rel="noopener" class="footer-social-link" aria-label={`${s.name} de Hoppy Music (nouvel onglet)`}>{s.short}</a>
+                ))}
+            </div>
+        </div>
+        <div class="footer-col">
+            <h2 class="footer-heading">Explorer</h2>
+            <a href="/agenda/" class="footer-link">Agenda</a>
+            <a href="/sessions/" class="footer-link">Les Sessions</a>
+            <a href="/festival/" class="footer-link">Le festival</a>
+            <a href="/infos-pratiques/" class="footer-link">Infos pratiques &amp; FAQ</a>
+        </div>
+        <div class="footer-col">
+            <h2 class="footer-heading">L'association</h2>
+            <a href="/qui-sommes-nous/" class="footer-link">Qui sommes-nous</a>
+            <a href="/qui-sommes-nous/#soutenir" class="footer-link">Nous soutenir</a>
+            <a href={site.organization.helloasso} target="_blank" rel="noopener" class="footer-link">Faire un don sur HelloAsso</a>
+        </div>
+        <div class="footer-col">
+            <h2 class="footer-heading">Contact</h2>
+            <p style="margin-bottom: var(--space-md);">Louvres<br>Val-d'Oise, 95380<br>France</p>
+            <a href="/qui-sommes-nous/#contact" class="footer-link email-link">Nous écrire</a>
+            <p class="footer-assoc" style="margin-top: var(--space-lg);">Un projet porté par l'association <a href="/qui-sommes-nous/">Culture Louvres et Alentours</a>.</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        © {c.copyrightYear} Hoppy Music, Louvres (Val-d'Oise)
+    </div>
+</footer>

@@ -1,0 +1,41 @@
+---
+// Appels à l'action d'un événement selon son état à l'heure du build :
+// billetterie ouverte → « Réserver » (retiré par le navigateur à la fin : data-hide-after) ;
+// complet / annulé / reporté → mention d'état ; passé → « Prochaines dates ».
+import { getSite } from '../lib/data.mjs';
+import type { HoppyEvent } from '../lib/types';
+
+interface Props {
+  event: HoppyEvent;
+  /** Libellé du bouton de réservation. */
+  ticketLabel?: string;
+  /** Afficher le lien vers le hub (toutes les Sessions / éditions). */
+  showHub?: boolean;
+  class?: string;
+}
+const { event: e, ticketLabel = 'Réserver ma place', showHub = true, class: className } = Astro.props;
+const c = getSite();
+const state = c.ticket(e);
+const ticket = c.ticketLink(e);
+const past = c.state(e) === 'past';
+const fem = e.kind === 'session';
+const hub = fem ? { path: '/sessions/', label: 'Toutes les Sessions' } : { path: '/festival/', label: 'Toutes les éditions' };
+const notice = ['sold-out', 'cancelled', 'postponed'].includes(state) ? c.ticketText(e) : null;
+---
+<div class:list={['page-cta', 'cta-band', className]} data-state={state}>
+    {notice && <p class="cta-notice">{notice}</p>}
+    {ticket && <a href={ticket.href} target="_blank" rel="noopener" class="btn-primary" data-hide-after={ticket.hideAfter}>{ticketLabel}</a>}
+    {(past || !ticket) && <a href="/agenda/" class={ticket ? 'btn-secondary' : 'btn-primary'}>Prochaines dates</a>}
+    {showHub && <a href={hub.path} class="btn-secondary">{hub.label}</a>}
+</div>
+
+<style>
+    .cta-notice {
+        flex-basis: 100%;
+        font-family: var(--font-heading);
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--color-text);
+    }
+</style>

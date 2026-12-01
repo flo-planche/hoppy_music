@@ -1,0 +1,93 @@
+---
+// Page d'une édition du Hoppy Music Festival (/festival/<année>/). Une page par édition publiée et datée.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import HeroPhoto from '../../../components/HeroPhoto.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import InfosPratiques from '../../../components/InfosPratiques.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import Lineup from '../../../components/Lineup.astro';
+import Gallery from '../../../components/Gallery.astro';
+import PosterThumb from '../../../components/PosterThumb.astro';
+import EventCard from '../../../components/EventCard.astro';
+import Reveal from '../../../components/Reveal.astro';
+import { getSite } from '../../../lib/data.mjs';
+import { hasPage } from '../../../lib/events.mjs';
+import { eventMeta } from '../../../lib/event-page.mjs';
+import { srcset } from '../../../lib/images.mjs';
+import type { HoppyEvent } from '../../../lib/types';
+import '../../../styles/pages/event.css';
+
+export function getStaticPaths() {
+  const c = getSite();
+  return c.lists.published()
+    .filter((e: HoppyEvent) => e.kind === 'festival' && hasPage(e))
+    .map((e: HoppyEvent) => ({ params: { slug: e.slug }, props: { event: e } }));
+}
+
+interface Props { event: HoppyEvent }
+const { event: e } = Astro.props;
+const c = getSite();
+const m = eventMeta(c, e);
+const hero = c.heroPhoto(e);
+const photos = c.galleryPhotos(e);
+const others = c.lists.published().filter((o: HoppyEvent) => o.kind === e.kind && o.id !== e.id && hasPage(o)).reverse();
+---
+<BaseLayout
+    title={m.title}
+    description={m.description}
+    path={c.path(e)}
+    image={hero}
+    section="festival"
+    breadcrumbs={m.crumbs}
+    jsonld={m.jsonld}
+    navTransparent
+    mainClass="page-main event-page"
+    preloadImage={{ src: hero.src, srcset: srcset(hero), sizes: '100vw' }}
+>
+    <HeroPhoto photo={hero} transitionName={m.transitionName}>
+        <Breadcrumb crumbs={m.crumbs} />
+        <p class:list={['event-status', { 'is-upcoming': c.active(e) }]}>{m.statusText}</p>
+        <h1 class="page-title" set:html={c.titleHtml(e)} />
+    </HeroPhoto>
+
+    <section class="page-section">
+        <div class="page-section-inner event-intro">
+            <div>
+                <p class="page-lead">{c.leadParagraph(e)}</p>
+                <InfosPratiques event={e} />
+                {e.description && <p>{e.description}{m.past && e.pastNote ? ' ' + e.pastNote : ''}</p>}
+                <CtaBand event={e} />
+            </div>
+            <PosterThumb event={e} />
+        </div>
+    </section>
+
+    <section class="page-section">
+        <div class="page-section-inner">
+            <Lineup event={e} past={m.past} />
+            {e.onsite?.length ? (
+                <div class="festival-block">
+                    <h2 class="festival-block-title">Sur place</h2>
+                    <div class="onsite-grid">
+                        {e.onsite.map(o => <div class="onsite-item"><strong>{o.label}</strong>{o.value}</div>)}
+                    </div>
+                    {e.partners && <p class="festival-partners">{e.partners}</p>}
+                </div>
+            ) : null}
+            {photos.length > 0 && (
+                <div class="festival-block">
+                    <Reveal as="h2" variant="lines" class="festival-block-title">Photos</Reveal>
+                    <Gallery photos={photos} group={e.id} performers={e.performers} />
+                </div>
+            )}
+            {others.length > 0 && (
+                <div class="festival-block">
+                    <h2 class="festival-block-title">Les autres éditions</h2>
+                    <ul class="event-list">
+                        {others.map((o: HoppyEvent) => <EventCard event={o} variant="row" />)}
+                    </ul>
+                </div>
+            )}
+        </div>
+    </section>
+</BaseLayout>

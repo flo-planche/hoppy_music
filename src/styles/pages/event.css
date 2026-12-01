@@ -1,0 +1,19 @@
+/* Pages d'événement (/sessions/<slug>/, /festival/<année>/). */
+
+.event-page .hero-photo .breadcrumb ol { margin-bottom: var(--space-md); }
+.event-page .hero-photo .page-title { font-size: clamp(32px, 5.5vw, 72px); margin-bottom: 0; }
+
+.event-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-xl);
+    align-items: start;
+}
+
+.event-intro .page-lead { margin-bottom: var(--space-md); }
+
+.festival-partners { margin-top: var(--space-md); }
+
+@media (max-width: 1024px) {
+    .event-intro { grid-template-columns: 1fr; }
+}

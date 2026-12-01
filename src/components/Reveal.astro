@@ -1,0 +1,21 @@
+---
+// Enveloppe d'animation au scroll (src/scripts/motion.ts). Contenu visible sans JS
+// et avec « réduire les animations » (fondu court seulement).
+//
+//   <Reveal variant="lines" as="h2">Ils étaient sur scène</Reveal>
+//   <Reveal variant="clip"><img …></Reveal>
+//   <Reveal variant="stagger" as="ul">…</Reveal>
+import type { HTMLTag } from 'astro/types';
+
+type Variant = 'up' | 'fade' | 'clip' | 'lines' | 'chars' | 'stagger' | 'pop';
+interface Props {
+  as?: HTMLTag;
+  variant?: Variant;
+  /** Délai en secondes. */
+  delay?: number;
+  class?: string;
+  id?: string;
+}
+const { as: Tag = 'div', variant = 'up', delay, class: className, id } = Astro.props;
+---
+<Tag class={className} id={id} data-reveal={variant} data-reveal-delay={delay ? String(delay) : undefined}><slot /></Tag>

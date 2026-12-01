@@ -1,9 +1,10 @@
-# Sources de génération et outillage : non publiés (seul le HTML généré est servi)
-scripts/
-tests/
-data/
+# Fichiers inutiles au build Vercel (astro build lit src/, public/, data/ et package*.json).
 docs/
+tests/
 .github/
+.claude/
 .playwright-mcp/
 README.md
-.claude/
+node_modules/
+dist/
+.astro/

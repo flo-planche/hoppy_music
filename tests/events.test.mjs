@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {
   temporalState, ticketState, isActive, validateEvents, endInstant, toInstant,
   formatHours, parisOffsetMinutes, upcomingEvents, pastEvents, unannouncedEvents, hasPage,
-} from '../scripts/lib/events.mjs';
-import { loadData } from '../scripts/generate.mjs';
+} from '../src/lib/events.mjs';
+import { loadData } from '../src/lib/data.mjs';
 
 const { events } = loadData();
 const jazz = events.find(e => e.id === 'session-2026-jazz');
@@ -106,4 +106,15 @@ test('T11 — brouillon : exclu des listes publiques', () => {
 
 test('Données réelles valides', () => {
   assert.deepEqual(validateEvents(events), []);
+});
+
+test('Empreinte des états (scripts/state-hash.mjs) : change quand Jazz se termine, stable sinon', async () => {
+  const { computeStates, stateHash } = await import('../scripts/state-hash.mjs');
+  const h = iso => stateHash(computeStates(events, at(iso)));
+  assert.equal(h('2026-11-21T10:00:00+01:00'), h('2026-11-21T16:59:00+01:00'));
+  assert.notEqual(h('2026-11-21T16:59:00+01:00'), h('2026-11-21T17:00:00+01:00'));
+  assert.notEqual(h('2026-11-22T00:59:00+01:00'), h('2026-11-22T01:00:00+01:00'));
+  assert.equal(h('2026-12-01T12:00:00+01:00'), h('2026-12-15T12:00:00+01:00'));
+  const jazzState = computeStates(events, at('2026-11-21T16:59:00+01:00')).find(s => s.id === jazz.id);
+  assert.deepEqual(jazzState, { id: jazz.id, temporal: 'upcoming', ticket: 'open' });
 });

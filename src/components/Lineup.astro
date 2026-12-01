@@ -1,0 +1,44 @@
+---
+// Programmation d'un événement : nom, style, créneau, phrase de présentation,
+// lien Instagram seulement s'il est cité par l'organisateur (données validées).
+import type { HoppyEvent } from '../lib/types';
+
+interface Props {
+  event: HoppyEvent;
+  /** Titre du bloc (par défaut selon l'état : « Programmation » / « Ils étaient sur scène »). */
+  title?: string;
+  past?: boolean;
+  headingLevel?: 2 | 3;
+  class?: string;
+}
+const { event: e, past = false, headingLevel = 2, class: className } = Astro.props;
+const year = e.startDate ? e.startDate.slice(0, 4) : '';
+const title = Astro.props.title
+  || (past ? (e.kind === 'session' ? 'Ils étaient sur scène' : `Ils étaient sur scène en ${year}`) : 'Programmation');
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const performers = e.performers || [];
+---
+{performers.length > 0 && (
+    <div class:list={['festival-block', className]}>
+        <H class="festival-block-title">{title}</H>
+        <ul class="lineup-grid">
+            {performers.map(p => (
+                <li class="lineup-item">
+                    <span class="lineup-name">{p.instagram
+                        ? <a href={p.instagram} target="_blank" rel="noopener" aria-label={`${p.name} sur Instagram (nouvel onglet)`}>{p.name}</a>
+                        : p.name}</span>
+                    {p.style && <span class="lineup-style">{p.style}</span>}
+                    {p.slot && <span class="lineup-slot">{p.slot}</span>}
+                    {p.description && <span class="lineup-desc">{p.description}</span>}
+                </li>
+            ))}
+        </ul>
+    </div>
+)}
+
+<style>
+    ul.lineup-grid { list-style: none; }
+    .lineup-name a { color: var(--color-text); text-decoration: none; border-bottom: 1px solid currentColor; }
+    .lineup-slot, .lineup-desc { font-size: 13px; color: var(--color-text-secondary); }
+    .lineup-desc { margin-top: var(--space-xs); }
+</style>

@@ -9,7 +9,7 @@ Le client ne veut **rien** qui sente l'IA : ni texte, ni image, ni mise en page.
 
 ## 1. Images
 
-- Uniquement des photos réelles des éditions (`assets/images/events/**`, `assets/images/team/**`, manifeste `data/photos.json`) et les visuels officiels (logo, symbole houblon, affiches).
+- Uniquement des photos réelles des éditions (`public/assets/images/events/**`, `public/assets/images/team/**`, manifeste `data/photos.json`) et les visuels officiels (logo, symbole houblon, affiches).
 - Jamais d'image générée, d'illustration de banque d'images, d'avatar fictif, de « mockup » ou de faux visage.
 - Les photos priment sur les affiches : hero, cartes et partages sociaux montrent des gens (artistes, public, bénévoles). L'affiche est secondaire.
 - Alt : décrire ce qu'on voit, simplement. « Le Plat Band sur scène, Session Jazz » plutôt que « Une performance musicale vibrante et captivante ».

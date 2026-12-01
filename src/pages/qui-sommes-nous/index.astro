@@ -1,0 +1,86 @@
+---
+// Qui sommes-nous (/qui-sommes-nous/, ex-/association/) : histoire, activités, bénévoles, soutien, contact.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Gallery from '../../components/Gallery.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import { getSite } from '../../lib/data.mjs';
+import { organizationLd, brandLd } from '../../lib/jsonld.mjs';
+import { countFem, listFr } from '../../lib/text.mjs';
+import type { HoppyEvent } from '../../lib/types';
+
+const c = getSite();
+const o = c.site.organization;
+const held = (list: HoppyEvent[]) => list.filter(e => c.state(e) === 'past' && e.status !== 'cancelled');
+const festivals = held(c.lists.festivals());
+const sessions = held(c.lists.sessions());
+const cities = [...new Set([...festivals, ...sessions].map(e => e.venue?.city).filter(Boolean))] as string[];
+const team = c.manifest('benevoles');
+const teamHero = team.find((p: { heroCandidate?: boolean }) => p.heroCandidate) || team[0];
+const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Qui sommes-nous', path: '/qui-sommes-nous/' }];
+---
+<BaseLayout
+    title="Qui sommes-nous – Culture Louvres et Alentours, Hoppy Music"
+    description="Culture Louvres et Alentours, association née en 2023 à Louvres (95), organise le Hoppy Music Festival et les Hoppy Music Sessions. Histoire, bénévoles, soutien, contact."
+    path="/qui-sommes-nous/"
+    image={teamHero || c.site.defaultImage}
+    section="about"
+    breadcrumbs={crumbs}
+    jsonld={[organizationLd(c), brandLd(c)]}
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow="Qui sommes-nous"
+        title="Culture Louvres et Alentours, l'association derrière Hoppy Music"
+        lead={`Culture Louvres et Alentours est une association culturelle née en ${o.foundingYear} à Louvres, dans le Val-d'Oise. Elle porte Hoppy Music, un festival et des Sessions de concerts qui réunissent artistes locaux, bières artisanales et public de tous âges.`}
+    />
+
+    <section class="page-section" id="histoire">
+        <div class="page-section-inner page-text">
+            <h2>Notre histoire</h2>
+            <p>En 2023, une bande de passionnés se rencontre autour de la bière artisanale, de la musique et de valeurs communes. De là naît l'association Culture Louvres et Alentours, avec une envie : créer une émulation culturelle durable pour les habitants du Nord-Est du Val-d'Oise.</p>
+            <p>Pour réunir le plus grand nombre, l'association choisit le festival, familial et festif, qui conjugue ses deux passions. <em>Hop</em> veut dire houblon en anglais : le Hoppy Music Festival naît à Louvres en septembre 2024, puis les Hoppy Music Sessions prennent le relais tout au long de l'année à partir d'avril 2025.</p>
+            <p>L'ambition reste la même : revenir chaque année en grandissant, et tisser du lien social sur le territoire dans une démarche culturelle, bienveillante, locale et éco-responsable.</p>
+        </div>
+    </section>
+
+    <section class="page-section">
+        <div class="page-section-inner page-text">
+            <h2>Ce que nous organisons</h2>
+            <p>Sous la marque Hoppy Music, l'association a organisé {countFem(festivals.length, 'édition')} du <a href="/festival/">Hoppy Music Festival</a> et {countFem(sessions.length, 'Hoppy Music Session', 'Hoppy Music Sessions')}, à {listFr(cities)}. Toutes les éditions sont présentées sur l'<a href="/agenda/">agenda</a>.</p>
+            {o.website && <p>Les activités de l'association en dehors de Hoppy Music sont présentées sur <a href={o.website}>culturelouvresetalentours.fr</a>.</p>}
+        </div>
+    </section>
+
+    {team.length > 0 && (
+        <section class="page-section" id="benevoles">
+            <div class="page-section-inner">
+                <h2>L'équipe bénévole</h2>
+                <p class="page-text">Hoppy Music est une aventure collective portée par des bénévoles. Pour rejoindre l'équipe, il suffit de <a href="#contact">nous écrire</a>.</p>
+                <div style="margin-top: var(--space-lg);">
+                    <Gallery photos={team} group="benevoles" groupByPerformer={false} />
+                </div>
+            </div>
+        </section>
+    )}
+
+    <section class="page-section" id="soutenir">
+        <div class="page-section-inner page-text">
+            <h2>Nous soutenir</h2>
+            <p>Hoppy Music est une aventure collective portée par des bénévoles. Votre soutien nous permet de continuer à faire vivre la scène locale et à faire jouer des artistes émergents.</p>
+            <div class="page-cta">
+                <a href={o.helloasso} target="_blank" rel="noopener" class="btn-primary">Faire un don</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="page-section" id="contact">
+        <div class="page-section-inner page-text">
+            <h2>Nous contacter</h2>
+            <p>Une question, une envie de collab, un artiste à nous conseiller, l'envie de devenir bénévole ou juste de dire bonjour ? Toute l'équipe Hoppy Music sera ravie de vous répondre. Retrouvez-nous aussi sur <SocialLinks />.</p>
+            <div class="page-cta">
+                <a href="#contact" class="btn-primary email-link">Nous écrire</a>
+            </div>
+        </div>
+    </section>
+</BaseLayout>

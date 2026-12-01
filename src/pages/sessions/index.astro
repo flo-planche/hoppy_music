@@ -1,0 +1,105 @@
+---
+// Hub des Sessions (/sessions/) : principe, prochaine Session, Sessions passées, tableau récapitulatif.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import EventCard from '../../components/EventCard.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getSite } from '../../lib/data.mjs';
+import { formatDateLong, startInstant, TIME_ZONE } from '../../lib/events.mjs';
+import { listFr, lcfirst, ucfirst } from '../../lib/text.mjs';
+import type { HoppyEvent } from '../../lib/types';
+
+const c = getSite();
+const sessions: HoppyEvent[] = c.lists.sessions();
+const upcoming = sessions.filter(e => c.active(e));
+const archives = sessions.filter(e => c.state(e) === 'past').reverse();
+const notHappening = sessions.filter(e => !c.active(e) && c.state(e) !== 'past');
+const held = sessions.filter(e => c.state(e) === 'past' && e.status !== 'cancelled');
+const monthYear = (e: HoppyEvent) => new Intl.DateTimeFormat('fr-FR', { timeZone: TIME_ZONE, month: 'long', year: 'numeric' }).format(new Date(startInstant(e)!));
+const cities = [...new Set(held.map(e => e.venue?.city).filter(Boolean))] as string[];
+const heldSentence = held.length > 1
+  ? `${held.length} Sessions ont eu lieu entre ${monthYear(held[0])} et ${monthYear(held[held.length - 1])}, à ${listFr(cities)}.`
+  : held.length === 1 ? `Une première Session a eu lieu en ${monthYear(held[0])} à ${cities[0]}.` : '';
+const principle = listFr(held.map(e => `la Session ${c.theme(e)} (${c.placeShort(e)})`));
+const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Sessions', path: '/sessions/' }];
+const shareImage = archives[0] ? c.heroPhoto(archives[0]) : c.site.defaultImage;
+---
+<BaseLayout
+    title="Hoppy Music Sessions – Concerts à Louvres et alentours (95)"
+    description={`Les Hoppy Music Sessions : soirées concerts à thème à ${listFr(cities)} (95). Programmations, lieux, tarifs pratiqués et photos des ${held.length} Sessions.`}
+    path="/sessions/"
+    image={shareImage}
+    section="sessions"
+    breadcrumbs={crumbs}
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow={`${sessions.length} Sessions depuis ${sessions[0] ? c.year(sessions[0]) : ''}`}
+        titleHtml={'Hoppy Music <span class="session-word">Sessions</span> : concerts à Louvres et alentours'}
+        lead={`Les Hoppy Music Sessions sont des soirées de concerts organisées par l'association Culture Louvres et Alentours entre deux éditions du festival. ${heldSentence}`}
+    />
+
+    <section class="page-section">
+        <div class="page-section-inner page-text">
+            <h2>Le principe</h2>
+            {principle && <p>Chaque Session a son lieu, son thème et sa programmation : {principle}. Les artistes viennent de la scène locale et francilienne.</p>}
+            <p>Les conditions d'entrée (gratuité, tarif, réservation) sont propres à chaque Session et indiquées sur sa page.</p>
+        </div>
+    </section>
+
+    <section class="page-section">
+        <div class="page-section-inner">
+            <h2>Prochaine Session</h2>
+            {upcoming.length
+                ? <ul class="event-list">{upcoming.map(e => <EventCard event={e} variant="row" />)}</ul>
+                : <EmptyState socials>Aucune Session n'est annoncée pour le moment. La prochaine sera publiée ici et sur nos réseaux.</EmptyState>}
+            {notHappening.length > 0 && (
+                <Fragment>
+                    <h3>Annulée ou reportée</h3>
+                    <ul class="event-list">{notHappening.map(e => <EventCard event={e} variant="row" headingLevel={4} />)}</ul>
+                </Fragment>
+            )}
+        </div>
+    </section>
+
+    <section class="page-section" id="sessions-passees">
+        <div class="page-section-inner">
+            <h2>Les Sessions passées</h2>
+            <div class="sessions-grid">
+                {archives.map(e => <EventCard event={e} />)}
+            </div>
+        </div>
+    </section>
+
+    {held.length > 0 && (
+        <section class="page-section">
+            <div class="page-section-inner">
+                <h2>Les Sessions en bref</h2>
+                <div class="table-wrap">
+                    <table class="sessions-table">
+                        <thead><tr><th scope="col">Session</th><th scope="col">Date</th><th scope="col">Lieu</th><th scope="col">Musique</th><th scope="col">Entrée</th></tr></thead>
+                        <tbody>
+                            {held.map(e => (
+                                <tr>
+                                    <th scope="row"><a href={c.path(e)}>#{e.edition} {c.theme(e)}</a></th>
+                                    <td>{ucfirst(formatDateLong(e))}</td>
+                                    <td>{c.placeShort(e)}</td>
+                                    <td>{(e.genres || []).map((g, i) => (i ? lcfirst(g) : g)).join(', ')}</td>
+                                    <td>{e.priceText || 'Non communiqué'}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    )}
+</BaseLayout>
+
+<style>
+    .table-wrap { overflow-x: auto; }
+    .sessions-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+    .sessions-table th, .sessions-table td { text-align: left; padding: var(--space-sm) var(--space-md) var(--space-sm) 0; border-bottom: 1px solid var(--color-border); vertical-align: top; color: var(--color-text-secondary); }
+    .sessions-table thead th { font-family: var(--font-heading); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .sessions-table tbody th { color: var(--color-text); }
+</style>

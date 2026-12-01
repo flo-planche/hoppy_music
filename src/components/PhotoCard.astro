@@ -1,0 +1,52 @@
+---
+// Photo cadrée (ratio fixe, object-fit: cover), avec lien facultatif et légende.
+// `lightbox="<groupe>"` : le lien ouvre l'image en grand (src/scripts/lightbox.ts).
+import type { Photo } from '../lib/types';
+import { srcset } from '../lib/images.mjs';
+
+interface Props {
+  photo: Photo;
+  /** Lien de la carte (page) ; ignoré si `lightbox` est fourni (le lien pointe alors vers l'image). */
+  href?: string;
+  lightbox?: string;
+  caption?: string;
+  /** view-transition-name partagé (« event-<slug> »), un seul par page. */
+  transitionName?: string;
+  ratio?: string;
+  sizes?: string;
+  class?: string;
+  /** Lien décoratif (doublon d'un lien texte voisin) : retiré du parcours clavier. */
+  decorative?: boolean;
+}
+const { photo, href, lightbox, caption, transitionName, ratio = '4 / 3', sizes = '(max-width: 640px) 100vw, 50vw', class: className, decorative = false } = Astro.props;
+const vt = transitionName ? `view-transition-name: ${transitionName}; view-transition-class: event-photo;` : undefined;
+const link = lightbox ? photo.src : href;
+const img = { src: photo.src, srcset: srcset(photo), sizes, width: photo.width, height: photo.height, alt: photo.alt, loading: 'lazy' as const, decoding: 'async' as const, style: vt };
+---
+<figure class:list={['photo-card', className]} style={`--ratio: ${ratio}`}>
+    {link
+        ? <a href={link} data-lightbox={lightbox} data-astro-prefetch={lightbox ? 'false' : undefined} data-srcset={lightbox ? srcset(photo) : undefined} data-caption={lightbox ? caption : undefined} tabindex={decorative ? -1 : undefined} aria-hidden={decorative ? 'true' : undefined}><img {...img}></a>
+        : <img {...img}>}
+    {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+    .photo-card { margin: 0; }
+    .photo-card a { display: block; overflow: hidden; border-radius: var(--radius-sm); }
+    .photo-card img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: var(--ratio);
+        object-fit: cover;
+        border-radius: var(--radius-sm);
+        transition: transform 1.2s var(--ease-attack);
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .photo-card a:hover img { transform: scale(1.04); }
+    }
+    figcaption {
+        margin-top: var(--space-xs);
+        font-size: 13px;
+        color: var(--color-text-secondary);
+    }
+</style>

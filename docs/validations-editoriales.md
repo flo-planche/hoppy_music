@@ -19,7 +19,7 @@ Aucune de ces informations n'a été inventée ; les champs inconnus restent vid
 | V11 | P2 | Nom légal exact de l'association, adresse du siège | Seule la ville (Louvres, 95380) est publiée. `alternateName` « Culture Louvres & Alentours » (forme du logo) | Ne rien ajouter sans validation (Q10) |
 | V12 | P2 | Accès Google Search Console, Bing Webmaster Tools, analytics | Aucun outil de mesure installé | Donner les accès, soumettre `https://www.hoppymusic.fr/sitemap.xml` (Q12) |
 | V13 | P1 | **Noms de scène du festival 2026** : la source ne donne que des comptes Instagram (@a_lady_music, @marcelle_julien_off, @ajilinsta, @komlily.off, @emberdriveband, @benjaminbbeennjjaammiinn, @randomprogression) | `name` = pseudo Instagram (« @… »), `instagram` = URL reconstruite depuis le pseudo | Valider chaque nom de scène, l'accord pour lier les comptes et la validité des URL (Q6) |
-| V14 | P1 | Le festival est-il « annuel » ? Pas d'édition en 2025 | Plus aucun « annuel » dans les données. **Reste à corriger dans les pages** (voir plus bas) | Formulation retenue : « éditions 2024 et 2026 » |
+| V14 | P1 | Le festival est-il « annuel » ? Pas d'édition en 2025 | Plus aucun « annuel » ni dans les données ni dans les pages (migration Astro) | Formulation retenue : « éditions 2024 et 2026 » |
 | V15 | P1 | « Plusieurs scènes » au festival (accueil) | Aucune source ; Session Roller : « 1 grande scène » | Retirer, ou confirmer |
 | V16 | P1 | Session Roller : fin annoncée à 2h, dernier set à 1h | `endDate` 2h, créneau Isocells 23h30–1h | Confirmer |
 | V17 | P2 | Session #1 : le texte source dit « Hoppy Music Festival avec La Malle + Ariel Weiss » ; date du 18/04/2025 absente du texte ; rôle d'« À qui le tour 95 » | Mention « en collaboration avec » retirée ; lien `externalLinks` vers aquiletour95.com | Confirmer nom, date et rôle (Q3) |
@@ -30,12 +30,13 @@ Aucune de ces informations n'a été inventée ; les champs inconnus restent vid
 | V22 | P3 | Lien Facebook court du festival 2026 `https://fb.me/e/68LZyV0mZ` : URL canonique de l'événement | Conservé tel quel dans `externalLinks` | Remplacer par l'URL facebook.com/events/… |
 | V23 | P2 | Partenaires à citer (Brasserie d'Orville, Ville de Louvres, Photonkaustic, foodtrucks) | Cités seulement dans l'édition concernée (`onsite`, `partners`) | Q13 |
 
-## Textes erronés encore présents dans les pages (hors données)
+## Textes erronés des anciens gabarits : corrigés (migration Astro, 01/12/2026)
 
-Les données sont corrigées. Ces phrases sont écrites en dur dans les gabarits et doivent être reprises lors de la refonte des pages :
+Les phrases suivantes ont été retirées des pages lors du passage à Astro ; `tests/build.test.mjs` vérifie qu'elles ne reviennent pas dans le HTML construit :
 
-- « annuel » / « Chaque année » : `scripts/pages/festival-hub.mjs` (texte, description, eyebrow, lead), `scripts/pages/infos-pratiques.mjs` (FAQ), `scripts/lib/technical.mjs` (`llms.txt` : « (annuel) »), `scripts/templates/home.html` (concept, « Format annuel »).
-- « plusieurs scènes » : `scripts/templates/home.html` (carte concept Festival).
-- « bar, brasserie, gymnase » : `scripts/templates/home.html` et `scripts/pages/sessions-hub.mjs`. Lieux réels : La Grange à Dîmes (Écouen), Brasserie d'Orville, Gymnase Jean Colignon, Espace Culturel Bernard-Dague.
-- « un village d'artisans » attribué à chaque édition : `scripts/pages/festival-hub.mjs` (seul le festival 2026 en avait un).
-- « Souvent gratuites ou accessibles » (Sessions) : ne pas généraliser un tarif.
+- « annuel » / « Chaque année » (festival) : remplacé par les éditions réelles, calculées depuis les données (« éditions 2024 et 2026, prochaine annoncée pour 2027 »), dans le hub festival, la FAQ, l'accueil et `llms.txt`. Seule reste l'ambition de l'association (« revenir chaque année en grandissant »), tirée de son texte.
+- « plusieurs scènes » (carte Festival de l'accueil) : retiré.
+- « bar, brasserie, gymnase » : remplacé par les lieux réels (accueil) ou la liste générée des Sessions et de leurs lieux (`/sessions/`).
+- « un village d'artisans » attribué à chaque édition : limité à 2026.
+- « Souvent gratuites ou accessibles » : remplacé par « les conditions d'entrée varient d'une Session à l'autre ».
+- V14 (« annuel ») et V15 (« plusieurs scènes ») sont donc clos côté site ; restent à confirmer auprès de l'association pour les supports externes.

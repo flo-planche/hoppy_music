@@ -1,0 +1,19 @@
+---
+// Page 404 (servie par Vercel pour toute URL inconnue, statut 404). Non indexée.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+---
+<BaseLayout title="Page introuvable – Hoppy Music" description="Cette page est introuvable." path={null} noindex>
+    <PageHero title="Page introuvable" />
+    <section class="page-section">
+        <div class="page-section-inner page-text">
+            <p>Cette page n'existe pas ou a été déplacée. Nos événements sont ici :</p>
+            <div class="page-cta">
+                <a href="/" class="btn-primary">Accueil</a>
+                <a href="/agenda/" class="btn-secondary">Agenda</a>
+                <a href="/sessions/" class="btn-secondary">Sessions</a>
+                <a href="/festival/" class="btn-secondary">Festival</a>
+            </div>
+        </div>
+    </section>
+</BaseLayout>

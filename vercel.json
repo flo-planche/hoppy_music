@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "trailingSlash": true
+  "framework": "astro",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/association", "destination": "/qui-sommes-nous/", "permanent": true },
+    { "source": "/association/", "destination": "/qui-sommes-nous/", "permanent": true }
+  ]
 }

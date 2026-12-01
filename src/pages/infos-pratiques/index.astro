@@ -1,0 +1,92 @@
+---
+// Infos pratiques et FAQ (/infos-pratiques/). Réponses alimentées par les données.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import { getSite } from '../../lib/data.mjs';
+import { formatDateLong } from '../../lib/events.mjs';
+import { lcfirst, listFr } from '../../lib/text.mjs';
+import type { HoppyEvent } from '../../lib/types';
+
+const c = getSite();
+const published: HoppyEvent[] = c.lists.withPage();
+const upcoming: HoppyEvent[] = c.lists.upcoming();
+const announced: HoppyEvent[] = c.lists.announced();
+const next = upcoming[0];
+const priced = published.filter(e => e.priceText);
+const accessEvents = published.filter(e => typeof e.practicalInfo?.access === 'string');
+const festivalYears = c.lists.festivals().filter((e: HoppyEvent) => c.state(e) === 'past' && e.status !== 'cancelled').map((e: HoppyEvent) => String(c.year(e)));
+const nextFestival = announced.find(e => e.kind === 'festival' && e.announcedYear);
+const festivalNote = [festivalYears.length ? `éditions ${listFr(festivalYears)}` : '', nextFestival ? `prochaine annoncée pour ${nextFestival.announcedYear}` : ''].filter(Boolean).join(', ');
+
+const venues = new Map<string, { line: string; events: HoppyEvent[] }>();
+for (const e of published) {
+  if (!e.venue) continue;
+  const key = `${e.venue.name || ''}|${e.venue.street || ''}|${e.venue.city}`;
+  if (!venues.has(key)) venues.set(key, { line: c.venueLine(e), events: [] });
+  venues.get(key)!.events.push(e);
+}
+const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Infos pratiques', path: '/infos-pratiques/' }];
+---
+<BaseLayout
+    title="Infos pratiques et FAQ – Hoppy Music à Louvres (95)"
+    description="Avant de venir à un événement Hoppy Music à Louvres ou Écouen : organisateur, lieux et adresses, tarifs pratiqués, billetterie, accès et réponses aux questions fréquentes."
+    path="/infos-pratiques/"
+    image={c.site.defaultImage}
+    section="infos"
+    breadcrumbs={crumbs}
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow="Infos pratiques"
+        title="Infos pratiques et questions fréquentes"
+        lead="Ce qu'il faut savoir avant de venir à un événement Hoppy Music. Les informations propres à chaque édition (horaires, tarifs, accès) sont sur la page de l'événement."
+    />
+
+    <section class="page-section">
+        <div class="page-section-inner page-text">
+            <h2>Organisation</h2>
+            <p>Les événements Hoppy Music sont organisés par l'association <a href="/qui-sommes-nous/">Culture Louvres et Alentours</a>, basée à Louvres (95380, Val-d'Oise), et portés par des bénévoles.</p>
+            <h2 style="margin-top: var(--space-xl);" id="lieux">Lieux des éditions</h2>
+            <ul class="event-facts">
+                {[...venues.values()].map(v => (
+                    <li><strong>Lieu</strong><span>{v.line} : {v.events.map((e, i) => <Fragment>{i > 0 && ', '}<a href={c.path(e)}>{e.title}</a></Fragment>)}</span></li>
+                ))}
+            </ul>
+            <p>L'adresse, les horaires et les conditions d'accès de chaque événement sont indiqués sur sa page. Les informations détaillées sur les transports, le stationnement et l'accessibilité PMR ne sont pas encore publiées : <a href="/qui-sommes-nous/#contact">contactez-nous</a> avant votre venue, nous vous répondrons.</p>
+        </div>
+    </section>
+
+    <section class="page-section">
+        <div class="page-section-inner page-text">
+            <h2>Questions fréquentes</h2>
+            <dl class="faq">
+                <dt>Qu'est-ce que Hoppy Music ?</dt>
+                <dd>Hoppy Music est un projet musical associatif né à Louvres, dans le Val-d'Oise. Porté par l'association Culture Louvres et Alentours, créée en {c.site.organization.foundingYear}, il organise un festival ({festivalNote}) et des Sessions entre deux festivals, avec des artistes locaux et des bières artisanales. « Hop » veut dire houblon en anglais.</dd>
+
+                <dt>Quelle différence entre le festival et les Sessions ?</dt>
+                <dd>Le <a href="/festival/">Hoppy Music Festival</a> est le grand rendez-vous : une journée et une soirée de concerts, avec foodtrucks et bières artisanales. Les <a href="/sessions/">Hoppy Music Sessions</a> sont des soirées plus courtes, dans un lieu et sur un thème différents à chaque fois.</dd>
+
+                <dt>Quand a lieu le prochain événement ?</dt>
+                <dd>{next
+                    ? <Fragment>Le prochain rendez-vous confirmé est <a href={c.path(next)}>{next.title}</a>, le {formatDateLong(next)} à {next.venue?.city || ''}. Toutes les dates sont sur l'<a href="/agenda/">agenda</a>.</Fragment>
+                    : <Fragment>Aucune date n'est confirmée pour le moment.{announced.length ? ` ${announced[0].description}` : ''} Les dates sont publiées sur l'<a href="/agenda/">agenda</a> dès leur confirmation.</Fragment>}</dd>
+
+                <dt>Combien coûtent les événements ?</dt>
+                <dd>Les tarifs sont propres à chaque événement et indiqués sur sa page.{priced.length > 0 && <Fragment> Par exemple : {priced.map((e, i) => <Fragment>{i > 0 && ' ; '}<a href={c.path(e)}>{e.title}</a> : {lcfirst(e.priceText!)}</Fragment>)}.</Fragment>}</dd>
+
+                <dt>Où acheter un billet ?</dt>
+                <dd>Lorsqu'une billetterie en ligne est ouverte, le lien de réservation (HelloAsso) figure sur la page de l'événement. Pour savoir si des places sont disponibles sur place, contactez-nous.</dd>
+
+                <dt>Peut-on arriver en cours de soirée ?</dt>
+                <dd>Cela dépend de l'événement.{accessEvents.map(e => <Fragment> Pour <a href={c.path(e)}>{e.title}</a> : {lcfirst(e.practicalInfo!.access as string)}.</Fragment>)} Les conditions de chaque édition sont précisées sur sa page.</dd>
+
+                <dt>Peut-on se restaurer sur place ?</dt>
+                <dd>Selon les éditions : foodtrucks, bières artisanales de la Brasserie d'Orville… Le détail figure dans la rubrique « Sur place » de chaque page d'événement.</dd>
+
+                <dt>Comment proposer un artiste, devenir bénévole ou nous soutenir ?</dt>
+                <dd>Écrivez-nous depuis la page <a href="/qui-sommes-nous/#contact">Qui sommes-nous</a> ou via <SocialLinks />. Vous pouvez aussi soutenir l'association par un <a href={c.site.organization.helloasso} target="_blank" rel="noopener">don sur HelloAsso</a>.</dd>
+            </dl>
+        </div>
+    </section>
+</BaseLayout>

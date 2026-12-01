@@ -1,0 +1,71 @@
+---
+// Agenda (/agenda/) : prochains rendez-vous, annoncés sans date, annulés, archives par année.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import EventCard from '../../components/EventCard.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getSite } from '../../lib/data.mjs';
+import { hasPage } from '../../lib/events.mjs';
+import type { HoppyEvent } from '../../lib/types';
+
+const c = getSite();
+const upcoming: HoppyEvent[] = c.lists.upcoming();
+const announced: HoppyEvent[] = c.lists.announced();
+const cancelled: HoppyEvent[] = c.lists.published().filter((e: HoppyEvent) => e.status === 'cancelled' && hasPage(e) && c.state(e) !== 'past');
+const archives: HoppyEvent[] = c.lists.past();
+const years = [...new Set(archives.map(e => c.year(e)))];
+const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Agenda', path: '/agenda/' }];
+---
+<BaseLayout
+    title="Agenda des concerts Hoppy Music à Louvres (95)"
+    description="Prochains concerts Hoppy Music à Louvres et dans le Val-d'Oise : dates confirmées du festival et des Sessions, puis archives de toutes les éditions depuis 2024."
+    path="/agenda/"
+    image={c.site.defaultImage}
+    section="agenda"
+    breadcrumbs={crumbs}
+>
+    <PageHero
+        crumbs={crumbs}
+        eyebrow="Agenda"
+        title="Agenda des concerts Hoppy Music"
+        lead="Toutes les dates du Hoppy Music Festival et des Hoppy Music Sessions, à Louvres et alentours. Seules les dates confirmées par l'association Culture Louvres et Alentours sont publiées ; les événements passés restent consultables dans les archives."
+    />
+
+    <section class="page-section" id="prochains">
+        <div class="page-section-inner">
+            <h2>Prochains rendez-vous</h2>
+            {upcoming.length
+                ? <ul class="event-list">{upcoming.map(e => <EventCard event={e} variant="row" />)}</ul>
+                : <EmptyState socials>Aucune date n'est confirmée pour le moment. Les prochains concerts seront publiés ici dès leur confirmation.</EmptyState>}
+            {announced.length > 0 && (
+                <Fragment>
+                    <h3>Annoncé, date à venir</h3>
+                    <ul class="event-list">{announced.map(e => <EventCard event={e} variant="row" headingLevel={4} />)}</ul>
+                </Fragment>
+            )}
+            {cancelled.length > 0 && (
+                <Fragment>
+                    <h3>Annulé</h3>
+                    <ul class="event-list">{cancelled.map(e => <EventCard event={e} variant="row" headingLevel={4} />)}</ul>
+                </Fragment>
+            )}
+            <p class="agenda-hubs"><a href="/festival/">Tout savoir sur le festival</a> · <a href="/sessions/">Le principe des Sessions</a></p>
+        </div>
+    </section>
+
+    <section class="page-section" id="archives">
+        <div class="page-section-inner">
+            <h2>Archives</h2>
+            {years.map(y => (
+                <Fragment>
+                    <h3>{y}</h3>
+                    <ul class="event-list">{archives.filter(e => c.year(e) === y).map(e => <EventCard event={e} variant="row" headingLevel={4} />)}</ul>
+                </Fragment>
+            ))}
+        </div>
+    </section>
+</BaseLayout>
+
+<style>
+    .agenda-hubs { margin-top: var(--space-lg); }
+</style>

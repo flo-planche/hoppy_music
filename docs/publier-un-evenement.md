@@ -1,16 +1,16 @@
 # Publier, modifier, annuler ou archiver un événement Hoppy Music
 
-Toutes les informations d'événement vivent dans **un seul fichier** : `data/events.json`.
-L'accueil (hero, « à la une », cartes Sessions, section festival), les pages `/sessions/…`, `/festival/…`, l'agenda, la FAQ, le JSON-LD, le sitemap et `llms.txt` sont **générés** depuis ce fichier. Ne jamais recopier une date, un tarif ou un horaire à la main dans `index.html`.
+Toutes les informations d'événement vivent dans **un seul fichier** : `data/events.json` (photos : `data/photos.json`, images dans `public/assets/images/events/<dossier>/`).
+L'accueil, les pages `/sessions/…` et `/festival/…`, l'agenda, la FAQ, le JSON-LD, le sitemap et `llms.txt` sont **construits** depuis ces fichiers par Astro (`npm run build`). Ne jamais recopier une date, un tarif ou un horaire à la main dans une page (`src/pages/`).
 
 ## Cycle de publication
 
-1. Modifier `data/events.json` (voir les champs ci-dessous).
-2. Générer : `node scripts/generate.mjs`
-3. Tester : `node --test "tests/*.test.mjs"` puis contrôle visuel avec `node scripts/serve.mjs` → http://localhost:4173/
-4. Commit + push sur `main` → Vercel redéploie automatiquement.
+1. Modifier `data/events.json` (voir les champs ci-dessous) et, si besoin, `data/photos.json`.
+2. Prévisualiser : `npm run dev` → http://localhost:4321/ (la page se recharge à chaque enregistrement). Pour voir le site à une date donnée : `HOPPY_NOW=2027-03-06T18:00:00+01:00 npm run build && npm run preview`.
+3. Contrôler : `npm test` (et `npm run build`, qui **refuse** des données ou des photos invalides avec la liste des erreurs).
+4. Commit + push sur `main` → Vercel installe (`npm ci`), construit (`npm run build`) et publie `dist/`.
 
-Une action GitHub (`.github/workflows/site.yml`) régénère le site **toutes les heures** : quand un événement commence ou se termine, le HTML est recommité et redéployé sans intervention (délai max ≈ 1 h + déploiement). Entre-temps, un petit script navigateur retire déjà les boutons de réservation expirés (`data-hide-after`).
+Une tâche GitHub (`.github/workflows/site.yml`) vérifie **toutes les heures** si un événement a changé d'état (à venir → en cours → terminé, billetterie). Si oui, elle commite `data/build-state.json` sur `main`, ce qui relance la construction Vercel : délai max ≈ 1 h + build. Entre-temps, le navigateur retire déjà les boutons de réservation expirés (`data-hide-after`).
 À noter : GitHub suspend les tâches planifiées d'un dépôt sans activité depuis 60 jours ; le réactiver dans l'onglet *Actions* si besoin.
 
 ## Champs d'un événement
@@ -23,7 +23,7 @@ Une action GitHub (`.github/workflows/site.yml`) régénère le site **toutes le
 | `publication` | oui | `draft` (invisible partout) ou `published` |
 | `status` | oui | `scheduled`, `cancelled`, `postponed`, `rescheduled` |
 | `edition`, `title`, `shortTitle`, `theme` | oui | numérotation et libellés |
-| `startDate` | si datée | `2027-03-06T19:00:00+01:00` (heure de Paris, **+01:00 l'hiver, +02:00 l'été** — vérifié par le générateur) ou date seule `2027-03-06` |
+| `startDate` | si datée | `2027-03-06T19:00:00+01:00` (heure de Paris, **+01:00 l'hiver, +02:00 l'été**, vérifié au build) ou date seule `2027-03-06` |
 | `endDate` | recommandé | même format ; peut tomber le lendemain (`…T01:00:00+01:00`) |
 | `doorTime` | si connu | ouverture des portes, date-heure de Paris, antérieure ou égale à `startDate` (qui doit alors avoir une heure) |
 | `venue` | si connu | `name`, `street`, `postalCode`, `city` (obligatoire), `country`, `note` (précision : « Cour arrière de la Mairie ») — `null` si inconnu, ne rien deviner |
@@ -34,7 +34,7 @@ Une action GitHub (`.github/workflows/site.yml`) régénère le site **toutes le
 | `offers` / `priceText` | si connus | tarifs numériques en EUR + texte affiché. Pas de balisage d'offre sur une archive |
 | `isAccessibleForFree` | si vrai | `true` seulement si l'entrée est gratuite pour **tous** (refusé avec une offre payante). Une gratuité partielle (moins de 18 ans, avant 18h) va dans `priceText` |
 | `ticketing` | oui | `state` : `not-announced`, `open` (exige `url`), `closed`, `sold-out` |
-| `poster`, `images`, `gallery` | conseillé | chemins `/assets/images/events/<dossier>/…` + `alt` descriptif (obligatoire). Les photos sont décrites dans `data/photos.json` (voir plus bas) |
+| `poster`, `images`, `gallery` | conseillé | chemins `/assets/images/events/<dossier>/…` (fichiers dans `public/assets/images/events/<dossier>/`) + `alt` descriptif (obligatoire). L'affiche reste secondaire : hero, cartes et partages utilisent la photo `heroCandidate` de `data/photos.json` (voir plus bas) |
 | `practicalInfo` | si établi | textes : `access` (conditions d'entrée), `venueAccess` (comment entrer dans le lieu), `parking`, `transport`, `accessibility`, `agePolicy`, `food` ; `rules` = liste de règles (« Roller uniquement sur la piste »). Aucun autre champ accepté |
 | `onsite` | conseillé | liste `{ "label", "value" }` de ce qu'on trouve sur place |
 | `partners` | si cité | phrase de soutien de l'édition (« Avec le soutien de la Ville de Louvres. ») |
@@ -47,7 +47,12 @@ Règle interne sans heure de fin : l'événement est considéré terminé le len
 
 ## Photos : `data/photos.json`
 
-Une liste par id d'événement (plus `benevoles`). Chaque photo : `src`, `src800` (variante 800 px ou `null`), `width`, `height`, `alt` (obligatoire, décrit ce qu'on voit), `subject` (`scene`, `public`, `ambiance`, `equipe`, `food`, `merch`, `affiche`, `lieu`), `performer` (nom présent dans `performers` de l'événement, casse libre), `heroCandidate` (une seule par événement, jamais l'affiche), `credit`. Le générateur refuse une photo sans fichier, sans alt, sans dimensions, ou attribuée à un artiste absent de la programmation.
+Une liste par id d'événement (plus `benevoles`, affichée sur `/qui-sommes-nous/`). Chaque photo : `src`, `src800` (variante 800 px ou `null`, sert au `srcset`), `width`, `height`, `alt` (obligatoire, décrit ce qu'on voit), `subject` (`scene`, `public`, `ambiance`, `equipe`, `food`, `merch`, `affiche`, `lieu`), `performer` (nom présent dans `performers` de l'événement, casse libre : la galerie est groupée par artiste), `heroCandidate` (une seule par événement, jamais l'affiche : c'est la photo du hero, des cartes et du partage social), `credit`, `caption` (légende visible, facultative).
+
+Ajouter des photos :
+1. Déposer les fichiers dans `public/assets/images/events/<dossier>/` : `photo-NN.jpg` (1600 px de large) et `photo-NN-800.jpg` (800 px), JPEG optimisés.
+2. Ajouter une entrée par photo dans `data/photos.json` sous l'id de l'événement (dimensions exactes du fichier 1600 px).
+3. `npm run build` refuse une photo sans fichier, sans alt, sans dimensions, attribuée à un artiste absent de la programmation, ou une affiche en `heroCandidate`.
 
 Une information non sourcée ne s'écrit pas : la laisser vide et l'ajouter au registre `docs/validations-editoriales.md`.
 
@@ -64,4 +69,4 @@ Une information non sourcée ne s'écrit pas : la laisser vide et l'ajouter au r
 
 ## Rollback
 
-Toute modification est un commit Git : `git revert <commit>` puis push. La configuration ajoutée (`vercel.json` : `trailingSlash: true`) se retire en supprimant le fichier.
+Toute modification est un commit Git : `git revert <commit>` puis push ; Vercel reconstruit la version précédente.

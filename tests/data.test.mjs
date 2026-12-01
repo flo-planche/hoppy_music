@@ -3,12 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateEvents, validatePhotos } from '../scripts/lib/events.mjs';
-import { loadData, ROOT } from '../scripts/generate.mjs';
+import { validateEvents, validatePhotos } from '../src/lib/events.mjs';
+import { loadData, ROOT, validateData, readNow } from '../src/lib/data.mjs';
 
 const { events, photos } = loadData();
 const byId = id => events.find(e => e.id === id);
-const fileExists = src => existsSync(join(ROOT, src.replace(/^\//, '')));
+const fileExists = src => existsSync(join(ROOT, 'public', src.replace(/^\//, '')));
 const base = { id: 'x', slug: 'x', kind: 'session', publication: 'published', status: 'scheduled', title: 'X', startDate: '2027-03-06T19:00:00+01:00', endDate: '2027-03-06T23:00:00+01:00' };
 const errs = e => validateEvents([{ ...base, ...e }]);
 
@@ -66,4 +66,16 @@ test('Validation du manifeste : alt manquant, artiste hors programmation, affich
   assert.ok(validatePhotos({ e: [{ ...ok, subject: 'affiche', heroCandidate: true }] }, ev).some(m => m.includes('affiche')));
   assert.ok(validatePhotos({ zzz: [ok] }, ev).some(m => m.includes('aucun événement')));
   assert.ok(validatePhotos({ e: [ok] }, ev, () => false).some(m => m.includes('introuvable')));
+});
+
+test('Validation complète au build (événements, manifeste, images) et horloge HOPPY_NOW', () => {
+  assert.deepEqual(validateData({ events, photos }), []);
+  const broken = events.map(e => (e.id === 'session-2026-jazz' ? { ...e, images: [{ src: '/assets/images/absente.jpg', alt: 'x' }] } : e));
+  assert.ok(validateData({ events: broken, photos }).some(m => m.includes('absente.jpg')));
+  const saved = process.env.HOPPY_NOW;
+  process.env.HOPPY_NOW = '2026-12-01T12:00:00+01:00';
+  assert.equal(readNow(), Date.parse('2026-12-01T12:00:00+01:00'));
+  process.env.HOPPY_NOW = 'pas une date';
+  assert.throws(() => readNow(), /HOPPY_NOW invalide/);
+  if (saved === undefined) delete process.env.HOPPY_NOW; else process.env.HOPPY_NOW = saved;
 });

@@ -1,0 +1,27 @@
+---
+// En-tête texte des pages internes (fil d'Ariane, sur-titre, h1, chapeau).
+// Version sobre reprise de l'ancien site ; chaque page peut la remplacer par son propre hero.
+import Breadcrumb from './Breadcrumb.astro';
+import type { Crumb } from '../lib/types';
+
+interface Props {
+  crumbs?: Crumb[];
+  eyebrow?: string;
+  /** Titre texte… */
+  title?: string;
+  /** …ou titre HTML (ex. mot « Session » en Permanent Marker). */
+  titleHtml?: string;
+  /** Chapeau (texte brut). */
+  lead?: string;
+}
+const { crumbs = [], eyebrow, title, titleHtml, lead } = Astro.props;
+---
+<header class="page-hero">
+    <div class="page-hero-inner">
+        <Breadcrumb crumbs={crumbs} />
+        {eyebrow && <p class="page-eyebrow">{eyebrow}</p>}
+        {titleHtml ? <h1 class="page-title" set:html={titleHtml} /> : <h1 class="page-title">{title}</h1>}
+        {lead && <p class="page-lead">{lead}</p>}
+        <slot />
+    </div>
+</header>
