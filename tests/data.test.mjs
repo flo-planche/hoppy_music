@@ -1,0 +1,69 @@
+// Tests des données enrichies (E0-S2) : champs ajoutés, validation, manifeste photos.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { validateEvents, validatePhotos } from '../scripts/lib/events.mjs';
+import { loadData, ROOT } from '../scripts/generate.mjs';
+
+const { events, photos } = loadData();
+const byId = id => events.find(e => e.id === id);
+const fileExists = src => existsSync(join(ROOT, src.replace(/^\//, '')));
+const base = { id: 'x', slug: 'x', kind: 'session', publication: 'published', status: 'scheduled', title: 'X', startDate: '2027-03-06T19:00:00+01:00', endDate: '2027-03-06T23:00:00+01:00' };
+const errs = e => validateEvents([{ ...base, ...e }]);
+
+test('Manifeste photos réel valide (fichiers, alt, dimensions, artistes programmés)', () => {
+  assert.deepEqual(validatePhotos(photos, events, fileExists), []);
+});
+
+test('Faits sourcés fusionnés (seo-geo-strategy §5)', () => {
+  const s1 = byId('session-2025-ecouen');
+  assert.equal(s1.doorTime, '2025-04-18T20:00:00+02:00');
+  assert.equal(s1.startDate, '2025-04-18T20:30:00+02:00');
+  assert.equal(s1.venue.postalCode, '95440');
+  assert.equal(s1.isAccessibleForFree, true);
+  assert.equal(byId('session-2026-roller').endDate, '2026-05-24T02:00:00+02:00');
+  assert.equal(byId('session-2026-roller').practicalInfo.rules.length, 4);
+  assert.deepEqual(byId('session-2026-jazz').performers.map(p => p.name), ['Guillaume & Jonathan', 'Plat Band', 'Random DJ Crew', 'Tony Bird & Friends', 'Yep4']);
+  const fest = byId('festival-2026');
+  assert.ok(fest.performers.every(p => p.instagram && p.name.startsWith('@')), 'festival 2026 : pseudos Instagram tant que Q6 est ouverte');
+  assert.ok(!fest.isAccessibleForFree, 'gratuité partielle : jamais isAccessibleForFree');
+  // Même artiste non confirmé (V18) : pas de compte Instagram sur la Session #2
+  assert.ok(byId('session-2025-louvres').performers.every(p => !p.instagram));
+});
+
+test('Validation : doorTime', () => {
+  assert.deepEqual(errs({ doorTime: '2027-03-06T18:30:00+01:00' }), []);
+  assert.ok(errs({ doorTime: '2027-03-06T19:30:00+01:00' }).some(m => m.includes('précéder')));
+  assert.ok(errs({ doorTime: '2027-03-06T18:30:00+02:00' }).some(m => m.includes('décalage')));
+  assert.ok(errs({ doorTime: '2027-03-06' }).some(m => m.includes('date-heure')));
+});
+
+test('Validation : performers (type, instagram, champs inconnus, doublons)', () => {
+  assert.deepEqual(errs({ performers: [{ name: 'A', type: 'MusicGroup', instagram: 'https://www.instagram.com/a.b_c/', slot: '20h–21h', description: 'Trio.' }] }), []);
+  assert.ok(errs({ performers: [{ name: 'A', type: 'Band' }] }).some(m => m.includes('type')));
+  assert.ok(errs({ performers: [{ name: 'A', instagram: '@a' }] }).some(m => m.includes('instagram')));
+  assert.ok(errs({ performers: [{ name: 'A', sameAs: [] }] }).some(m => m.includes('inconnu')));
+  assert.ok(errs({ performers: [{ name: 'A' }, { name: 'a' }] }).some(m => m.includes('double')));
+  assert.ok(errs({ performers: [{ style: 'x' }] }).some(m => m.includes('sans nom')));
+});
+
+test('Validation : practicalInfo, externalLinks, isAccessibleForFree, images sans alt', () => {
+  assert.ok(errs({ practicalInfo: { wifi: 'oui' } }).some(m => m.includes('practicalInfo.wifi')));
+  assert.ok(errs({ practicalInfo: { rules: [] } }).some(m => m.includes('rules')));
+  assert.ok(errs({ externalLinks: [{ label: 'X', url: 'http://x' }] }).some(m => m.includes('lien externe')));
+  assert.ok(errs({ isAccessibleForFree: true, offers: [{ label: 'Entrée', price: 5, currency: 'EUR' }] }).some(m => m.includes('isAccessibleForFree')));
+  assert.ok(errs({ images: [{ src: '/a.jpg', alt: '' }] }).some(m => m.includes('alt')));
+  assert.ok(errs({ seoTitle: '' }).some(m => m.includes('seoTitle')));
+});
+
+test('Validation du manifeste : alt manquant, artiste hors programmation, affiche en hero', () => {
+  const ev = [{ ...base, id: 'e', performers: [{ name: 'Plat Band' }] }];
+  const ok = { src: '/a.jpg', width: 10, height: 10, alt: 'Scène', subject: 'scene' };
+  assert.deepEqual(validatePhotos({ e: [ok, { ...ok, performer: 'PLAT BAND' }] }, ev), []);
+  assert.ok(validatePhotos({ e: [{ ...ok, alt: '' }] }, ev).some(m => m.includes('alt')));
+  assert.ok(validatePhotos({ e: [{ ...ok, performer: 'Inconnu' }] }, ev).some(m => m.includes('absent')));
+  assert.ok(validatePhotos({ e: [{ ...ok, subject: 'affiche', heroCandidate: true }] }, ev).some(m => m.includes('affiche')));
+  assert.ok(validatePhotos({ zzz: [ok] }, ev).some(m => m.includes('aucun événement')));
+  assert.ok(validatePhotos({ e: [ok] }, ev, () => false).some(m => m.includes('introuvable')));
+});

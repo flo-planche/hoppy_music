@@ -138,7 +138,8 @@ test('JSON-LD : types valides, pas de MusicFestival ni EventCompleted, organisat
   }
   const fest = ldNodes(html('festival/2026/index.html')).find(n => Array.isArray(n['@type']));
   assert.deepEqual(fest['@type'], ['Festival', 'MusicEvent']);
-  assert.equal(fest.startDate, '2026-09-12');
+  assert.equal(fest.startDate, '2026-09-12T15:00:00+02:00');
+  assert.equal(fest.endDate, '2026-09-13T02:00:00+02:00');
   const crumbs = ldNodes(html('festival/2026/index.html')).find(n => n['@type'] === 'BreadcrumbList');
   assert.equal(crumbs.itemListElement.length, 3);
 });
@@ -191,13 +192,27 @@ test('T14 — URL inexistante : vrai 404 ; pages publiques : 200 ; sans slash : 
   assert.match(robots.headers.get('content-type'), /text\/plain/);
 });
 
-test('eventLd n’émet pas de performer sans type confirmé', () => {
+test('eventLd n’émet de performer que pour un type confirmé', () => {
   const { site, events } = loadData();
   const fest = events.find(e => e.id === 'festival-2026');
   const raw = html('festival/2026/index.html');
   assert.ok(!raw.includes('"performer"'));
-  assert.ok(raw.includes('A Lady Music'), 'programmation visible en HTML');
+  assert.ok(raw.includes('@a_lady_music'), 'programmation visible en HTML');
+  const malle = ldNodes(html('sessions/la-malle-ariel-weiss-2025/index.html')).find(n => n['@type'] === 'MusicEvent');
+  assert.deepEqual(malle.performer.map(p => [p['@type'], p.name]), [['MusicGroup', 'La Malle']]);
   assert.ok(typeof eventLd === 'function' && fest && site);
+});
+
+test('AC-14 — aucun nom de scène reconstitué (festival 2026) dans le HTML généré', () => {
+  for (const [p, c] of files) {
+    for (const bad of ['Bbeennjjaammiinn', 'Marcelle Julien Off', 'Emberdrive Band']) assert.ok(!c.includes(bad), `${p} contient « ${bad} »`);
+  }
+});
+
+test('Textes de données : pas de « annuel », « plusieurs scènes », « Session … bar » ni fréquentation inventée', () => {
+  const { events } = loadData();
+  const text = JSON.stringify(events);
+  for (const bad of ['annuel', 'Chaque année', 'plusieurs scènes', 'si nombreux', 'collaboration avec']) assert.ok(!text.includes(bad), bad);
 });
 
 test('Revue — Session annulée jamais présentée comme « s’est tenue » ; reportée hors archives', () => {

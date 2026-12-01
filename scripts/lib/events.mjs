@@ -245,6 +245,111 @@ export function validateEvents(events) {
       if (typeof o.price !== 'number' || o.price < 0) errors.push(`${where} : prix invalide pour l'offre « ${o.label} »`);
       if (o.currency !== 'EUR') errors.push(`${where} : devise attendue EUR pour l'offre « ${o.label} »`);
     }
+    errors.push(...validateExtraFields(e, where));
+  }
+  return errors;
+}
+
+const PERFORMER_TYPES = ['MusicGroup', 'Person'];
+const PERFORMER_KEYS = ['name', 'style', 'type', 'instagram', 'description', 'slot', 'url'];
+const PRACTICAL_KEYS = ['access', 'venueAccess', 'parking', 'transport', 'accessibility', 'agePolicy', 'food', 'rules'];
+const VENUE_KEYS = ['name', 'street', 'postalCode', 'city', 'country', 'department', 'note'];
+const INSTAGRAM = /^https:\/\/www\.instagram\.com\/[A-Za-z0-9._]+\/$/;
+const isText = v => typeof v === 'string' && v.trim() !== '';
+
+/** Champs enrichis (doorTime, performers[], practicalInfo, externalLinks, SEO…). */
+function validateExtraFields(e, where) {
+  const errors = [];
+  for (const key of ['seoTitle', 'seoDescription', 'cardText', 'priceText', 'pastNote', 'partners']) {
+    if (key in e && !isText(e[key])) errors.push(`${where} : ${key} doit être un texte non vide (ou absent)`);
+  }
+  if (e.doorTime) {
+    if (!hasTime(e.doorTime)) errors.push(`${where} : doorTime doit être une date-heure (AAAA-MM-JJTHH:MM:SS+HH:MM)`);
+    else if (!hasTime(e.startDate)) errors.push(`${where} : doorTime exige une startDate avec heure`);
+    else {
+      const t = toInstant(e.doorTime);
+      const m = DATE_TIME.exec(e.doorTime);
+      const off = m[7] === 'Z' ? 0 : (m[7][0] === '-' ? -1 : 1) * (Number(m[7].slice(1, 3)) * 60 + Number(m[7].slice(4, 6)));
+      if (off !== parisOffsetMinutes(t)) errors.push(`${where} : doorTime « ${e.doorTime} » n'a pas le décalage de Paris à cette date`);
+      if (t > toInstant(e.startDate)) errors.push(`${where} : doorTime doit précéder ou égaler startDate`);
+    }
+  }
+  if ('isAccessibleForFree' in e) {
+    if (typeof e.isAccessibleForFree !== 'boolean') errors.push(`${where} : isAccessibleForFree doit être true ou false`);
+    // Gratuit pour tous uniquement : une gratuité partielle (moins de 18 ans, avant 18h) ne compte pas.
+    if (e.isAccessibleForFree === true && (e.offers || []).some(o => o.price > 0)) errors.push(`${where} : isAccessibleForFree incompatible avec une offre payante`);
+  }
+  if (e.venue) {
+    for (const k of Object.keys(e.venue)) if (!VENUE_KEYS.includes(k)) errors.push(`${where} : champ venue.${k} inconnu`);
+    if (!isText(e.venue.city)) errors.push(`${where} : venue.city manquant`);
+  }
+  if (e.performers !== undefined && !Array.isArray(e.performers)) errors.push(`${where} : performers doit être une liste`);
+  const names = new Set();
+  for (const p of Array.isArray(e.performers) ? e.performers : []) {
+    const who = `${where}, artiste « ${p?.name || '?'} »`;
+    if (!isText(p?.name)) { errors.push(`${where} : artiste sans nom`); continue; }
+    if (names.has(p.name.toLowerCase())) errors.push(`${who} : en double`);
+    names.add(p.name.toLowerCase());
+    for (const k of Object.keys(p)) if (!PERFORMER_KEYS.includes(k)) errors.push(`${who} : champ ${k} inconnu (attendus : ${PERFORMER_KEYS.join(', ')})`);
+    if (p.type !== undefined && !PERFORMER_TYPES.includes(p.type)) errors.push(`${who} : type doit valoir ${PERFORMER_TYPES.join(' | ')}`);
+    if (p.instagram !== undefined && !INSTAGRAM.test(p.instagram)) errors.push(`${who} : instagram doit être une URL https://www.instagram.com/<compte>/`);
+    if (p.url !== undefined && !/^https:\/\//.test(p.url)) errors.push(`${who} : url doit commencer par https://`);
+    for (const k of ['style', 'description', 'slot']) if (k in p && !isText(p[k])) errors.push(`${who} : ${k} vide`);
+  }
+  if (e.practicalInfo) {
+    for (const [k, v] of Object.entries(e.practicalInfo)) {
+      if (!PRACTICAL_KEYS.includes(k)) errors.push(`${where} : champ practicalInfo.${k} inconnu (attendus : ${PRACTICAL_KEYS.join(', ')})`);
+      else if (k === 'rules') {
+        if (!Array.isArray(v) || !v.length || !v.every(isText)) errors.push(`${where} : practicalInfo.rules doit être une liste de textes non vides`);
+      } else if (!isText(v)) errors.push(`${where} : practicalInfo.${k} doit être un texte non vide`);
+    }
+  }
+  if (e.externalLinks !== undefined) {
+    if (!Array.isArray(e.externalLinks)) errors.push(`${where} : externalLinks doit être une liste`);
+    else for (const l of e.externalLinks) {
+      if (!isText(l?.label) || !/^https:\/\//.test(l?.url || '')) errors.push(`${where} : lien externe invalide (label + url https:// requis)`);
+    }
+  }
+  for (const key of ['onsite']) {
+    for (const o of e[key] || []) if (!isText(o?.label) || !isText(o?.value)) errors.push(`${where} : ${key} : label et value requis`);
+  }
+  for (const img of [...(e.poster ? [e.poster] : []), ...(e.images || [])]) {
+    if (!isText(img?.src) || !isText(img?.alt)) errors.push(`${where} : image sans src ou sans alt`);
+  }
+  return errors;
+}
+
+const PHOTO_SUBJECTS = ['scene', 'public', 'ambiance', 'equipe', 'food', 'merch', 'affiche', 'lieu'];
+
+/**
+ * Validation du manifeste data/photos.json : { "<id d'événement>" | "benevoles": [photo…] }.
+ * `fileExists(src)` est injecté par l'appelant (accès disque hors de ce module).
+ */
+export function validatePhotos(photos, events, fileExists = () => true) {
+  const errors = [];
+  const byId = new Map(events.map(e => [e.id, e]));
+  for (const [key, list] of Object.entries(photos || {})) {
+    if (key.startsWith('$')) continue;
+    const event = byId.get(key);
+    if (!event && key !== 'benevoles') errors.push(`photos « ${key} » : aucun événement avec cet id`);
+    if (!Array.isArray(list)) { errors.push(`photos « ${key} » : liste attendue`); continue; }
+    const performers = new Set((event?.performers || []).map(p => p.name.toLowerCase()));
+    let heroes = 0;
+    for (const p of list) {
+      const where = `photo ${p?.src || '?'}`;
+      if (!isText(p?.src)) { errors.push(`photos « ${key} » : photo sans src`); continue; }
+      if (!isText(p.alt)) errors.push(`${where} : alt manquant`);
+      if (!Number.isInteger(p.width) || !Number.isInteger(p.height) || p.width <= 0 || p.height <= 0) errors.push(`${where} : width/height manquants`);
+      if (p.subject && !PHOTO_SUBJECTS.includes(p.subject)) errors.push(`${where} : subject « ${p.subject} » inconnu (attendus : ${PHOTO_SUBJECTS.join(', ')})`);
+      if (!fileExists(p.src)) errors.push(`${where} : fichier introuvable`);
+      if (p.src800 && !fileExists(p.src800)) errors.push(`${where} : variante 800 px introuvable (${p.src800})`);
+      if (p.performer && !performers.has(p.performer.toLowerCase())) errors.push(`${where} : artiste « ${p.performer} » absent de la programmation de ${key}`);
+      if (p.heroCandidate) {
+        heroes++;
+        if (p.subject === 'affiche') errors.push(`${where} : une affiche ne peut pas être heroCandidate`);
+      }
+    }
+    if (heroes > 1) errors.push(`photos « ${key} » : plusieurs heroCandidate`);
   }
   return errors;
 }

@@ -53,10 +53,10 @@ test('T05 — événement estival en +02:00 : calcul exact en Europe/Paris', () 
 });
 
 test('Règle sans heure de fin : date seule terminée le lendemain à 6h (Paris)', () => {
-  const fest = events.find(e => e.id === 'festival-2026');
-  assert.equal(new Date(endInstant(fest)).toISOString(), '2026-09-13T04:00:00.000Z');
-  assert.equal(temporalState(fest, at('2026-09-13T05:59:00+02:00')), 'ongoing');
-  assert.equal(temporalState(fest, at('2026-09-13T06:00:00+02:00')), 'past');
+  const fest = events.find(e => e.id === 'festival-2024');
+  assert.equal(new Date(endInstant(fest)).toISOString(), '2024-09-15T04:00:00.000Z');
+  assert.equal(temporalState(fest, at('2024-09-15T05:59:00+02:00')), 'ongoing');
+  assert.equal(temporalState(fest, at('2024-09-15T06:00:00+02:00')), 'past');
 });
 
 test('T06 — aucun événement futur confirmé au 01/12/2026 ; festival 2027 non daté', () => {

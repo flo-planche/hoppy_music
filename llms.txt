@@ -21,8 +21,8 @@ Ce fichier est généré automatiquement depuis les mêmes données que le site.
 ## Archives
 
 - [Hoppy Music Session #4 — Jazz](https://www.hoppymusic.fr/sessions/jazz-2026/) : Samedi 21 novembre 2026, 17h → 1h, Espace Culturel Bernard-Dague, 4 rue du 8 Mai 1945, 95380 Louvres
-- [Hoppy Music Festival 2026](https://www.hoppymusic.fr/festival/2026/) : Samedi 12 septembre 2026, 6 rue du 8 Mai 1945, 95380 Louvres
-- [Hoppy Music Session #3 — Édition Roller](https://www.hoppymusic.fr/sessions/roller-2026/) : Samedi 23 mai 2026, Gymnase Jean Colignon, 95380 Louvres
-- [Hoppy Music Session #2 — Warm up & nuit électronique](https://www.hoppymusic.fr/sessions/nuit-electronique-2025/) : Samedi 13 septembre 2025, Brasserie d'Orville, 95380 Louvres
-- [Hoppy Music Session #1 — La Malle + Ariel Weiss](https://www.hoppymusic.fr/sessions/la-malle-ariel-weiss-2025/) : Vendredi 18 avril 2025, La Grange à Dîmes, Écouen
+- [Hoppy Music Festival 2026](https://www.hoppymusic.fr/festival/2026/) : Samedi 12 septembre 2026, 15h → 2h, 6 rue du 8 Mai 1945, 95380 Louvres
+- [Hoppy Music Session #3 — Édition Roller](https://www.hoppymusic.fr/sessions/roller-2026/) : Samedi 23 mai 2026, 17h → 2h, Gymnase Jean Colignon, 6 rue du 8 Mai 1945, 95380 Louvres
+- [Hoppy Music Session #2 — Warm up & nuit électronique](https://www.hoppymusic.fr/sessions/nuit-electronique-2025/) : Samedi 13 septembre 2025, 16h, Brasserie d'Orville, 95380 Louvres
+- [Hoppy Music Session #1 — La Malle + Ariel Weiss](https://www.hoppymusic.fr/sessions/la-malle-ariel-weiss-2025/) : Vendredi 18 avril 2025, 20h30, La Grange à Dîmes, 95440 Écouen
 - [Hoppy Music Festival 2024](https://www.hoppymusic.fr/festival/2024/) : Samedi 14 septembre 2024, 95380 Louvres

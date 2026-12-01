@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateEvents, publishedEvents, lastModified, toInstant, parisDateString } from './lib/events.mjs';
+import { validateEvents, validatePhotos, publishedEvents, lastModified, toInstant, parisDateString } from './lib/events.mjs';
 import { ROOT } from './lib/paths.mjs';
 import { ctx } from './lib/context.mjs';
 import { sitemap, robots, llms } from './lib/technical.mjs';
@@ -65,7 +65,8 @@ export function build({ now, site, events, photos } = {}) {
   site = site || data.site;
   events = events || data.events;
   photos = photos || data.photos;
-  const errors = validateEvents(events);
+  const fileExists = src => existsSync(join(ROOT, src.replace(/^\//, '')));
+  const errors = [...validateEvents(events), ...validatePhotos(photos, events, fileExists)];
   if (errors.length) throw new Error('Données invalides :\n - ' + errors.join('\n - '));
 
   const c = ctx(site, events, now);

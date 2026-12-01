@@ -25,16 +25,31 @@ Une action GitHub (`.github/workflows/site.yml`) régénère le site **toutes le
 | `edition`, `title`, `shortTitle`, `theme` | oui | numérotation et libellés |
 | `startDate` | si datée | `2027-03-06T19:00:00+01:00` (heure de Paris, **+01:00 l'hiver, +02:00 l'été** — vérifié par le générateur) ou date seule `2027-03-06` |
 | `endDate` | recommandé | même format ; peut tomber le lendemain (`…T01:00:00+01:00`) |
-| `venue` | si connu | `name`, `street`, `postalCode`, `city`, `country` — `null` si inconnu, ne rien deviner |
-| `performers` | si confirmés | `{ "name": "…", "style": "…" }` ; ajouter `"type": "MusicGroup"` ou `"Person"` seulement si confirmé (sinon pas de balisage `performer`) |
-| `offers` / `priceText` | si connus | tarifs numériques en EUR + texte affiché |
+| `doorTime` | si connu | ouverture des portes, date-heure de Paris, antérieure ou égale à `startDate` (qui doit alors avoir une heure) |
+| `venue` | si connu | `name`, `street`, `postalCode`, `city` (obligatoire), `country`, `note` (précision : « Cour arrière de la Mairie ») — `null` si inconnu, ne rien deviner |
+| `performers` | si confirmés | liste de `{ "name": "…" }` + champs optionnels : `style` (« Pop », « Stoner / fuzz »), `slot` (créneau affiché tel quel : « 20h–22h », « Warm up dès 16h »), `description` (une phrase tirée d'une source), `instagram` (URL `https://www.instagram.com/<compte>/`, seulement si le compte est cité par l'organisateur), `type` (`MusicGroup` ou `Person`, seulement si confirmé : sans `type`, pas de balisage `performer`). Aucun autre champ accepté |
+| `genres` | conseillé | styles de la soirée, tels que cités par la source |
+| `description`, `cardText` | oui / conseillé | texte de la page et de la carte (règles d'écriture : `.claude/skills/anti-ia/SKILL.md`) ; au passé une fois l'événement terminé |
+| `seoTitle`, `seoDescription` | optionnel | remplacent le `<title>` et la meta description calculés |
+| `offers` / `priceText` | si connus | tarifs numériques en EUR + texte affiché. Pas de balisage d'offre sur une archive |
+| `isAccessibleForFree` | si vrai | `true` seulement si l'entrée est gratuite pour **tous** (refusé avec une offre payante). Une gratuité partielle (moins de 18 ans, avant 18h) va dans `priceText` |
 | `ticketing` | oui | `state` : `not-announced`, `open` (exige `url`), `closed`, `sold-out` |
-| `poster`, `images`, `gallery` | conseillé | chemins `/assets/images/events/<dossier>/…` + `alt` descriptif |
-| `practicalInfo` | si établi | `access`, `parking`, `accessibility`, `agePolicy`, `food` |
+| `poster`, `images`, `gallery` | conseillé | chemins `/assets/images/events/<dossier>/…` + `alt` descriptif (obligatoire). Les photos sont décrites dans `data/photos.json` (voir plus bas) |
+| `practicalInfo` | si établi | textes : `access` (conditions d'entrée), `venueAccess` (comment entrer dans le lieu), `parking`, `transport`, `accessibility`, `agePolicy`, `food` ; `rules` = liste de règles (« Roller uniquement sur la piste »). Aucun autre champ accepté |
+| `onsite` | conseillé | liste `{ "label", "value" }` de ce qu'on trouve sur place |
+| `partners` | si cité | phrase de soutien de l'édition (« Avec le soutien de la Ville de Louvres. ») |
+| `externalLinks` | optionnel | liste `{ "label", "url" }` (https) : événement Facebook, site d'une association relais… |
+| `pastNote` | optionnel | mot affiché après l'événement (pas de chiffre de fréquentation) |
 | `updatedAt` | oui | date de la dernière **vraie** modification (sert au `lastmod` du sitemap) |
 | `page: false` + `announcedYear` | — | édition annoncée sans date (ex. festival 2027) : affichée « date à venir », sans page ni balisage Event |
 
 Règle interne sans heure de fin : l'événement est considéré terminé le lendemain à 6 h (Paris). Cette heure n'est jamais affichée ni publiée.
+
+## Photos : `data/photos.json`
+
+Une liste par id d'événement (plus `benevoles`). Chaque photo : `src`, `src800` (variante 800 px ou `null`), `width`, `height`, `alt` (obligatoire, décrit ce qu'on voit), `subject` (`scene`, `public`, `ambiance`, `equipe`, `food`, `merch`, `affiche`, `lieu`), `performer` (nom présent dans `performers` de l'événement, casse libre), `heroCandidate` (une seule par événement, jamais l'affiche), `credit`. Le générateur refuse une photo sans fichier, sans alt, sans dimensions, ou attribuée à un artiste absent de la programmation.
+
+Une information non sourcée ne s'écrit pas : la laisser vide et l'ajouter au registre `docs/validations-editoriales.md`.
 
 ## Situations courantes
 
