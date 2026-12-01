@@ -24,5 +24,11 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // HOPPY_OUT_DIR : utilisé par les tests pour construire dans un dossier temporaire.
   outDir: process.env.HOPPY_OUT_DIR || './dist',
-  vite: { plugins: [watchData] },
+  // HOPPY_CACHE_DIR : caches Astro et Vite propres à un build (tests), pour qu'un build ne
+  // relise pas ceux d'un autre build ou du serveur de dev lancé en même temps.
+  ...(process.env.HOPPY_CACHE_DIR ? { cacheDir: process.env.HOPPY_CACHE_DIR } : {}),
+  vite: {
+    plugins: [watchData],
+    ...(process.env.HOPPY_CACHE_DIR ? { cacheDir: process.env.HOPPY_CACHE_DIR + '/vite' } : {}),
+  },
 });

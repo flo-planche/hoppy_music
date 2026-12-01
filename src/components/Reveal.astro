@@ -5,6 +5,8 @@
 //   <Reveal variant="lines" as="h2">Ils étaient sur scène</Reveal>
 //   <Reveal variant="clip"><img …></Reveal>
 //   <Reveal variant="stagger" as="ul">…</Reveal>
+// « chars » : lettres groupées par mot (pas de coupure au milieu d'un mot). Les déclencheurs
+// sont créés une image après l'affichage et ne jouent qu'une fois (onceInView, motion.ts).
 import type { HTMLTag } from 'astro/types';
 
 type Variant = 'up' | 'fade' | 'clip' | 'lines' | 'chars' | 'stagger' | 'pop';

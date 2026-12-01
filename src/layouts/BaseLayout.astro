@@ -81,6 +81,11 @@ const ogTitleText = ogTitle || title;
     {preloadImage && <link rel="preload" as="image" href={preloadImage.src} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} fetchpriority="high">}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    {/* Reem Kufi 700, sous-ensemble latin (titres et navigation) : préchargé pour qu'il soit là au
+        premier rendu (sinon la nav change de largeur à son arrivée, CLS). URL tirée de la feuille
+        Google Fonts ci-dessous : à mettre à jour si Google change de version (v28). Repli aux
+        mêmes métriques dans global.css (« Reem Kufi Fallback »). */}
+    <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/reemkufi/v28/2sDPZGJLip7W2J7v7wQZZE1I0yCmYzzQtgFgIGaV3w.woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Quattrocento+Sans:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
     <script is:inline>
         // Le contenu n'est masqué pour animation qu'avec JS actif ; si le socle motion

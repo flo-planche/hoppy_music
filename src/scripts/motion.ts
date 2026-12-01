@@ -39,13 +39,38 @@ document.addEventListener('astro:before-preparation', () => lenis?.stop());
 document.addEventListener('astro:after-swap', () => {
   lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
 });
+// Recalage une image après l'affichage : les déclencheurs créés par les pages (y compris ceux
+// des timelines, initialisés au tick suivant) existent alors tous.
+let refreshFrame = 0;
 document.addEventListener('astro:page-load', () => {
   lenis?.start();
   lenis?.resize();
-  ScrollTrigger.refresh();
+  cancelAnimationFrame(refreshFrame);
+  refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
 });
+document.addEventListener('astro:before-swap', () => cancelAnimationFrame(refreshFrame));
 
 export { gsap, ScrollTrigger, SplitText };
+
+/**
+ * Joue `fn` une seule fois quand `el` entre dans la vue (ou s'il est déjà dépassé au chargement).
+ * À préférer à `once: true` : ScrollTrigger supprime un déclencheur « once » pendant son
+ * refresh, ce qui décale sa liste interne et provoque « reading 'end' » quand la page
+ * s'ouvre déjà défilée. Ici le déclencheur est supprimé à l'image suivante, hors refresh.
+ */
+export function onceInView(el: Element, fn: () => void, start = 'top 88%'): ScrollTrigger {
+  let played = false;
+  return ScrollTrigger.create({
+    trigger: el,
+    start,
+    onEnter: self => {
+      if (played) return;
+      played = true;
+      fn();
+      requestAnimationFrame(() => self.kill());
+    },
+  });
+}
 
 // --- Révélations ------------------------------------------------------------
 // data-reveal="up" (défaut) | "fade" | "clip" (photo : masque + dézoom) |
@@ -66,14 +91,19 @@ function animate(el: HTMLElement): gsap.core.Animation | SplitText | null {
     case 'lines':
     case 'chars': {
       gsap.set(el, { visibility: 'visible', opacity: 1 });
+      // « chars » : les lettres restent groupées par mot (inline-block, sans coupure),
+      // sinon le navigateur peut passer à la ligne au milieu d'un mot.
       return SplitText.create(el, {
-        type: kind === 'chars' ? 'chars,lines' : 'lines',
+        type: kind === 'chars' ? 'lines,words,chars' : 'lines',
+        linesClass: 'split-line',
+        wordsClass: 'split-word',
         mask: 'lines',
         autoSplit: true,
         onSplit: self => {
           done();
           return gsap.from(kind === 'chars' ? self.chars : self.lines, {
-            yPercent: 110, duration: 1, stagger: kind === 'chars' ? 0.03 : 0.08, delay,
+            // Le masque déborde un peu (accents des capitales, voir motion.css) : départ plus bas.
+            yPercent: 140, duration: 1, stagger: kind === 'chars' ? 0.03 : 0.08, delay,
           });
         },
       });
@@ -100,18 +130,19 @@ function animate(el: HTMLElement): gsap.core.Animation | SplitText | null {
 
 onPage(null, () => {
   const created: Array<{ revert: () => void }> = [];
-  const triggers = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]')).map(el =>
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 88%',
-      once: true,
-      onEnter: () => {
+  const triggers: ScrollTrigger[] = [];
+  // Création une image plus tard : la mise en page (polices, images) est posée et les
+  // déclencheurs des scripts de page sont initialisés avant le premier refresh.
+  const frame = requestAnimationFrame(() => {
+    document.querySelectorAll<HTMLElement>('[data-reveal]').forEach(el => {
+      triggers.push(onceInView(el, () => {
         const a = animate(el);
         if (a) created.push(a as unknown as { revert: () => void });
-      },
-    }),
-  );
+      }));
+    });
+  });
   return () => {
+    cancelAnimationFrame(frame);
     triggers.forEach(t => t.kill());
     created.forEach(a => a.revert());
   };

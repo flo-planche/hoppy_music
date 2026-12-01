@@ -1,6 +1,18 @@
 /* Styles communs Hoppy Music : tokens, base, navigation, composants partagés, pages internes.
    Repris de l'ancien générateur (scripts/templates/base.css + pages.css). DA inchangée. */
 
+/* Repli aux métriques de Reem Kufi 700 (chasse, ascendante, descendante) : le texte ne bouge
+   presque pas quand la police arrive (pas de décalage de la navigation, CLS). */
+@font-face {
+    font-family: 'Reem Kufi Fallback';
+    font-weight: 700;
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Neue Bold'), local('Liberation Sans Bold'), local('Arial');
+    size-adjust: 98.8%;
+    ascent-override: 111%;
+    descent-override: 40.5%;
+    line-gap-override: 0%;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -19,7 +31,7 @@
     --color-overlay-dark: rgba(24, 22, 23, 0.55);
 
     /* Typographie */
-    --font-heading: 'Reem Kufi', sans-serif;
+    --font-heading: 'Reem Kufi', 'Reem Kufi Fallback', sans-serif;
     --font-body: 'Quattrocento Sans', sans-serif;
     --font-session: 'Permanent Marker', cursive;
 
@@ -63,6 +75,12 @@ img {
     display: block;
 }
 
+/* Reem Kufi a une espace très étroite (0,13 em) : en capitales, les mots se collent
+   (« PRATIQUESET »). On la ramène à peu près à celle d'une linéale classique. */
+h1, h2, h3, h4, h5, h6 {
+    word-spacing: 0.14em;
+}
+
 /* ============================================
    REVEAL AU SCROLL
    ============================================ */
@@ -102,6 +120,7 @@ img {
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    .nav-center { transition: opacity 0.15s linear !important; }
     .reveal, .split-left, .split-right {
         opacity: 1 !important;
         transform: none !important;
@@ -862,12 +881,36 @@ img {
         overflow: visible;
     }
 
+    /* La barre est transparente : seul le houblon reçoit les clics. */
+    .nav { pointer-events: none; }
+    .nav-center { pointer-events: auto; }
+
+    /* Grand houblon en haut de page ; dès qu'on défile il se réduit dans une pastille sombre
+       (il ne se mélange plus aux titres), et se retire quand on descend (site.ts : .is-compact,
+       .is-away). Il revient en remontant ou au focus clavier. */
     .nav-center,
     .nav.scrolled .nav-center {
         width: 104px;
         height: 104px;
         position: relative;
         top: -30px;
+        border-radius: 50%;
+        transition:
+            width 0.5s var(--ease-attack), height 0.5s var(--ease-attack), top 0.5s var(--ease-attack),
+            padding 0.5s var(--ease-attack), background-color 0.3s ease, box-shadow 0.3s ease,
+            transform 0.45s var(--ease-attack), opacity 0.3s ease;
+    }
+    .nav.is-compact .nav-center {
+        width: 54px;
+        height: 54px;
+        top: -6px;
+        padding: 6px;
+        background-color: rgba(24, 22, 23, 0.92);
+        box-shadow: 0 0 0 1px var(--color-border), 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .nav.is-compact.is-away:not(:focus-within) .nav-center {
+        transform: translateY(-140%);
+        opacity: 0;
     }
 
     .concept-grid,

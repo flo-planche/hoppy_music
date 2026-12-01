@@ -19,9 +19,10 @@ const ASTRO = join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs');
 const BASE = 'https://www.hoppymusic.fr';
 const TMP = mkdtempSync(join(tmpdir(), 'hoppy-build-'));
 
-function astroBuild(name, { now, dataDir }) {
+function runAstroBuild(name, { now, dataDir }) {
   const outDir = join(TMP, name);
-  const env = { ...process.env, HOPPY_NOW: now, HOPPY_OUT_DIR: outDir, ASTRO_TELEMETRY_DISABLED: '1' };
+  // Caches propres à chaque build (HOPPY_CACHE_DIR, voir astro.config.mjs).
+  const env = { ...process.env, HOPPY_NOW: now, HOPPY_OUT_DIR: outDir, HOPPY_CACHE_DIR: join(TMP, `${name}-cache`), ASTRO_TELEMETRY_DISABLED: '1' };
   if (dataDir) env.HOPPY_DATA_DIR = dataDir; else delete env.HOPPY_DATA_DIR;
   return new Promise(resolve => {
     const child = spawn(process.execPath, [ASTRO, 'build'], { cwd: ROOT, env });
@@ -30,6 +31,16 @@ function astroBuild(name, { now, dataDir }) {
     child.stderr.on('data', d => { log += d; });
     child.on('close', code => resolve({ code, log, outDir }));
   });
+}
+
+// Un build peut échouer sur un fichier momentanément verrouillé (.astro/ partagé avec un
+// serveur de dev ou un autre build, antivirus Windows) : une seule nouvelle tentative, et
+// seulement pour ce type d'erreur système.
+async function astroBuild(name, opts) {
+  const first = await runAstroBuild(name, opts);
+  if (first.code === 0 || !/\b(EBUSY|EPERM|ENOTEMPTY|EACCES|ENOENT)\b/.test(first.log)) return first;
+  rmSync(join(TMP, name), { recursive: true, force: true });
+  return runAstroBuild(name, opts);
 }
 
 /** Lecture d'un site construit : Map chemin relatif (« sessions/jazz-2026/index.html ») → contenu. */

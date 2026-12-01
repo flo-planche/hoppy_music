@@ -5,9 +5,9 @@
 //
 // variant "card" : grande carte (grilles Sessions / éditions) ;
 // variant "row"  : ligne compacte (agenda, listes « autres Sessions »).
-// La photo porte le view-transition-name « event-<slug> » partagé avec le hero de la page
-// de l'événement : un nom ne doit apparaître qu'une fois par page (transitionName={false}
-// pour un doublon).
+// La photo déclare le nom de transition « event-<slug> » (data-vt-name) partagé avec le hero
+// de la page de l'événement ; il n'est activé que sur la carte cliquée, juste avant la
+// navigation (src/scripts/transitions.ts). transitionName={false} : aucun nom.
 import { getSite } from '../lib/data.mjs';
 import { hasPage, formatDateShort, formatHours } from '../lib/events.mjs';
 import PhotoCard from './PhotoCard.astro';

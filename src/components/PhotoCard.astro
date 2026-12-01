@@ -10,7 +10,8 @@ interface Props {
   href?: string;
   lightbox?: string;
   caption?: string;
-  /** view-transition-name partagé (« event-<slug> »), un seul par page. */
+  /** Nom de transition partagé (« event-<slug> ») : posé en data-vt-name, activé au clic seulement
+   *  (src/scripts/transitions.ts), pour que seule la photo cliquée rejoigne le hero. */
   transitionName?: string;
   ratio?: string;
   sizes?: string;
@@ -19,9 +20,8 @@ interface Props {
   decorative?: boolean;
 }
 const { photo, href, lightbox, caption, transitionName, ratio = '4 / 3', sizes = '(max-width: 640px) 100vw, 50vw', class: className, decorative = false } = Astro.props;
-const vt = transitionName ? `view-transition-name: ${transitionName}; view-transition-class: event-photo;` : undefined;
 const link = lightbox ? photo.src : href;
-const img = { src: photo.src, srcset: srcset(photo), sizes, width: photo.width, height: photo.height, alt: photo.alt, loading: 'lazy' as const, decoding: 'async' as const, style: vt };
+const img = { src: photo.src, srcset: srcset(photo), sizes, width: photo.width, height: photo.height, alt: photo.alt, loading: 'lazy' as const, decoding: 'async' as const, 'data-vt-name': transitionName };
 ---
 <figure class:list={['photo-card', className]} style={`--ratio: ${ratio}`}>
     {link

@@ -5,3 +5,4 @@ dist/
 .astro/
 .vercel
 *.log
+dist-*/
