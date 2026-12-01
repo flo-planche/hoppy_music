@@ -1,0 +1,27 @@
+---
+// Bandeau des artistes passés (data/events.json, éditions tenues). Deux lignes à contre-sens,
+// vitesse liée au défilement (src/components/home/home-motion.ts), pause au bouton, au survol
+// et au focus ; liste statique avec « réduire les animations ».
+import type { HomeData } from './home-data';
+
+interface Props { d: HomeData }
+const { artists } = Astro.props.d;
+const half = Math.ceil(artists.length / 2);
+const rows = artists.length > 8 ? [artists.slice(0, half), artists.slice(half)] : [artists];
+---
+{artists.length > 0 && (
+    <section class="hm-marquee" aria-labelledby="hm-artists-h" data-marquee>
+        <div class="hm-marquee-head">
+            <h2 class="hm-kicker" id="hm-artists-h">Ils sont passés sur nos scènes</h2>
+            <button type="button" class="hm-marquee-pause" data-marquee-pause aria-pressed="false" hidden>Pause</button>
+        </div>
+        {rows.map((row, r) => (
+            <div class:list={['hm-marquee-row', { 'hm-marquee-row--rev': r % 2 === 1 }]}>
+                <ul class="hm-marquee-track">
+                    {row.map(a => <li><a href={a.href}>{a.name}<small>{a.where}</small></a></li>)}
+                    {row.map(a => <li aria-hidden="true" class="hm-dup"><a href={a.href} tabindex="-1">{a.name}<small>{a.where}</small></a></li>)}
+                </ul>
+            </div>
+        ))}
+    </section>
+)}

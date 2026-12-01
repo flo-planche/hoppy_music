@@ -1,0 +1,53 @@
+---
+// « Ceux qui font Hoppy Music » : mur de photos (public, artistes, bénévoles) en colonnes
+// décalées qui glissent à contre-sens au défilement (desktop), ouverture dans la lightbox.
+// Puis la phrase de la bannière du bar, qui s'allume mot à mot.
+import Shot from './Shot.astro';
+import { srcset } from '../../lib/images.mjs';
+import type { HomeData } from './home-data';
+
+interface Props { d: HomeData }
+const { d } = Astro.props;
+const { c, faces, pick } = d;
+const COLS = 4;
+const cols = Array.from({ length: COLS }, (_, i) => faces.filter((_, j) => j % COLS === i));
+const banner = pick('session-2026-jazz', 'photo-17.jpg');
+const beer = pick('session-2026-jazz', 'photo-16.jpg');
+---
+<section class="hm-faces" id="ceux-qui-font">
+    <div class="hm-head">
+        <h2 class="hm-h2" data-split>Ceux qui font Hoppy Music</h2>
+        <div class="hm-head-text">
+            <p>Le public, les artistes, et les bénévoles de {c.site.organization.name} qu'on croise au bar et à l'accueil. Hoppy Music repose sur leur temps libre.</p>
+            <a class="hm-link" href="/qui-sommes-nous/#contact">Rejoindre l'équipe bénévole</a>
+        </div>
+    </div>
+
+    <div class="hm-wall" data-wall>
+        {cols.map((col, i) => (
+            <div class="hm-wall-col" data-wall-col data-i={i}>
+                {col.map(f => (
+                    <figure class="hm-face">
+                        <a href={f.photo.src} data-lightbox="visages" data-srcset={srcset(f.photo)} data-caption={`${f.photo.alt} (${f.from})`} data-astro-prefetch="false">
+                            <Shot photo={f.photo} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
+                        </a>
+                        <figcaption>{f.from}</figcaption>
+                    </figure>
+                ))}
+            </div>
+        ))}
+    </div>
+
+    {banner && (
+        <figure class="hm-slogan">
+            <div class="hm-slogan-photos">
+                <div class="hm-slogan-p1" data-reveal="clip"><Shot photo={banner} sizes="(max-width: 1024px) 60vw, 26vw" /></div>
+                {beer && <div class="hm-slogan-p2" data-reveal="clip" data-reveal-delay="0.25"><Shot photo={beer} sizes="(max-width: 1024px) 40vw, 16vw" /></div>}
+            </div>
+            <blockquote class="hm-slogan-text" data-scrub-words>
+                <p>Venez pour la bière, restez pour la musique, ou l'inverse, on ne juge pas !</p>
+            </blockquote>
+            <figcaption class="hm-slogan-cap">Sur la bannière du bar. Au comptoir : des bières artisanales, servies par les bénévoles.</figcaption>
+        </figure>
+    )}
+</section>
