@@ -37,10 +37,12 @@ function setup(root: HTMLElement, mm: gsap.MatchMedia) {
   mm.add(MOTION, () => {
     const splits: SplitText[] = [];
     root.querySelectorAll<HTMLElement>('[data-scrub-words]').forEach(el => {
+      // aria « none » (pas d'aria-label sur un <p>) ; départ à 0.5 pour garder le contraste.
       splits.push(SplitText.create(el, {
         type: 'words',
+        aria: 'none',
         autoSplit: true,
-        onSplit: self => gsap.fromTo(self.words, { opacity: 0.22 }, {
+        onSplit: self => gsap.fromTo(self.words, { opacity: 0.5 }, {
           opacity: 1, ease: 'none', stagger: 0.1,
           scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 50%', scrub: true },
         }),

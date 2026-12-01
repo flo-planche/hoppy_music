@@ -72,6 +72,34 @@ export function onceInView(el: Element, fn: () => void, start = 'top 88%'): Scro
   });
 }
 
+/**
+ * Équivalent de `ScrollTrigger.batch(targets, { once: true, onEnter })` sans le défaut de `once`
+ * (voir onceInView) : chaque élément ne joue qu'une fois, son déclencheur est supprimé ensuite.
+ */
+export function onceBatch(targets: ArrayLike<Element>, fn: (batch: Element[]) => void, start = 'top 90%'): ScrollTrigger[] {
+  const played = new WeakSet<Element>();
+  const triggers: ScrollTrigger[] = ScrollTrigger.batch(Array.from(targets), {
+    start,
+    onEnter: batch => {
+      const fresh = batch.filter(el => !played.has(el));
+      if (!fresh.length) return;
+      fresh.forEach(el => played.add(el));
+      fn(fresh);
+      requestAnimationFrame(() => triggers.filter(t => fresh.includes(t.trigger as Element)).forEach(t => t.kill()));
+    },
+  });
+  return triggers;
+}
+
+/**
+ * Option `aria` de SplitText : « auto » pose un aria-label sur l'élément et masque ses morceaux,
+ * ce qui est interdit sur un <p> et cache les liens internes. On ne le garde que pour un titre
+ * sans lien découpé en lettres ; sinon le texte découpé en lignes ou mots reste lu tel quel.
+ */
+export function splitAria(el: Element, chars = false): 'auto' | 'none' {
+  return chars && el.matches('h1, h2, h3, h4, h5, h6') && !el.querySelector('a') ? 'auto' : 'none';
+}
+
 // --- Révélations ------------------------------------------------------------
 // data-reveal="up" (défaut) | "fade" | "clip" (photo : masque + dézoom) |
 // "lines" / "chars" (titre derrière un masque) | "stagger" (enfants directs) | "pop" (sec, dates)
@@ -97,6 +125,7 @@ function animate(el: HTMLElement): gsap.core.Animation | SplitText | null {
         type: kind === 'chars' ? 'lines,words,chars' : 'lines',
         linesClass: 'split-line',
         wordsClass: 'split-word',
+        aria: splitAria(el, kind === 'chars'),
         mask: 'lines',
         autoSplit: true,
         onSplit: self => {

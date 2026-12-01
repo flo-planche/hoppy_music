@@ -86,6 +86,10 @@ const ogTitleText = ogTitle || title;
         Google Fonts ci-dessous : à mettre à jour si Google change de version (v28). Repli aux
         mêmes métriques dans global.css (« Reem Kufi Fallback »). */}
     <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/reemkufi/v28/2sDPZGJLip7W2J7v7wQZZE1I0yCmYzzQtgFgIGaV3w.woff2" crossorigin>
+    {/* Même raison pour le corps de texte (Quattrocento Sans 400) et le mot « Session » (Permanent
+        Marker) : leur repli système est plus large, le titre d'événement passait une ligne de plus. */}
+    <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/quattrocentosans/v22/va9c4lja2NVIDdIAAoMR5MfuElaRB0zJt08.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/permanentmarker/v16/Fh4uPib9Iyv2ucM6pGQMWimMp004La2Cfw.woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Quattrocento+Sans:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
     <script is:inline>
         // Le contenu n'est masqué pour animation qu'avec JS actif ; si le socle motion
@@ -104,7 +108,7 @@ const ogTitleText = ogTitle || title;
     <Nav section={section} transparent={navTransparent} />
     <TabBar section={section} />
 
-    <main id="contenu" class={mainClass}>
+    <main id="contenu" class={mainClass} tabindex="-1">
         <slot />
     </main>
 

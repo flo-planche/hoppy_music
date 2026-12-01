@@ -7,8 +7,8 @@ const { c, firstYear } = Astro.props.d;
 ---
 <section class="hm-intro" aria-labelledby="hm-intro-h">
     <h2 class="hm-kicker" id="hm-intro-h">Session ou Festival&nbsp;?</h2>
-    <p class="hm-intro-text" data-reveal="lines">Hoppy Music fait vivre la scène musicale locale à Louvres et dans le Val-d'Oise avec un <a href="#festival">festival</a> et des <a href="#sessions"><span class="session-word">Sessions</span> de concerts</a> organisées au fil de l'année.</p>
+    <p class="hm-intro-text" data-reveal="fade">Hoppy Music fait vivre la scène musicale locale à Louvres et dans le Val-d'Oise avec un <a href="#festival">festival</a> et des <a href="#sessions"><span class="session-word">Sessions</span> de concerts</a> organisées au fil de l'année.</p>
     <div class="hm-intro-sub">
-        <p>Le projet est porté par l'association <a href="/qui-sommes-nous/">{c.site.organization.name}</a> et repose sur des bénévoles.{firstYear ? ` Depuis ${firstYear}, il a réuni des artistes de la scène francilienne et locale, des brasseurs, des foodtrucks et un public de tous âges autour d'un même principe : venir pour la musique ou pour la bière, sans se prendre au sérieux.` : ''}</p>
+        <p>Le projet est porté par l'association <a href="/qui-sommes-nous/">{c.site.organization.name}</a> et repose sur des bénévoles.{firstYear ? ` Depuis ${firstYear}, il fait jouer des artistes de la scène locale et francilienne devant un public de tous âges, avec des foodtrucks et de la bière artisanale. Le principe : venir pour la musique ou pour la bière, sans se prendre au sérieux.` : ''}</p>
     </div>
 </section>

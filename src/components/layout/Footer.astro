@@ -11,7 +11,7 @@ const { site } = c;
             <img src="/assets/images/hoppy-music-logo.svg" alt="Hoppy Music" class="footer-logo" width="549" height="275" loading="lazy">
             <div class="footer-socials">
                 {site.socials.map((s: { url: string; name: string; short: string }) => (
-                    <a href={s.url} target="_blank" rel="noopener" class="footer-social-link" aria-label={`${s.name} de Hoppy Music (nouvel onglet)`}>{s.short}</a>
+                    <a href={s.url} target="_blank" rel="noopener" class="footer-social-link"><span aria-hidden="true">{s.short}</span><span class="visually-hidden">{s.name} de Hoppy Music (nouvel onglet)</span></a>
                 ))}
             </div>
         </div>

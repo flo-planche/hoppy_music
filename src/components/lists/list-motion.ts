@@ -3,7 +3,7 @@
 // alors des fondus courts) et les effets de pointeur sont réservés aux souris.
 // Aucun contenu n'est masqué en CSS : les états de départ sont posés par GSAP, donc sans JS
 // (ou si le CDN/bundle manque) tout reste visible.
-import { gsap, ScrollTrigger } from '../../scripts/motion';
+import { gsap, onceInView, onceBatch } from '../../scripts/motion';
 import { onPage } from '../../scripts/lifecycle';
 
 const MOTION = '(prefers-reduced-motion: no-preference)';
@@ -38,24 +38,20 @@ onPage('[data-list-page]', root => {
 
     // Le mot « Session » se trace au marqueur (recette 4), une fois par écran.
     $('.lh-title .session-word, .ss-series .session-word').forEach(el => {
-      gsap.fromTo(el,
+      const tween = gsap.fromTo(el,
         { clipPath: 'inset(-10% 100% -10% -5%)', rotate: -2 },
-        { clipPath: 'inset(-10% -5% -10% -5%)', rotate: 0, duration: 0.7, ease: 'steps(9)', delay: el.closest('.lh') ? 0.6 : 0,
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+        { clipPath: 'inset(-10% -5% -10% -5%)', rotate: 0, duration: 0.7, ease: 'steps(9)', delay: el.closest('.lh') ? 0.6 : 0, paused: true });
+      onceInView(el, () => tween.play());
     });
 
     // Dates qui tombent sèches derrière leur masque, avant le reste de la ligne (recette 6).
-    ScrollTrigger.batch($('[data-drop]'), {
-      start: 'top 90%',
-      once: true,
-      onEnter: batch => {
+    onceBatch($('[data-drop]'), batch => {
         const tl = gsap.timeline();
         batch.forEach((t, i) => {
           tl.from(t.querySelectorAll('.ds-mask > span'), { yPercent: 105, duration: 0.4, ease: 'power4.out', stagger: 0.05 }, i * 0.06);
         });
         const bodies = batch.map(t => t.parentElement?.querySelector('.ar-body, .af-body')).filter(Boolean) as Element[];
         if (bodies.length) tl.from(bodies, { opacity: 0, x: -14, duration: 0.5, stagger: 0.06 }, 0.12);
-      },
     });
 
     // Frise des archives : le fil se dessine au rythme du scroll.
@@ -68,7 +64,8 @@ onPage('[data-list-page]', root => {
 
     // Années de la frise : apparition sèche, légère montée.
     $('[data-year]').forEach(y => {
-      gsap.from(y, { yPercent: 40, opacity: 0, duration: 0.5, ease: 'power4.out', scrollTrigger: { trigger: y, start: 'top 85%', once: true } });
+      const tween = gsap.from(y, { yPercent: 40, opacity: 0, duration: 0.5, ease: 'power4.out', paused: true });
+      onceInView(y, () => tween.play(), 'top 85%');
     });
 
     // Éditions du festival : photo en parallax dans son cadre, l'année se remplit au scroll.
@@ -93,7 +90,8 @@ onPage('[data-list-page]', root => {
 
     // Programmation : noms en cascade courte.
     $('[data-names]').forEach(list => {
-      gsap.from(list.children, { opacity: 0, y: 12, duration: 0.45, stagger: 0.04, ease: 'power3.out', scrollTrigger: { trigger: list, start: 'top 88%', once: true } });
+      const tween = gsap.from(list.children, { opacity: 0, y: 12, duration: 0.45, stagger: 0.04, ease: 'power3.out', paused: true });
+      onceInView(list, () => tween.play());
     });
 
     // L'année annoncée glisse à contre-sens du scroll.

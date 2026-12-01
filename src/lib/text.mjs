@@ -9,7 +9,8 @@ export function countFem(n, singular, plural = singular + 's') {
 }
 
 export const ucfirst = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
-export const lcfirst = s => (s ? s[0].toLowerCase() + s.slice(1) : s);
+/** Première lettre en minuscule, sauf sigle (« UK garage », « DJ ») laissé tel quel. */
+export const lcfirst = s => (!s || /^\p{Lu}{2}/u.test(s) ? s : s[0].toLowerCase() + s.slice(1));
 
 /** « a, b et c » */
 export function listFr(items) {

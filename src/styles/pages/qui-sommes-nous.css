@@ -101,6 +101,7 @@
     max-width: 14ch;
 }
 
+.qsn-title-main { display: block; }
 .qsn-title-sub {
     display: block;
     margin-top: 0.4em;

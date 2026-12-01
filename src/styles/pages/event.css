@@ -159,10 +159,6 @@
     100% { transform: scaleY(1); opacity: 0; }
 }
 
-/* Masques de lignes (SplitText) : place pour les accents des capitales (É, À). */
-.ev [data-ev-title] > div,
-.ev [data-ev-lines] > div { padding-top: 0.2em; margin-top: -0.2em; }
-
 /* Titre masqué jusqu'au découpage (JS) ; garde-fou CSS s'il ne démarre pas. */
 @media (prefers-reduced-motion: no-preference) {
     .js:not(.no-motion) .ev-hero .page-title { visibility: hidden; animation: ev-failsafe 0s linear 1.6s forwards; }

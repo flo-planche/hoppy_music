@@ -96,10 +96,12 @@ const aboutLd = {
             </figure>
             <div class="qsn-hero-text">
                 <Breadcrumb crumbs={crumbs} />
-                <Reveal as="h1" variant="lines" class="qsn-title">
-                    Culture Louvres et Alentours,
-                    <span class="qsn-title-sub">l'association derrière Hoppy Music</span>
-                </Reveal>
+                {/* Seule la ligne principale est découpée : le sous-titre, plus petit, prendrait
+                    l'interlignage du titre une fois découpé (saut de mise en page). */}
+                <h1 class="qsn-title">
+                    <Reveal as="span" variant="lines" class="qsn-title-main">Culture Louvres et Alentours,</Reveal>
+                    <Reveal as="span" variant="fade" delay={0.4} class="qsn-title-sub">l'association derrière Hoppy Music</Reveal>
+                </h1>
             </div>
         </header>
 
@@ -107,7 +109,7 @@ const aboutLd = {
             <p class="qsn-lead">
                 Une association de {o.city}, dans le {o.department}, née en {o.foundingYear}. Elle organise le
                 <a href="/festival/">Hoppy Music Festival</a> et les <a href="/sessions/">Hoppy Music Sessions</a> :
-                des artistes du coin, de la bière artisanale, et un public de tous les âges.
+                des artistes du coin, de la bière artisanale et un public de tous les âges.
             </p>
         </section>
 
@@ -141,10 +143,10 @@ const aboutLd = {
                         du territoire, dans une démarche locale, bienveillante et éco-responsable.
                     </p>
                 </div>
-                <aside class="qsn-hop" aria-label="D'où vient le nom">
+                <div class="qsn-hop">
                     <img src="/assets/images/symbole_hoppy_music.png" alt="" width="72" height="72" class="qsn-hop-icon" loading="lazy">
                     <p><span class="qsn-hop-word" lang="en">Hop</span> veut dire houblon en anglais. D'où Hoppy Music.</p>
-                </aside>
+                </div>
             </div>
             <div class="qsn-timeline-wrap">
                 <h3 class="qsn-h3">Les dates</h3>
@@ -216,7 +218,7 @@ const aboutLd = {
         <section class="qsn-help" id="soutenir" aria-labelledby="soutenir-titre">
             <div class="qsn-help-head">
                 <Reveal as="h2" variant="lines" id="soutenir-titre" class="qsn-h2">Nous soutenir</Reveal>
-                <p>Il y a plusieurs façons de donner un coup de main. Toutes commencent par un message ou un clic.</p>
+                <p>Il y a plusieurs façons de donner un coup de main.</p>
             </div>
             <ul class="qsn-help-list">
                 <li class="qsn-help-row" data-photo={thumb(helpPhotos.benevole)} data-tilt="-2" data-dry-row>

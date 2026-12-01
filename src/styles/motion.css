@@ -70,11 +70,18 @@ html[data-vt="to-detail"]::view-transition-new(root) { animation: 450ms var(--ea
 
 /* Masques de lignes (SplitText, Reveal « lines » / « chars ») : l'interlignage serré des titres
    couperait les accents des capitales (« À » rendu « A ») et les jambages ; le masque déborde
-   donc au-dessus et au-dessous sans changer la mise en page. */
+   donc au-dessus et au-dessous sans changer la mise en page. Entre deux lignes, les marges
+   négatives se fusionnent (la plus négative l'emporte) : toute la compensation est portée par
+   la marge haute, sinon chaque ligne ajoute 0,1em et le texte saute au découpage (CLS). */
 .split-line-mask {
     padding-block: 0.2em 0.1em;
-    margin-block: -0.2em -0.1em;
+    margin-block: -0.3em 0;
 }
+.split-line-mask:first-child { margin-top: -0.2em; }
+.split-line-mask:last-child { margin-bottom: -0.1em; }
+/* L'élément découpé forme son propre contexte : les marges des masques ne traversent pas
+   jusqu'aux blocs voisins (sous-titre, paragraphe suivant). */
+:has(> .split-line-mask) { display: flow-root !important; }
 /* « chars » : un mot ne se coupe jamais entre deux lettres. */
 .split-word { white-space: nowrap; }
 

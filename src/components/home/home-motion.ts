@@ -2,7 +2,7 @@
 // Tout passe par gsap.matchMedia : « réduire les animations » coupe les déplacements,
 // et le nettoyage de onPage annule tout avant le changement de page.
 import { onPage } from '../../scripts/lifecycle';
-import { gsap, ScrollTrigger, SplitText } from '../../scripts/motion';
+import { gsap, ScrollTrigger, SplitText, onceInView, onceBatch, splitAria } from '../../scripts/motion';
 
 const MOTION = '(prefers-reduced-motion: no-preference)';
 const FINE = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
@@ -32,6 +32,7 @@ onPage('[data-hero]', hero => {
     let z = 1;
     let paused = false;
     let onScreen = true;
+    let disposed = false;
 
     // 1. Entrée : la photo se pose, le titre monte ligne par ligne derrière un masque.
     const firstImg = slides[0]?.querySelector('img');
@@ -41,6 +42,8 @@ onPage('[data-hero]', hero => {
       split = SplitText.create(title, {
         type: 'lines',
         mask: 'lines',
+        linesClass: 'split-line',
+        aria: splitAria(title),
         autoSplit: true,
         onSplit(self) {
           title.classList.add('is-split');
@@ -57,6 +60,7 @@ onPage('[data-hero]', hero => {
       const cur = slides[current];
       const img = cur.querySelector('img');
       if (img && !img.complete) await img.decode().catch(() => {});
+      if (disposed) return;
       gsap.set(cur, { zIndex: ++z, opacity: 0 });
       cur.classList.add('is-on');
       cur.removeAttribute('aria-hidden');
@@ -79,7 +83,7 @@ onPage('[data-hero]', hero => {
     };
     const schedule = () => {
       window.clearTimeout(timer);
-      if (paused || !onScreen || document.hidden || slides.length < 2) return;
+      if (disposed || paused || !onScreen || document.hidden || slides.length < 2) return;
       timer = window.setTimeout(async () => { await go(current + 1); schedule(); }, SLIDE_MS);
     };
     if (pause && slides.length > 1) {
@@ -106,6 +110,7 @@ onPage('[data-hero]', hero => {
     if (inner) tl.to(inner, { yPercent: -30, opacity: 0.15 }, 0);
 
     return () => {
+      disposed = true;
       window.clearTimeout(timer);
       window.clearTimeout(showRest);
       io.disconnect();
@@ -130,41 +135,44 @@ onPage('.home-main', root => {
 
     // Titres de section : lignes derrière un masque (attaque sèche).
     root.querySelectorAll<HTMLElement>('[data-split]').forEach(el => {
+      let played = false;
+      let tween: gsap.core.Tween | undefined;
       splits.push(SplitText.create(el, {
         type: 'lines',
         mask: 'lines',
+        linesClass: 'split-line',
+        aria: splitAria(el),
         autoSplit: true,
-        onSplit: self => gsap.from(self.lines, {
-          yPercent: 115, duration: 1, stagger: 0.08,
-          scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-        }),
+        onSplit: self => {
+          tween = gsap.from(self.lines, { yPercent: 115, duration: 1, stagger: 0.08, paused: !played });
+          return tween;
+        },
       }));
+      onceInView(el, () => { played = true; tween?.play(); }, 'top 85%');
     });
 
     // Le mot « Session » tracé au marqueur, une fois.
     root.querySelectorAll<HTMLElement>('[data-draw]').forEach(el => {
-      gsap.fromTo(el,
+      const tween = gsap.fromTo(el,
         { clipPath: 'inset(-20% 100% -20% -5%)', rotate: -3 },
-        { clipPath: 'inset(-20% -5% -20% -5%)', rotate: 0, duration: 0.8, ease: 'steps(10)', delay: 0.5,
-          scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+        { clipPath: 'inset(-20% -5% -20% -5%)', rotate: 0, duration: 0.8, ease: 'steps(10)', delay: 0.5, paused: true });
+      onceInView(el, () => tween.play(), 'top 85%');
     });
 
     // Mur de visages : les photos s'ouvrent de bas en haut, par petits groupes.
-    ScrollTrigger.batch(root.querySelectorAll('.hm-face'), {
-      start: 'top 92%',
-      once: true,
-      onEnter: batch => batch.forEach((el, i) => {
-        (el as HTMLElement).style.setProperty('--d', `${i * 0.07}s`);
-        el.classList.add('is-in');
-      }),
-    });
+    onceBatch(root.querySelectorAll('.hm-face'), batch => batch.forEach((el, i) => {
+      (el as HTMLElement).style.setProperty('--d', `${i * 0.07}s`);
+      el.classList.add('is-in');
+    }), 'top 92%');
 
     // Phrase de la bannière : les mots s'allument au rythme du défilement.
     root.querySelectorAll<HTMLElement>('[data-scrub-words] p').forEach(el => {
+      // aria « none » (pas d'aria-label sur un <p>) ; départ à 0.5 pour garder le contraste.
       splits.push(SplitText.create(el, {
         type: 'words',
+        aria: 'none',
         autoSplit: true,
-        onSplit: self => gsap.fromTo(self.words, { opacity: 0.18 }, {
+        onSplit: self => gsap.fromTo(self.words, { opacity: 0.5 }, {
           opacity: 1, ease: 'none', stagger: 0.1,
           scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 50%', scrub: true },
         }),
@@ -178,7 +186,7 @@ onPage('.home-main', root => {
       el.setAttribute('aria-label', value);
       el.innerHTML = [...value].map((digit, i) =>
         `<span class="hm-roll" aria-hidden="true"><span style="--n:${digit};--i:${i}">${'0123456789'.split('').join('<br>')}</span></span>`).join('');
-      ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => el.classList.add('is-rolled') });
+      onceInView(el, () => el.classList.add('is-rolled'), 'top 90%');
       ac.signal.addEventListener('abort', () => { el.textContent = value; el.classList.remove('is-rolled'); });
     });
 

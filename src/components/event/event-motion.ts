@@ -4,7 +4,7 @@
 // setlist (filet qui se trace, nom qui monte), photo d'artiste qui suit le pointeur,
 // bandeau d'artistes accéléré par le scroll, galerie révélée par masque + dézoom.
 // Avec « réduire les animations » : rien ne bouge, tout est visible (seuls les contrôles restent).
-import { gsap, ScrollTrigger, SplitText } from '../../scripts/motion';
+import { gsap, ScrollTrigger, SplitText, onceInView, onceBatch, splitAria } from '../../scripts/motion';
 import { onPage } from '../../scripts/lifecycle';
 
 const MOTION = '(prefers-reduced-motion: no-preference)';
@@ -66,6 +66,8 @@ onPage('[data-event-page]', root => {
       splits.push(SplitText.create(title, {
         type: 'lines',
         mask: 'lines',
+        linesClass: 'split-line',
+        aria: splitAria(title),
         autoSplit: true,
         onSplit: self => gsap.from(self.lines, { yPercent: 115, duration: 1.1, stagger: 0.09, delay: 0.12 }),
       }));
@@ -91,10 +93,13 @@ onPage('[data-event-page]', root => {
 
     // 12. Le résumé s'allume mot à mot (un seul texte par page).
     root.querySelectorAll<HTMLElement>('[data-ev-words]').forEach(el => {
+      // aria « none » : un <p> ne peut pas porter d'aria-label, le texte reste lu tel quel.
+      // Départ à 0.5 : le texte pas encore « allumé » garde un contraste suffisant (WCAG 1.4.3).
       splits.push(SplitText.create(el, {
         type: 'words',
+        aria: 'none',
         autoSplit: true,
-        onSplit: self => gsap.fromTo(self.words, { opacity: 0.22 }, {
+        onSplit: self => gsap.fromTo(self.words, { opacity: 0.5 }, {
           opacity: 1, ease: 'none', stagger: 0.1,
           scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 50%', scrub: true },
         }),
@@ -103,53 +108,46 @@ onPage('[data-event-page]', root => {
 
     // 1. Intertitres de section.
     root.querySelectorAll<HTMLElement>('[data-ev-lines]').forEach(el => {
+      let played = false;
+      let tween: gsap.core.Tween | undefined;
       splits.push(SplitText.create(el, {
         type: 'lines',
         mask: 'lines',
+        linesClass: 'split-line',
+        aria: splitAria(el),
         autoSplit: true,
-        onSplit: self => gsap.from(self.lines, {
-          yPercent: 110, duration: 0.95, stagger: 0.08,
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        }),
+        onSplit: self => {
+          tween = gsap.from(self.lines, { yPercent: 110, duration: 0.95, stagger: 0.08, paused: !played });
+          return tween;
+        },
       }));
+      onceInView(el, () => { played = true; tween?.play(); });
     });
 
     // 6. Fiches (infos pratiques, sur place) : lignes courtes et sèches.
     root.querySelectorAll<HTMLElement>('[data-ev-stagger]').forEach(list => {
-      gsap.from(list.children, {
-        y: 14, opacity: 0, duration: 0.45, ease: 'power3.out', stagger: 0.05,
-        scrollTrigger: { trigger: list, start: 'top 88%', once: true },
-      });
+      const tween = gsap.from(list.children, { y: 14, opacity: 0, duration: 0.45, ease: 'power3.out', stagger: 0.05, paused: true });
+      onceInView(list, () => tween.play());
     });
 
     // Setlist : le filet se trace, puis le nom monte.
-    ScrollTrigger.batch(root.querySelectorAll('.ev-act'), {
-      start: 'top 90%',
-      once: true,
-      onEnter: rows => {
+    onceBatch(root.querySelectorAll('.ev-act'), rows => {
         gsap.fromTo(rows, { '--rule': 0 }, { '--rule': 1, duration: 0.9, stagger: 0.08, ease: 'expo.out' });
         gsap.from(rows.map(r => r.querySelector('.ev-act-name > *')), { yPercent: 100, duration: 0.8, stagger: 0.08, delay: 0.05 });
         gsap.from(rows.map(r => r.querySelectorAll('.ev-act-meta, .ev-act-desc, .ev-act-links')), { opacity: 0, duration: 0.6, stagger: 0.08, delay: 0.25, ease: 'power1.out' });
-      },
     });
 
     // 3. Galerie : chaque photo s'ouvre de bas en haut et se pose (1.15 → 1).
     const shots = gsap.utils.toArray<HTMLElement>('[data-ev-shot]', root);
     gsap.set(shots, { clipPath: 'inset(100% 0% 0% 0%)' });
-    ScrollTrigger.batch(shots, {
-      start: 'top 92%',
-      once: true,
-      onEnter: batch => {
-        gsap.to(batch, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.1 });
-        gsap.fromTo(batch.map(f => f.querySelector('img')), { scale: 1.15 }, { scale: 1, duration: 1.4, stagger: 0.1 });
-      },
-    });
+    onceBatch(shots, batch => {
+      gsap.to(batch, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.1 });
+      gsap.fromTo(batch.map(f => f.querySelector('img')), { scale: 1.15 }, { scale: 1, duration: 1.4, stagger: 0.1 });
+    }, 'top 92%');
 
     // Cartes des autres éditions : clip latéral, plus lent.
-    ScrollTrigger.batch(root.querySelectorAll('.ev-card-media'), {
-      start: 'top 90%',
-      once: true,
-      onEnter: batch => gsap.fromTo(batch, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.12, ease: 'expo.inOut' }),
+    onceBatch(root.querySelectorAll('.ev-card-media'), batch => {
+      gsap.fromTo(batch, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.12, ease: 'expo.inOut' });
     });
 
     // 5. Bandeau : vitesse liée au scroll, sens inversé quand on remonte.
