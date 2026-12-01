@@ -1,0 +1,72 @@
+---
+// Hero d'une page d'événement : photo réelle plein cadre (heroCandidate, jamais l'affiche),
+// même view-transition-name que la photo de la carte d'origine, titre géant, état, date.
+import Breadcrumb from '../Breadcrumb.astro';
+import { getSite } from '../../lib/data.mjs';
+import { srcset } from '../../lib/images.mjs';
+import { heroDate, type ViewState } from './view';
+import type { Crumb, HoppyEvent, Photo } from '../../lib/types';
+
+interface Props {
+  event: HoppyEvent;
+  photo: Photo;
+  crumbs: Crumb[];
+  state: ViewState;
+  statusText: string;
+  transitionName: string;
+}
+const { event: e, photo, crumbs, state, statusText, transitionName } = Astro.props;
+const c = getSite();
+const date = heroDate(e);
+const vt = `view-transition-name: ${transitionName}; view-transition-class: event-photo;`;
+const place = c.placeShort(e);
+const ticket = c.ticketLink(e);
+const tagClass = state === 'sold-out' ? 'upcoming' : state;
+---
+<div class="ev-hero" data-ev-hero>
+    <div class="ev-hero-media">
+        <img
+            src={photo.src}
+            srcset={srcset(photo)}
+            sizes="100vw"
+            width={photo.width}
+            height={photo.height}
+            alt={photo.alt}
+            fetchpriority="high"
+            loading="eager"
+            decoding="async"
+            style={vt}
+            data-hero-img
+        >
+    </div>
+    <div class="ev-hero-inner">
+        <Breadcrumb crumbs={crumbs} />
+        <div class="ev-hero-grid">
+            <div class="ev-hero-main">
+                <p class="ev-tags">
+                    <span class={`ev-tag ev-tag--${tagClass}`}>{statusText}</span>
+                    {state === 'sold-out' && <span class="ev-tag ev-tag--sold-out">Complet</span>}
+                </p>
+                <h1 class="page-title" data-ev-title set:html={c.titleHtml(e)} />
+                {ticket && (
+                    <p class="ev-hero-cta" data-hide-after={ticket.hideAfter}>
+                        <a href={ticket.href} target="_blank" rel="noopener" class="btn-primary" data-hide-after={ticket.hideAfter}>Réserver ma place<span class="visually-hidden"> sur HelloAsso (nouvel onglet)</span></a>
+                        {e.priceText && <span>{e.priceText}</span>}
+                    </p>
+                )}
+            </div>
+            {date && (
+                <p class="ev-hero-date" data-ev-date>
+                    <time datetime={date.iso}>
+                        <span class="ev-hero-day">{date.day}</span>
+                        <span class="ev-hero-month">{date.month} {date.year}</span>
+                    </time>
+                    <span class="ev-hero-when">{date.weekday}{date.hours && `, ${date.hours}`}</span>
+                    {place && <span class="ev-hero-where">{place}</span>}
+                </p>
+            )}
+        </div>
+        {photo.performer && <p class="ev-hero-credit" aria-hidden="true">Sur la photo : {photo.performer}</p>}
+    </div>
+    <span class="ev-hero-cue" aria-hidden="true"></span>
+</div>

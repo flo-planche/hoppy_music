@@ -1,0 +1,31 @@
+---
+// « Sur place » : ce que l'association a annoncé (onsite), les consignes (practicalInfo.rules)
+// et les soutiens (partners). Rien n'est affiché si les données manquent.
+import type { HoppyEvent } from '../../lib/types';
+
+interface Props { event: HoppyEvent; past: boolean }
+const { event: e, past } = Astro.props;
+const items = e.onsite || [];
+const rules = Array.isArray(e.practicalInfo?.rules) ? (e.practicalInfo!.rules as string[]) : [];
+---
+{(items.length > 0 || rules.length > 0) && (
+    <section class="ev-section ev-onsite" aria-labelledby="ev-onsite-title">
+        <div class="ev-wrap ev-onsite-grid">
+            <h2 class="ev-h2" id="ev-onsite-title" data-ev-lines>Sur place</h2>
+            <div>
+                {items.length > 0 && (
+                    <dl class="ev-onsite-list" data-ev-stagger>
+                        {items.map(o => <div><dt>{o.label}</dt><dd>{o.value}</dd></div>)}
+                    </dl>
+                )}
+                {rules.length > 0 && (
+                    <div class="ev-rules">
+                        <h3>{past ? 'Les consignes' : 'Bon à savoir'}</h3>
+                        <ul>{rules.map(r => <li>{r}</li>)}</ul>
+                    </div>
+                )}
+                {e.partners && <p class="ev-partners">{e.partners}</p>}
+            </div>
+        </div>
+    </section>
+)}

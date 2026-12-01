@@ -1,0 +1,89 @@
+---
+// Gabarit commun des pages d'événement (/sessions/<slug>/ et /festival/<année>/).
+// L'ordre des sections suit l'état calculé au build : archive → les photos avant « Sur place » ;
+// à venir → les infos d'abord, barre de réservation si la billetterie est ouverte.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EventHero from './EventHero.astro';
+import EventFacts from './EventFacts.astro';
+import EventLineup from './EventLineup.astro';
+import ArtistMarquee from './ArtistMarquee.astro';
+import EventGallery from './EventGallery.astro';
+import EventOnsite from './EventOnsite.astro';
+import EventOthers from './EventOthers.astro';
+import EventEnd from './EventEnd.astro';
+import TicketBar from './TicketBar.astro';
+import { getSite } from '../../lib/data.mjs';
+import { eventMeta } from '../../lib/event-page.mjs';
+import { srcset } from '../../lib/images.mjs';
+import { viewState, photoGroups } from './view';
+import type { HoppyEvent, Section } from '../../lib/types';
+import '../../styles/pages/event.css';
+
+interface Props { event: HoppyEvent; section: Section }
+const { event: e, section } = Astro.props;
+const c = getSite();
+const m = eventMeta(c, e);
+const hero = c.heroPhoto(e);
+const state = viewState(c, e);
+const groups = photoGroups(e, c.galleryPhotos(e));
+const fem = e.kind === 'session';
+const alert = state === 'cancelled' || state === 'postponed' ? c.ticketText(e) : null;
+---
+<BaseLayout
+    title={m.title}
+    description={m.description}
+    path={c.path(e)}
+    image={hero}
+    section={section}
+    breadcrumbs={m.crumbs}
+    jsonld={m.jsonld}
+    navTransparent
+    mainClass={`page-main event-page ev-kind-${e.kind}`}
+    preloadImage={{ src: hero.src, srcset: srcset(hero), sizes: '100vw' }}
+>
+    <div class="ev" data-event-page data-state={state}>
+        <EventHero event={e} photo={hero} crumbs={m.crumbs} state={state} statusText={m.statusText} transitionName={m.transitionName} />
+
+        {alert && (
+            <div class="ev-alert" role="note">
+                <p><strong>{state === 'cancelled' ? (fem ? 'Session annulée' : 'Édition annulée') : (fem ? 'Session reportée' : 'Édition reportée')}.</strong> {alert}</p>
+            </div>
+        )}
+
+        <section class="ev-section ev-summary" id="resume" aria-label="En bref">
+            <div class="ev-wrap ev-summary-grid">
+                <div class="ev-summary-text">
+                    <p class="ev-lead" data-ev-words>{c.leadParagraph(e)}</p>
+                    {e.description && <p class="ev-desc">{e.description}</p>}
+                    {m.past && e.pastNote && <p class="ev-desc ev-thanks">{e.pastNote}</p>}
+                </div>
+                <EventFacts event={e} />
+            </div>
+        </section>
+
+        <EventLineup event={e} past={m.past} groups={groups} />
+        <ArtistMarquee event={e} label={fem ? 'Artistes de la Session' : "Artistes de l'édition"} />
+
+        {m.past ? (
+            <Fragment>
+                <EventGallery event={e} groups={groups} />
+                <EventOnsite event={e} past={m.past} />
+            </Fragment>
+        ) : (
+            <Fragment>
+                <EventOnsite event={e} past={m.past} />
+                <EventGallery event={e} groups={groups} />
+            </Fragment>
+        )}
+
+        <EventOthers event={e} />
+        <EventEnd event={e} state={state} />
+        <TicketBar event={e} />
+
+        <div class="ev-pointer" aria-hidden="true" data-ev-pointer><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" width="288" height="360"></div>
+    </div>
+</BaseLayout>
+
+<script>
+    import './event-motion';
+</script>
