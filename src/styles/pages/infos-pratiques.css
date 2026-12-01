@@ -1,0 +1,423 @@
+/* Infos pratiques (/infos-pratiques/). Page de consultation : lisible d'un coup d'œil,
+   le motion reste sec (titres, lignes du tableau) et l'ouverture des questions est douce. */
+
+.ip {
+    --g: clamp(16px, 5vw, 80px);
+    --wrap: 1240px;
+    overflow-x: clip;
+}
+
+.ip > [data-about-motion] > * {
+    max-width: calc(var(--wrap) + 2 * var(--g));
+    margin-inline: auto;
+    padding-inline: var(--g);
+}
+
+.ip a:not([class]),
+.ip .email-link:not(.btn-primary) {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.ip .session-word { font-family: var(--font-session); font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+.ip-h2 {
+    font-family: var(--font-heading);
+    font-size: clamp(34px, 5.4vw, 84px);
+    line-height: 0.95;
+    text-transform: uppercase;
+    margin-bottom: var(--space-lg);
+}
+
+.ip-kicker {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-sm);
+}
+
+.ip-intro,
+.ip-prices-text p,
+.ip-access p,
+.ip-note { color: var(--color-text-secondary); font-size: 17px; line-height: 1.6; max-width: 40em; }
+
+/* --- Tête : texte à gauche, photo du bar à droite ------------------------------ */
+
+.ip-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(24px, 5vw, 80px);
+    align-items: end;
+    padding-top: clamp(130px, 14vw, 190px);
+    padding-bottom: clamp(40px, 6vw, 88px);
+}
+
+.ip-title {
+    font-family: var(--font-heading);
+    font-size: clamp(40px, 6.6vw, 104px);
+    line-height: 0.92;
+    text-transform: uppercase;
+    max-width: 12ch;
+}
+
+.ip-lead {
+    margin-top: var(--space-lg);
+    max-width: 34em;
+    font-size: clamp(18px, 1.6vw, 21px);
+    line-height: 1.5;
+    color: var(--color-text);
+}
+
+.ip-toc { margin-top: clamp(24px, 4vw, 48px); }
+
+.ip-toc ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+    counter-reset: toc;
+}
+
+.ip-toc a {
+    display: inline-block;
+    padding-block: 6px;
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-border);
+    transition: border-color 0.3s var(--ease-attack);
+}
+
+.ip-toc a:hover { border-color: var(--color-text); }
+
+.ip-hero-photo {
+    margin: 0;
+    overflow: hidden;
+    align-self: stretch;
+    max-height: 72svh;
+}
+
+.ip-hero-photo img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    animation: ip-photo-in 1s var(--ease-attack) both;
+}
+
+/* Image LCP : jamais entièrement masquée, elle se « pose » seulement. */
+@keyframes ip-photo-in {
+    from { clip-path: inset(0 0 22% 0); transform: scale(1.07); }
+    to { clip-path: inset(0 0 0 0); transform: scale(1); }
+}
+
+/* --- Prochain rendez-vous + organisation -------------------------------------- */
+
+.ip-now {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(24px, 5vw, 80px);
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.ip-next { display: grid; gap: var(--space-xs); }
+
+.ip-next-title {
+    font-family: var(--font-heading);
+    font-size: clamp(22px, 2.4vw, 34px);
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+a.ip-next-title:hover { text-decoration: underline; }
+
+.ip-next-meta,
+.ip-now-org p { color: var(--color-text-secondary); font-size: 16px; }
+
+/* --- Lieux ---------------------------------------------------------------- */
+
+.ip-places { padding-block: clamp(56px, 8vw, 120px) clamp(32px, 4vw, 64px); }
+
+.ip-place-list {
+    display: grid;
+    gap: clamp(32px, 4vw, 56px);
+    margin-top: clamp(32px, 4vw, 56px);
+}
+
+.ip-place {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(20px, 3vw, 48px);
+    padding-top: clamp(20px, 3vw, 40px);
+    border-top: 1px solid var(--color-border);
+}
+
+.ip-place:nth-child(even) .ip-place-photo { order: 2; }
+.ip-place:nth-child(even) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+
+.ip-place-photo { overflow: hidden; }
+
+.ip-place-photo img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.ip-place-title {
+    font-family: var(--font-heading);
+    font-size: clamp(22px, 2.6vw, 38px);
+    line-height: 1.05;
+    text-transform: uppercase;
+    margin-bottom: var(--space-md);
+}
+
+.ip-spot + .ip-spot { margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px dashed var(--color-border); }
+
+.ip-spot-line { font-size: 17px; color: var(--color-text); }
+.ip-spot-missing { color: var(--color-text-secondary); }
+
+.ip-spot-events { list-style: none; margin-top: var(--space-sm); display: grid; gap: 2px; }
+.ip-spot-events li { font-size: 15px; color: var(--color-text-secondary); }
+.ip-spot-events a { color: var(--color-text); font-weight: 700; text-decoration: none; }
+.ip-spot-events a:hover { text-decoration: underline; }
+.ip-spot-events span { margin-left: 0.4em; }
+
+.ip-map {
+    display: inline-block;
+    margin-top: var(--space-md);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    text-decoration: none;
+    padding: 9px 16px;
+    border: 1px solid var(--color-text);
+    border-radius: var(--radius-md);
+    transition: background-color 0.3s var(--ease-attack), color 0.3s var(--ease-attack);
+}
+
+.ip-map:hover { background: var(--color-text); color: var(--color-bg); }
+
+/* --- Tarifs ------------------------------------------------------------------- */
+
+.ip-prices { padding-block: clamp(56px, 8vw, 120px) clamp(32px, 4vw, 64px); }
+
+.ip-prices-head {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: end;
+    margin-bottom: clamp(24px, 4vw, 48px);
+}
+
+.ip-prices-text p + p { margin-top: var(--space-sm); }
+
+.ip-table-wrap { overflow-x: auto; }
+
+.ip-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+}
+
+.ip-table thead th {
+    text-align: left;
+    font-family: var(--font-heading);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    font-weight: 700;
+    padding: 0 var(--space-md) var(--space-sm) 0;
+}
+
+.ip-table tbody tr { border-top: 1px solid var(--color-border); }
+.ip-table tbody tr:last-child { border-bottom: 1px solid var(--color-border); }
+
+.ip-table td,
+.ip-table tbody th {
+    padding: var(--space-md) var(--space-md) var(--space-md) 0;
+    vertical-align: top;
+    text-align: left;
+    color: var(--color-text-secondary);
+    font-weight: 400;
+}
+
+.ip-table tbody th a { color: var(--color-text); font-weight: 700; text-decoration: none; }
+.ip-table tbody th a:hover { text-decoration: underline; }
+
+.ip-td-date { white-space: nowrap; width: 9em; }
+.ip-mask { display: inline-block; overflow: hidden; vertical-align: top; }
+.ip-mask > span { display: inline-block; font-family: var(--font-heading); color: var(--color-text); }
+.ip-unknown { font-style: italic; }
+
+.ip-book {
+    display: inline-block;
+    margin-left: var(--space-sm);
+    padding: 4px 12px;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+}
+
+.ip-note { margin-top: var(--space-md); font-size: 14px; }
+
+/* --- Venir sur place ---------------------------------------------------------- */
+
+.ip-access { padding-block: clamp(56px, 8vw, 120px) clamp(32px, 4vw, 64px); }
+
+.ip-access-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(24px, 5vw, 80px);
+}
+
+.ip-access-block h3 {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: var(--space-md);
+}
+
+.ip-access-block > p + p { margin-top: var(--space-md); }
+
+.ip-access-event { margin-bottom: var(--space-lg); }
+.ip-access-for { margin-bottom: var(--space-sm); }
+
+.ip-access-event dl { display: grid; gap: var(--space-sm); }
+.ip-access-event dl div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-sm); border-top: 1px solid var(--color-border); }
+.ip-access-event dt { color: var(--color-text); font-weight: 700; font-size: 15px; }
+.ip-access-event dd { color: var(--color-text-secondary); font-size: 15px; }
+
+/* --- FAQ ---------------------------------------------------------------------- */
+
+.ip-faq { padding-block: clamp(56px, 8vw, 120px) clamp(64px, 8vw, 120px); }
+
+.ip-faq-groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(32px, 4vw, 56px) clamp(24px, 5vw, 80px);
+    margin-top: clamp(24px, 3vw, 40px);
+}
+
+.ip-faq-group h3 {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-sm);
+}
+
+.faq-item { border-top: 1px solid var(--color-border); }
+.ip-faq-group .faq-item:last-child { border-bottom: 1px solid var(--color-border); }
+
+.faq-item summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-md);
+    padding: var(--space-md) 0;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
+.faq-item summary:hover .faq-q { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* « + » qui pivote en « × » à l'ouverture. */
+.faq-sign {
+    position: relative;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    transition: transform 0.45s var(--ease-attack);
+}
+
+.faq-sign::before,
+.faq-sign::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 14px;
+    height: 2px;
+    background: currentColor;
+}
+
+.faq-sign::after { transform: rotate(90deg); }
+.faq-item[open] .faq-sign { transform: rotate(45deg); }
+
+.faq-a { padding: 0 0 var(--space-lg); max-width: 38em; }
+.faq-a p, .faq-a li { color: var(--color-text-secondary); font-size: 16px; line-height: 1.6; }
+.faq-a p + p, .faq-a p + ul, .faq-a ul + p { margin-top: var(--space-sm); }
+.faq-a ul { padding-left: 1.1em; display: grid; gap: 4px; }
+
+/* Ouverture animée (Chrome 131+, Safari 18.4+) ; ailleurs, ouverture instantanée. */
+@supports selector(::details-content) {
+    @media (prefers-reduced-motion: no-preference) {
+        .ip-faq { interpolate-size: allow-keywords; }
+        .faq-item::details-content {
+            block-size: 0;
+            overflow: clip;
+            opacity: 0;
+            transition: block-size 0.5s var(--ease-attack), opacity 0.35s ease, content-visibility 0.5s allow-discrete;
+        }
+        .faq-item[open]::details-content { block-size: auto; opacity: 1; }
+    }
+}
+
+.ip-faq-more { margin-top: clamp(32px, 4vw, 56px); color: var(--color-text-secondary); font-size: 17px; }
+
+/* --- Responsive --------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+    .ip-hero,
+    .ip-now,
+    .ip-prices-head,
+    .ip-access-grid,
+    .ip-faq-groups { grid-template-columns: 1fr; }
+    .ip-hero { padding-top: 120px; }
+    .ip-hero-photo { max-height: none; }
+    .ip-hero-photo img { aspect-ratio: 3 / 2; }
+}
+
+@media (max-width: 640px) {
+    .ip-place,
+    .ip-place:nth-child(even) { grid-template-columns: 1fr; }
+    .ip-place:nth-child(even) .ip-place-photo { order: 0; }
+    .ip-table thead { display: none; }
+    .ip-table, .ip-table tbody, .ip-table tr, .ip-table td, .ip-table tbody th { display: block; width: auto; }
+    .ip-table tbody tr { padding-block: var(--space-md); }
+    .ip-table td, .ip-table tbody th { padding: 2px 0; }
+    .ip-access-event dl div { grid-template-columns: 1fr; gap: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ip-hero-photo img { animation: none; }
+    .faq-sign, .ip-toc a, .ip-map { transition: none; }
+}
+
+/* Reem Kufi a une espace très étroite : on l'ouvre sur les grands titres en capitales. */
+.ip-title, .ip-h2, .ip-place-title, .ip-next-title { word-spacing: 0.14em; }

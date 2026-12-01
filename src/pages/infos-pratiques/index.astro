@@ -1,92 +1,310 @@
 ---
-// Infos pratiques et FAQ (/infos-pratiques/). Réponses alimentées par les données.
+// Infos pratiques et FAQ (/infos-pratiques/). Tout vient de data/events.json et data/site.json :
+// lieux regroupés par adresse, tarifs réellement pratiqués, accès seulement quand ils sont publiés.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHero from '../../components/PageHero.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Reveal from '../../components/Reveal.astro';
 import SocialLinks from '../../components/SocialLinks.astro';
+import FaqItem from '../../components/about/FaqItem.astro';
 import { getSite } from '../../lib/data.mjs';
-import { formatDateLong } from '../../lib/events.mjs';
+import { formatDateLong, formatDateShort, startInstant as start } from '../../lib/events.mjs';
+import { srcset } from '../../lib/images.mjs';
 import { lcfirst, listFr } from '../../lib/text.mjs';
-import type { HoppyEvent } from '../../lib/types';
+import type { HoppyEvent, Photo } from '../../lib/types';
+import '../../styles/pages/infos-pratiques.css';
 
 const c = getSite();
-const published: HoppyEvent[] = c.lists.withPage();
+const startInstant = (e: HoppyEvent): number => start(e) ?? 0;
+const o = c.site.organization;
+const path = '/infos-pratiques/';
+const byDateDesc = (a: HoppyEvent, b: HoppyEvent) => startInstant(b) - startInstant(a);
+const published: HoppyEvent[] = (c.lists.withPage() as HoppyEvent[]).filter(e => e.startDate && e.status !== 'cancelled').sort(byDateDesc);
 const upcoming: HoppyEvent[] = c.lists.upcoming();
 const announced: HoppyEvent[] = c.lists.announced();
 const next = upcoming[0];
-const priced = published.filter(e => e.priceText);
-const accessEvents = published.filter(e => typeof e.practicalInfo?.access === 'string');
-const festivalYears = c.lists.festivals().filter((e: HoppyEvent) => c.state(e) === 'past' && e.status !== 'cancelled').map((e: HoppyEvent) => String(c.year(e)));
+const held = published.filter(e => c.state(e) === 'past');
+const info = (e: HoppyEvent, k: string) => (typeof e.practicalInfo?.[k] === 'string' ? (e.practicalInfo[k] as string) : undefined);
+
+const festivalYears = held.filter(e => e.kind === 'festival').map(e => String(c.year(e))).sort();
 const nextFestival = announced.find(e => e.kind === 'festival' && e.announcedYear);
 const festivalNote = [festivalYears.length ? `éditions ${listFr(festivalYears)}` : '', nextFestival ? `prochaine annoncée pour ${nextFestival.announcedYear}` : ''].filter(Boolean).join(', ');
+const sessionThemes = [...new Set(published.filter(e => e.kind === 'session').sort((a, b) => -byDateDesc(a, b)).map(e => e.theme).filter(Boolean))] as string[];
 
-const venues = new Map<string, { line: string; events: HoppyEvent[] }>();
+// --- Lieux : regroupés par rue (sans le numéro), sinon par nom de lieu, sinon par ville.
+type Spot = { name?: string | null; line: string; note?: string; events: HoppyEvent[]; mapUrl?: string };
+type Place = { key: string; title: string; city: string; spots: Spot[]; photo: Photo | null; latest: HoppyEvent };
+const places = new Map<string, Place>();
+const streetName = (s: string) => s.replace(/^\s*\d+\s*(bis|ter)?\s*,?\s*/i, '');
 for (const e of published) {
-  if (!e.venue) continue;
-  const key = `${e.venue.name || ''}|${e.venue.street || ''}|${e.venue.city}`;
-  if (!venues.has(key)) venues.set(key, { line: c.venueLine(e), events: [] });
-  venues.get(key)!.events.push(e);
+  const v = e.venue;
+  if (!v) continue;
+  const key = v.street ? `rue|${v.city}|${streetName(v.street).toLowerCase()}` : v.name ? `lieu|${v.city}|${v.name}` : `ville|${v.city}`;
+  const title = v.street ? `${streetName(v.street).replace(/^./, ch => ch.toUpperCase())}, ${v.city}` : v.name ? `${v.name}, ${v.city}` : v.city;
+  if (!places.has(key)) places.set(key, { key, title, city: v.city, spots: [], photo: c.heroPhoto(e), latest: e });
+  const place = places.get(key)!;
+  const line = c.venueLine(e);
+  let spot = place.spots.find(s => s.line === line);
+  if (!spot) {
+    spot = {
+      name: v.name, line, note: v.note, events: [],
+      mapUrl: v.street || v.name ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(line)}` : undefined,
+    };
+    place.spots.push(spot);
+  }
+  spot.events.push(e);
 }
-const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Infos pratiques', path: '/infos-pratiques/' }];
+const placeList = [...places.values()];
+
+// --- Accès publiés (par événement), sinon rien.
+const accessFacts = published
+  .map(e => ({ e, items: ([['venueAccess', 'Entrée'], ['transport', 'Transports'], ['parking', 'Stationnement'], ['accessibility', 'Accessibilité']] as const).map(([k, label]) => [label, info(e, k)] as const).filter(([, v]) => v) }))
+  .filter(x => x.items.length);
+const transportEvents = accessFacts.filter(x => x.items.some(([l]) => l !== 'Accessibilité'));
+const accessibility = published.filter(e => info(e, 'accessibility'));
+
+// --- FAQ alimentée par les données.
+const priced = published.filter(e => e.priceText);
+const ages = published.filter(e => info(e, 'agePolicy'));
+const freeEntry = published.filter(e => info(e, 'access'));
+const food = held.map(e => {
+  const direct = info(e, 'food');
+  if (direct) return { e, text: direct };
+  const items = (e.onsite || []).filter(x => /restauration|foodtruck|bière|brasserie/i.test(x.label));
+  return { e, text: items.map(x => (x.label.toLowerCase() === x.value.toLowerCase() ? x.value : `${x.label.toLowerCase()} : ${x.value}`)).join(' ; ') };
+}).filter(x => x.text);
+
+const hero = c.manifest('session-2026-jazz').find((p: Photo) => p.src.endsWith('/photo-14.jpg')) || c.heroPhoto(published[0]) || c.site.defaultImage;
+const contact = '/qui-sommes-nous/#contact';
+const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Infos pratiques', path }];
 ---
 <BaseLayout
     title="Infos pratiques et FAQ – Hoppy Music à Louvres (95)"
     description="Avant de venir à un événement Hoppy Music à Louvres ou Écouen : organisateur, lieux et adresses, tarifs pratiqués, billetterie, accès et réponses aux questions fréquentes."
-    path="/infos-pratiques/"
-    image={c.site.defaultImage}
+    path={path}
+    image={hero}
     section="infos"
     breadcrumbs={crumbs}
+    mainClass="page-main ip"
 >
-    <PageHero
-        crumbs={crumbs}
-        eyebrow="Infos pratiques"
-        title="Infos pratiques et questions fréquentes"
-        lead="Ce qu'il faut savoir avant de venir à un événement Hoppy Music. Les informations propres à chaque édition (horaires, tarifs, accès) sont sur la page de l'événement."
-    />
+    <div data-about-motion>
+        <header class="ip-hero">
+            <div class="ip-hero-text">
+                <Breadcrumb crumbs={crumbs} />
+                <Reveal as="h1" variant="lines" class="ip-title">Infos pratiques et questions fréquentes</Reveal>
+                <p class="ip-lead">
+                    Horaires, tarifs et accès changent d'une édition à l'autre. Cette page rassemble ce qui est publié ;
+                    pour un événement précis, sa page fait foi.
+                </p>
+                <nav class="ip-toc" aria-label="Sur cette page">
+                    <ol>
+                        <li><a href="#lieux">Les lieux</a></li>
+                        <li><a href="#tarifs">Billetterie et tarifs</a></li>
+                        <li><a href="#venir">Venir sur place</a></li>
+                        <li><a href="#faq">Questions fréquentes</a></li>
+                    </ol>
+                </nav>
+            </div>
+            <figure class="ip-hero-photo">
+                <img src={hero.src} srcset={srcset(hero)} sizes="(max-width: 1023px) 100vw, 44vw" width={hero.width} height={hero.height} alt={hero.alt} fetchpriority="high" decoding="async">
+            </figure>
+        </header>
 
-    <section class="page-section">
-        <div class="page-section-inner page-text">
-            <h2>Organisation</h2>
-            <p>Les événements Hoppy Music sont organisés par l'association <a href="/qui-sommes-nous/">Culture Louvres et Alentours</a>, basée à Louvres (95380, Val-d'Oise), et portés par des bénévoles.</p>
-            <h2 style="margin-top: var(--space-xl);" id="lieux">Lieux des éditions</h2>
-            <ul class="event-facts">
-                {[...venues.values()].map(v => (
-                    <li><strong>Lieu</strong><span>{v.line} : {v.events.map((e, i) => <Fragment>{i > 0 && ', '}<a href={c.path(e)}>{e.title}</a></Fragment>)}</span></li>
+        <section class="ip-now" aria-labelledby="organisation">
+            <div class="ip-now-next">
+                <h2 class="ip-kicker">Prochain rendez-vous</h2>
+                {next ? (
+                    <p class="ip-next">
+                        <a href={c.path(next)} class="ip-next-title" set:html={c.titleHtml(next)} />
+                        <span class="ip-next-meta">{c.dateLine(next)}{next.venue ? `, ${c.placeShort(next)}` : ''}</span>
+                    </p>
+                ) : (
+                    <p class="ip-next">
+                        <span class="ip-next-title">Pas de date confirmée pour l'instant.</span>
+                        <span class="ip-next-meta">{nextFestival ? nextFestival.description : 'Les dates sont publiées sur l\'agenda dès qu\'elles sont confirmées.'} <a href="/agenda/">Voir l'agenda</a></span>
+                    </p>
+                )}
+            </div>
+            <div class="ip-now-org">
+                <h2 class="ip-kicker" id="organisation">Organisation</h2>
+                <p>
+                    Les événements Hoppy Music sont organisés par l'association <a href="/qui-sommes-nous/">{o.name}</a>,
+                    basée à {o.city} ({o.postalCode}, {o.department}), et tenus par des bénévoles.
+                </p>
+            </div>
+        </section>
+
+        <section class="ip-places" id="lieux" aria-labelledby="lieux-titre">
+            <Reveal as="h2" variant="lines" id="lieux-titre" class="ip-h2">Les lieux de nos événements</Reveal>
+            <p class="ip-intro">Chaque édition a son lieu. Voici où se sont tenus les événements publiés sur le site, regroupés par adresse.</p>
+            <Reveal variant="stagger" as="div" class="ip-place-list">
+                {placeList.map(p => (
+                    <article class="ip-place">
+                        {p.photo && (
+                            <div class="ip-place-photo">
+                                <img src={p.photo.src800 || p.photo.src} srcset={srcset(p.photo)} sizes="(max-width: 640px) 100vw, (max-width: 1023px) 40vw, 26vw" width={p.photo.width} height={p.photo.height} alt={p.photo.alt} loading="lazy" decoding="async">
+                            </div>
+                        )}
+                        <div class="ip-place-body">
+                            <h3 class="ip-place-title">{p.title}</h3>
+                            {p.spots.map(s => (
+                                <div class="ip-spot">
+                                    <p class="ip-spot-line">
+                                        {s.line}{s.note && <Fragment> ({lcfirst(s.note)})</Fragment>}
+                                        {!s.mapUrl && <span class="ip-spot-missing"> Adresse précise non publiée.</span>}
+                                    </p>
+                                    <ul class="ip-spot-events">
+                                        {s.events.map(e => <li><a href={c.path(e)} set:html={c.titleHtml(e)} /> <span>{formatDateShort(e)}</span></li>)}
+                                    </ul>
+                                    {s.mapUrl && <a class="ip-map" href={s.mapUrl} target="_blank" rel="noopener">Voir sur la carte<span class="visually-hidden"> : {s.line} (Google Maps, nouvel onglet)</span></a>}
+                                </div>
+                            ))}
+                        </div>
+                    </article>
                 ))}
-            </ul>
-            <p>L'adresse, les horaires et les conditions d'accès de chaque événement sont indiqués sur sa page. Les informations détaillées sur les transports, le stationnement et l'accessibilité PMR ne sont pas encore publiées : <a href="/qui-sommes-nous/#contact">contactez-nous</a> avant votre venue, nous vous répondrons.</p>
-        </div>
-    </section>
+            </Reveal>
+        </section>
 
-    <section class="page-section">
-        <div class="page-section-inner page-text">
-            <h2>Questions fréquentes</h2>
-            <dl class="faq">
-                <dt>Qu'est-ce que Hoppy Music ?</dt>
-                <dd>Hoppy Music est un projet musical associatif né à Louvres, dans le Val-d'Oise. Porté par l'association Culture Louvres et Alentours, créée en {c.site.organization.foundingYear}, il organise un festival ({festivalNote}) et des Sessions entre deux festivals, avec des artistes locaux et des bières artisanales. « Hop » veut dire houblon en anglais.</dd>
+        <section class="ip-prices" id="tarifs" aria-labelledby="tarifs-titre">
+            <div class="ip-prices-head">
+                <Reveal as="h2" variant="lines" id="tarifs-titre" class="ip-h2">Billetterie et tarifs</Reveal>
+                <div class="ip-prices-text">
+                    <p>Il n'y a pas de tarif unique : chaque événement a le sien. Quand une billetterie en ligne est ouverte, elle passe par HelloAsso, la plateforme de l'association, et le lien est sur la page de l'événement.</p>
+                    <p>Vente sur place, moyens de paiement : ce n'est pas encore publié. <a href={contact} class="email-link">Écrivez-nous</a> avant de venir.</p>
+                </div>
+            </div>
+            <div class="ip-table-wrap">
+                <table class="ip-table">
+                    <caption class="visually-hidden">Tarifs pratiqués, par édition</caption>
+                    <thead>
+                        <tr><th scope="col">Date</th><th scope="col">Édition</th><th scope="col">Entrée</th></tr>
+                    </thead>
+                    <tbody>
+                        {published.map(e => {
+                            const ticket = c.ticketLink(e);
+                            return (
+                                <tr data-dry-row>
+                                    <td class="ip-td-date"><span class="ip-mask"><span data-dry-first>{formatDateShort(e)}</span></span></td>
+                                    <th scope="row" data-dry-rest><a href={c.path(e)} set:html={c.titleHtml(e)} /></th>
+                                    <td data-dry-rest>
+                                        {e.priceText || <span class="ip-unknown">Non communiqué</span>}
+                                        {ticket && <Fragment> <a href={ticket.href} target="_blank" rel="noopener" class="ip-book" data-hide-after={ticket.hideAfter}>Réserver<span class="visually-hidden"> (HelloAsso, nouvel onglet)</span></a></Fragment>}
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+            <p class="ip-note">Les tarifs des éditions passées sont donnés à titre d'exemple : ils ne valent pas pour les prochaines.</p>
+        </section>
 
-                <dt>Quelle différence entre le festival et les Sessions ?</dt>
-                <dd>Le <a href="/festival/">Hoppy Music Festival</a> est le grand rendez-vous : une journée et une soirée de concerts, avec foodtrucks et bières artisanales. Les <a href="/sessions/">Hoppy Music Sessions</a> sont des soirées plus courtes, dans un lieu et sur un thème différents à chaque fois.</dd>
+        <section class="ip-access" id="venir" aria-labelledby="venir-titre">
+            <Reveal as="h2" variant="lines" id="venir-titre" class="ip-h2">Venir sur place</Reveal>
+            <div class="ip-access-grid">
+                <div class="ip-access-block">
+                    <h3>Transports et stationnement</h3>
+                    {transportEvents.map(({ e, items }) => (
+                        <div class="ip-access-event">
+                            <p class="ip-access-for">Pour <a href={c.path(e)} set:html={c.titleHtml(e)} /> ({c.placeShort(e)}) :</p>
+                            <dl>
+                                {items.filter(([l]) => l !== 'Accessibilité').map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+                            </dl>
+                        </div>
+                    ))}
+                    <p>Pour les autres lieux, et notamment ceux de {o.city}, les transports et le stationnement ne sont pas encore publiés. <a href={contact} class="email-link">Écrivez-nous</a>, on vous répondra.</p>
+                </div>
+                <div class="ip-access-block">
+                    <h3>Accessibilité (PMR)</h3>
+                    {accessibility.length > 0
+                        ? accessibility.map(e => <p>Pour <a href={c.path(e)} set:html={c.titleHtml(e)} /> : {info(e, 'accessibility')}</p>)
+                        : <p>Nous n'avons pas encore publié d'informations vérifiées sur l'accès en fauteuil roulant ou les aménagements des lieux. Si vous en avez besoin, <a href={contact} class="email-link">écrivez-nous avant l'événement</a> : on vérifie avec le lieu et on vous répond.</p>}
+                </div>
+            </div>
+        </section>
 
-                <dt>Quand a lieu le prochain événement ?</dt>
-                <dd>{next
-                    ? <Fragment>Le prochain rendez-vous confirmé est <a href={c.path(next)}>{next.title}</a>, le {formatDateLong(next)} à {next.venue?.city || ''}. Toutes les dates sont sur l'<a href="/agenda/">agenda</a>.</Fragment>
-                    : <Fragment>Aucune date n'est confirmée pour le moment.{announced.length ? ` ${announced[0].description}` : ''} Les dates sont publiées sur l'<a href="/agenda/">agenda</a> dès leur confirmation.</Fragment>}</dd>
+        <section class="ip-faq" id="faq" aria-labelledby="faq-titre">
+            <div class="ip-faq-head">
+                <Reveal as="h2" variant="lines" id="faq-titre" class="ip-h2">Questions fréquentes</Reveal>
+            </div>
+            <div class="ip-faq-groups">
+                <div class="ip-faq-group">
+                    <h3>Les événements</h3>
+                    <FaqItem question="Qu'est-ce que Hoppy Music ?">
+                        <p>Des concerts à {o.city} et dans les environs, organisés par l'association {o.name}, née en {o.foundingYear}. Il y a un festival{festivalNote ? ` (${festivalNote})` : ''} et, entre deux festivals, des Sessions. Des artistes locaux, des bières artisanales. « Hop » veut dire houblon en anglais.</p>
+                    </FaqItem>
+                    <FaqItem question="Quelle différence entre le festival et les Sessions ?">
+                        <p>Le <a href="/festival/">Hoppy Music Festival</a> est le grand rendez-vous : une journée et une soirée de concerts, avec foodtrucks et bières artisanales.</p>
+                        <p>Les <a href="/sessions/">Hoppy Music Sessions</a> sont des soirées plus courtes, chaque fois dans un lieu et sur un thème différents{sessionThemes.length ? ` (jusqu'ici : ${listFr(sessionThemes)})` : ''}.</p>
+                    </FaqItem>
+                    <FaqItem question="Quand a lieu le prochain événement ?">
+                        <p>{next
+                            ? <Fragment>Le prochain rendez-vous confirmé est <a href={c.path(next)} set:html={c.titleHtml(next)} />, le {formatDateLong(next)}{next.venue ? ` à ${next.venue.city}` : ''}.</Fragment>
+                            : <Fragment>Aucune date n'est confirmée pour le moment.{nextFestival ? ` ${nextFestival.description}` : ''}</Fragment>}
+                            {' '}Toutes les dates sont sur l'<a href="/agenda/">agenda</a>.</p>
+                    </FaqItem>
+                    <FaqItem question="Qui organise Hoppy Music ?">
+                        <p>L'association <a href="/qui-sommes-nous/">{o.name}</a>, créée en {o.foundingYear} à {o.city} et animée par des bénévoles.</p>
+                    </FaqItem>
+                </div>
 
-                <dt>Combien coûtent les événements ?</dt>
-                <dd>Les tarifs sont propres à chaque événement et indiqués sur sa page.{priced.length > 0 && <Fragment> Par exemple : {priced.map((e, i) => <Fragment>{i > 0 && ' ; '}<a href={c.path(e)}>{e.title}</a> : {lcfirst(e.priceText!)}</Fragment>)}.</Fragment>}</dd>
+                <div class="ip-faq-group">
+                    <h3>Billets</h3>
+                    <FaqItem question="Combien coûte un événement ?">
+                        <p>Ça dépend de l'édition. Les tarifs pratiqués jusqu'ici sont dans le <a href="#tarifs">tableau des tarifs</a>.{priced[0] && <Fragment> Dernier exemple : <a href={c.path(priced[0])} set:html={c.titleHtml(priced[0])} />, {lcfirst(priced[0].priceText!)}.</Fragment>}</p>
+                    </FaqItem>
+                    <FaqItem question="Où acheter un billet ?">
+                        <p>Quand une billetterie en ligne est ouverte, le lien de réservation (HelloAsso) est sur la page de l'événement. Pour savoir si des places sont vendues sur place, <a href={contact} class="email-link">écrivez-nous</a>.</p>
+                    </FaqItem>
+                    {ages.length > 0 && (
+                        <FaqItem question="C'est gratuit pour les enfants ?">
+                            <p>Pour certaines éditions, oui. L'âge limite varie :</p>
+                            <ul>{ages.map(e => <li><a href={c.path(e)} set:html={c.titleHtml(e)} /> : {lcfirst(info(e, 'agePolicy')!)}</li>)}</ul>
+                            <p>Les conditions d'accueil des mineurs non accompagnés ne sont pas publiées : posez-nous la question.</p>
+                        </FaqItem>
+                    )}
+                </div>
 
-                <dt>Où acheter un billet ?</dt>
-                <dd>Lorsqu'une billetterie en ligne est ouverte, le lien de réservation (HelloAsso) figure sur la page de l'événement. Pour savoir si des places sont disponibles sur place, contactez-nous.</dd>
+                <div class="ip-faq-group">
+                    <h3>Sur place</h3>
+                    <FaqItem question="Peut-on arriver en cours de soirée ?">
+                        <p>Ça dépend de l'événement.{freeEntry.map(e => <Fragment> Pour <a href={c.path(e)} set:html={c.titleHtml(e)} /> : {lcfirst(info(e, 'access')!)}.</Fragment>)} Les conditions de chaque édition sont sur sa page.</p>
+                    </FaqItem>
+                    {food.length > 0 && (
+                        <FaqItem question="Y a-t-il à boire et à manger ?">
+                            <p>À chaque édition documentée, oui :</p>
+                            <ul>{food.map(({ e, text }) => <li><a href={c.path(e)} set:html={c.titleHtml(e)} /> : {lcfirst(text)}</li>)}</ul>
+                            <p>Le détail est dans la rubrique « Sur place » de chaque page d'événement.</p>
+                        </FaqItem>
+                    )}
+                    <FaqItem question="Les lieux sont-ils accessibles en fauteuil roulant ?">
+                        <p>L'information n'est pas encore publiée. <a href={contact} class="email-link">Écrivez-nous avant l'événement</a> : on vérifie avec le lieu et on vous répond.</p>
+                    </FaqItem>
+                    <FaqItem question="Comment venir, où se garer ?">
+                        <p>{transportEvents.length > 0 && <Fragment>Les accès publiés (transports, stationnement) sont dans <a href="#venir">Venir sur place</a>. </Fragment>}Pour les autres lieux, l'adresse est sur la page de l'événement ; pour le reste, <a href={contact} class="email-link">écrivez-nous</a>.</p>
+                    </FaqItem>
+                </div>
 
-                <dt>Peut-on arriver en cours de soirée ?</dt>
-                <dd>Cela dépend de l'événement.{accessEvents.map(e => <Fragment> Pour <a href={c.path(e)}>{e.title}</a> : {lcfirst(e.practicalInfo!.access as string)}.</Fragment>)} Les conditions de chaque édition sont précisées sur sa page.</dd>
-
-                <dt>Peut-on se restaurer sur place ?</dt>
-                <dd>Selon les éditions : foodtrucks, bières artisanales de la Brasserie d'Orville… Le détail figure dans la rubrique « Sur place » de chaque page d'événement.</dd>
-
-                <dt>Comment proposer un artiste, devenir bénévole ou nous soutenir ?</dt>
-                <dd>Écrivez-nous depuis la page <a href="/qui-sommes-nous/#contact">Qui sommes-nous</a> ou via <SocialLinks />. Vous pouvez aussi soutenir l'association par un <a href={c.site.organization.helloasso} target="_blank" rel="noopener">don sur HelloAsso</a>.</dd>
-            </dl>
-        </div>
-    </section>
+                <div class="ip-faq-group">
+                    <h3>S'impliquer</h3>
+                    <FaqItem question="Comment devenir bénévole ?">
+                        <p><a href={contact} class="email-link">Écrivez-nous</a>. On vous prévient quand on a besoin de monde, au bar, à l'accueil ou ailleurs. L'équipe est présentée sur la page <a href="/qui-sommes-nous/#benevoles">Qui sommes-nous</a>.</p>
+                    </FaqItem>
+                    <FaqItem question="Comment proposer un artiste ?">
+                        <p>Envoyez-nous un lien vers sa musique, <a href={contact} class="email-link">par e-mail</a> ou via <SocialLinks />.</p>
+                    </FaqItem>
+                    <FaqItem question="Peut-on avoir le t-shirt Hoppy Music ?">
+                        <p>Oui : <a href={contact} class="email-link">contactez-nous</a> pour savoir comment en récupérer un.</p>
+                    </FaqItem>
+                    <FaqItem question="Comment soutenir l'association ?">
+                        <p>Par un <a href={o.helloasso} target="_blank" rel="noopener">don sur HelloAsso</a>, en venant aux événements, ou en donnant un coup de main. Tout est sur <a href="/qui-sommes-nous/#soutenir">Nous soutenir</a>.</p>
+                    </FaqItem>
+                </div>
+            </div>
+            <p class="ip-faq-more">Pas de réponse à votre question ? <a href={contact} class="email-link">Écrivez-nous</a>.</p>
+        </section>
+    </div>
 </BaseLayout>
+
+<script>
+    import '../../components/about/about-motion';
+</script>

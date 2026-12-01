@@ -1,0 +1,15 @@
+---
+// Question de FAQ en accordéon natif (<details>) : lisible sans JS, ouvrable au clavier,
+// réponse présente dans le HTML (indexable). L'ouverture est animée en CSS quand le
+// navigateur le permet (::details-content), sinon elle est instantanée.
+interface Props {
+  question: string;
+  id?: string;
+  open?: boolean;
+}
+const { question, id, open = false } = Astro.props;
+---
+<details class="faq-item" id={id} open={open}>
+    <summary><span class="faq-q">{question}</span><span class="faq-sign" aria-hidden="true"></span></summary>
+    <div class="faq-a"><slot /></div>
+</details>
