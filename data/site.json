@@ -1,0 +1,35 @@
+{
+  "$comment": "Données globales du site. L'hôte canonique est www (l'apex hoppymusic.fr redirige en 308 vers www, constaté le 01/12/2026).",
+  "baseUrl": "https://www.hoppymusic.fr",
+  "name": "Hoppy Music",
+  "locale": "fr_FR",
+  "timeZone": "Europe/Paris",
+  "defaultImage": {
+    "src": "/assets/images/events/festival-2024/4.jpg",
+    "alt": "Concert du Hoppy Music Festival à Louvres, Val-d'Oise"
+  },
+  "logo": "/assets/images/HOPPY_MUSIC_Logo.png",
+  "organization": {
+    "name": "Culture Louvres et Alentours",
+    "city": "Louvres",
+    "postalCode": "95380",
+    "region": "Île-de-France",
+    "department": "Val-d'Oise",
+    "foundingYear": 2023,
+    "helloasso": "https://www.helloasso.com/associations/culture-louvres-et-alentours",
+    "website": "https://www.culturelouvresetalentours.fr/"
+  },
+  "socials": [
+    {
+      "name": "Instagram",
+      "short": "IG",
+      "url": "https://www.instagram.com/hoppymusic_festival/"
+    },
+    {
+      "name": "Facebook",
+      "short": "FB",
+      "url": "https://www.facebook.com/hoppymusicfestival"
+    }
+  ],
+  "updatedAt": "2026-12-01"
+}

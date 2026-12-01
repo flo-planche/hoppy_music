@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hoppymusic.fr/sitemap.xml
+Sitemap: https://www.hoppymusic.fr/sitemap.xml

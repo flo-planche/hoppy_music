@@ -1,0 +1,109 @@
+// Tests unitaires de la logique temporelle (horloge injectée, indépendants de la date réelle).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  temporalState, ticketState, isActive, validateEvents, endInstant, toInstant,
+  formatHours, parisOffsetMinutes, upcomingEvents, pastEvents, unannouncedEvents, hasPage,
+} from '../scripts/lib/events.mjs';
+import { loadData } from '../scripts/generate.mjs';
+
+const { events } = loadData();
+const jazz = events.find(e => e.id === 'session-2026-jazz');
+const at = iso => Date.parse(iso);
+
+test('T01 — Jazz à 16h59 le 21/11 : à venir, CTA car vente ouverte', () => {
+  const now = at('2026-11-21T16:59:00+01:00');
+  assert.equal(temporalState(jazz, now), 'upcoming');
+  assert.equal(ticketState(jazz, now), 'open');
+  assert.equal(isActive(jazz, now), true);
+});
+
+test('T02 — Jazz à 17h00 : en cours, toujours actif', () => {
+  const now = at('2026-11-21T17:00:00+01:00');
+  assert.equal(temporalState(jazz, now), 'ongoing');
+  assert.equal(isActive(jazz, now), true);
+});
+
+test('T03 — Jazz à 00h30 le 22/11 : en cours (pas d’archivage à minuit)', () => {
+  assert.equal(temporalState(jazz, at('2026-11-22T00:30:00+01:00')), 'ongoing');
+});
+
+test('T04 — Jazz à 01h00 le 22/11 puis le 01/12 : terminé, aucun CTA', () => {
+  for (const iso of ['2026-11-22T01:00:00+01:00', '2026-12-01T12:00:00+01:00']) {
+    const now = at(iso);
+    assert.equal(temporalState(jazz, now), 'past');
+    assert.equal(ticketState(jazz, now), 'none');
+    assert.equal(isActive(jazz, now), false);
+  }
+  const now = at('2026-12-01T12:00:00+01:00');
+  assert.ok(pastEvents(events, now).some(e => e.id === jazz.id));
+  assert.ok(!upcomingEvents(events, now).some(e => e.id === jazz.id));
+});
+
+test('T05 — événement estival en +02:00 : calcul exact en Europe/Paris', () => {
+  const summer = { id: 'ete', slug: 'ete', kind: 'session', publication: 'published', status: 'scheduled', title: 'Été', startDate: '2027-07-10T20:00:00+02:00', endDate: '2027-07-11T00:30:00+02:00' };
+  assert.deepEqual(validateEvents([summer]), []);
+  assert.equal(parisOffsetMinutes(toInstant(summer.startDate)), 120);
+  assert.equal(formatHours(summer), '20h → 0h30');
+  assert.equal(temporalState(summer, at('2027-07-10T18:00:00Z')), 'ongoing'); // 20h00 à Paris
+  assert.equal(temporalState(summer, at('2027-07-10T17:59:00Z')), 'upcoming');
+  // Un décalage d'hiver en plein été est refusé
+  const wrong = { ...summer, startDate: '2027-07-10T20:00:00+01:00', endDate: '2027-07-11T00:30:00+01:00' };
+  assert.ok(validateEvents([wrong]).some(e => e.includes('décalage de Paris')));
+});
+
+test('Règle sans heure de fin : date seule terminée le lendemain à 6h (Paris)', () => {
+  const fest = events.find(e => e.id === 'festival-2026');
+  assert.equal(new Date(endInstant(fest)).toISOString(), '2026-09-13T04:00:00.000Z');
+  assert.equal(temporalState(fest, at('2026-09-13T05:59:00+02:00')), 'ongoing');
+  assert.equal(temporalState(fest, at('2026-09-13T06:00:00+02:00')), 'past');
+});
+
+test('T06 — aucun événement futur confirmé au 01/12/2026 ; festival 2027 non daté', () => {
+  const now = at('2026-12-01T12:00:00+01:00');
+  assert.equal(upcomingEvents(events, now).length, 0);
+  const announced = unannouncedEvents(events, now);
+  assert.deepEqual(announced.map(e => e.id), ['festival-2027']);
+  assert.equal(hasPage(announced[0]), false, 'pas de page ni de faux MusicEvent pour une édition non datée');
+});
+
+const base = { id: 'x', slug: 'x', kind: 'session', publication: 'published', status: 'scheduled', title: 'X', startDate: '2027-03-06T19:00:00+01:00', endDate: '2027-03-06T23:00:00+01:00', ticketing: { state: 'open', url: 'https://example.org/billets' } };
+const before = at('2027-03-01T12:00:00+01:00');
+
+test('T07 — annulé : statut visible, pas de CTA, pas compté comme prochain', () => {
+  const e = { ...base, status: 'cancelled' };
+  assert.equal(ticketState(e, before), 'cancelled');
+  assert.equal(isActive(e, before), false);
+  assert.equal(hasPage(e), true, 'URL conservée');
+});
+
+test('T08 — reporté sans nouvelle date : aucun faux prochain rendez-vous', () => {
+  const e = { ...base, status: 'postponed' };
+  assert.equal(temporalState(e, before), 'unannounced');
+  assert.equal(isActive(e, before), false);
+  assert.equal(ticketState(e, before), 'postponed');
+});
+
+test('T09 — reprogrammé : previousStartDate exigé, actif à la nouvelle date', () => {
+  const e = { ...base, status: 'rescheduled' };
+  assert.ok(validateEvents([e]).some(m => m.includes('previousStartDate')));
+  const ok = { ...e, previousStartDate: '2027-02-06T19:00:00+01:00' };
+  assert.deepEqual(validateEvents([ok]), []);
+  assert.equal(isActive(ok, before), true);
+});
+
+test('T10 — complet ou vente non ouverte : pas de CTA « réserver »', () => {
+  assert.equal(ticketState({ ...base, ticketing: { state: 'sold-out', url: base.ticketing.url } }, before), 'sold-out');
+  assert.equal(ticketState({ ...base, ticketing: { state: 'not-announced' } }, before), 'not-announced');
+  assert.equal(ticketState({ ...base, ticketing: { state: 'closed' } }, before), 'closed');
+});
+
+test('T11 — brouillon : exclu des listes publiques', () => {
+  const draft = { ...base, publication: 'draft' };
+  assert.equal(hasPage(draft), false);
+  assert.equal(upcomingEvents([draft], before).length, 0);
+});
+
+test('Données réelles valides', () => {
+  assert.deepEqual(validateEvents(events), []);
+});

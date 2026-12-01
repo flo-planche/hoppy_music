@@ -1,0 +1,8 @@
+# Sources de génération et outillage : non publiés (seul le HTML généré est servi)
+scripts/
+tests/
+data/
+docs/
+.github/
+.playwright-mcp/
+README.md

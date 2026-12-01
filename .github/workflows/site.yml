@@ -1,0 +1,58 @@
+name: Site — génération et contrôles
+
+# - À chaque push / PR : vérifie que les fichiers générés sont à jour et que les tests passent.
+# - Toutes les heures : régénère le site avec l'heure réelle. Si un événement change d'état
+#   (à venir → en cours → terminé), le HTML est recommité sur main, ce qui déclenche le
+#   redéploiement Vercel. Délai maximal de bascule du HTML indexable : ~1 h (+ durée du déploiement).
+#   Entre deux régénérations, le script navigateur masque déjà les CTA expirés (data-hide-after).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-generate
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test "tests/*.test.mjs"
+      - run: node scripts/generate.mjs --check
+
+  regenerate:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/generate.mjs
+      - run: node --test "tests/*.test.mjs"
+      - name: Commit si le site a changé
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "hoppy-music-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore(site): régénération automatique des états d'événements"
+            git push
+          else
+            echo "Aucun changement."
+          fi
