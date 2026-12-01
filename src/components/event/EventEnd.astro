@@ -47,7 +47,7 @@ const closed = !ticket && state !== 'past';
                     ) : announced ? (
                         <p class="ev-end-line"><strong>{announced.title}</strong><br>{announced.description || 'Date à venir.'}</p>
                     ) : (
-                        <p class="ev-end-line">La prochaine date sera publiée dans l'agenda.</p>
+                        <p class="ev-end-line"><strong>Agenda {c.season} à venir</strong><br>Les dates seront publiées dans l'agenda dès qu'elles seront fixées.</p>
                     )}
                     <p class="ev-end-line ev-end-social">Les annonces passent aussi par <SocialLinks />.</p>
                     <p class="ev-end-actions">

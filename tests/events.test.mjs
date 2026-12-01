@@ -59,12 +59,20 @@ test('Règle sans heure de fin : date seule terminée le lendemain à 6h (Paris)
   assert.equal(temporalState(fest, at('2024-09-15T06:00:00+02:00')), 'past');
 });
 
-test('T06 — aucun événement futur confirmé au 01/12/2026 ; festival 2027 non daté', () => {
+test('T06 — aucun événement futur confirmé au 01/12/2026 ; rien d’annoncé sans date', () => {
   const now = at('2026-12-01T12:00:00+01:00');
   assert.equal(upcomingEvents(events, now).length, 0);
-  const announced = unannouncedEvents(events, now);
-  assert.deepEqual(announced.map(e => e.id), ['festival-2027']);
-  assert.equal(hasPage(announced[0]), false, 'pas de page ni de faux MusicEvent pour une édition non datée');
+  assert.deepEqual(unannouncedEvents(events, now), [], 'agenda 2027 à venir : aucun événement annoncé');
+});
+
+test('Saison attendue : année en cours jusqu’en août, suivante dès septembre (Paris)', async () => {
+  const { ctx } = await import('../src/lib/context.mjs');
+  const { site, photos } = loadData();
+  const season = iso => ctx(site, events, at(iso), photos).season;
+  assert.equal(season('2026-12-01T12:00:00+01:00'), 2027);
+  assert.equal(season('2027-03-01T12:00:00+01:00'), 2027);
+  assert.equal(season('2026-08-31T23:30:00+02:00'), 2026);
+  assert.equal(season('2026-08-31T22:30:00Z'), 2027);
 });
 
 const base = { id: 'x', slug: 'x', kind: 'session', publication: 'published', status: 'scheduled', title: 'X', startDate: '2027-03-06T19:00:00+01:00', endDate: '2027-03-06T23:00:00+01:00', ticketing: { state: 'open', url: 'https://example.org/billets' } };

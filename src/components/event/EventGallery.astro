@@ -2,50 +2,78 @@
 // Galerie d'une édition en chapitres : un par artiste (ordre de la programmation), puis
 // « Autour de la scène ». Chaque vignette est un lien vers l'image (sans JS) qui ouvre la
 // lightbox commune (un seul groupe : on passe d'un artiste à l'autre avec les flèches).
+// Mode « lineup » (archive dont les photos sont rangées par artiste) : la galerie remplace
+// la setlist. Chaque chapitre porte la fiche de l'artiste (style, créneau, présentation,
+// Instagram), y compris pour un artiste sans photo : les noms et les photos n'apparaissent
+// qu'une fois sur la page.
 import { srcset } from '../../lib/images.mjs';
 import type { HoppyEvent } from '../../lib/types';
-import type { PhotoGroup } from './view';
+import { slugify, type PhotoGroup, type Performer } from './view';
 
-interface Props { event: HoppyEvent; groups: PhotoGroup[] }
-const { event: e, groups } = Astro.props;
-const total = groups.reduce((n, g) => n + g.photos.length, 0);
-const titled = groups.some(g => g.name);
+interface Props { event: HoppyEvent; groups: PhotoGroup[]; lineup?: { title: string } }
+const { event: e, groups, lineup } = Astro.props;
 const shape = (p: { width?: number; height?: number }) => ((p.width || 4) > (p.height || 5) ? 'is-wide' : 'is-tall');
+
+let chapters: PhotoGroup[] = groups;
+if (lineup) {
+  const byName = (p: Performer) => groups.find(g => g.performer?.name.toLowerCase() === p.name.toLowerCase());
+  chapters = [
+    ...(e.performers || []).map(p => byName(p) || { id: `photos-${slugify(p.name)}`, name: p.name, performer: p, photos: [] }),
+    ...groups.filter(g => !g.performer),
+  ];
+}
+const total = chapters.reduce((n, g) => n + g.photos.length, 0);
+const titled = chapters.some(g => g.name);
+const count = (n: number) => (n > 1 ? `${n} photos` : n === 1 ? '1 photo' : '');
 ---
-{total > 0 && (
-    <section class="ev-section ev-gallery" id="photos" aria-labelledby="ev-gallery-title">
+{(total > 0 || lineup) && (
+    <section class:list={['ev-section ev-gallery', { 'is-lineup': lineup }]} id="photos" aria-labelledby="ev-gallery-title">
         <div class="ev-wrap">
             <div class="ev-gallery-head">
-                <h2 class="ev-h2" id="ev-gallery-title" data-ev-lines>En images</h2>
-                <p class="ev-gallery-count">{total} photos</p>
+                <h2 class="ev-h2" id="ev-gallery-title" data-ev-lines>{lineup ? lineup.title : 'En images'}</h2>
+                {total > 0 && <p class="ev-gallery-count">{total} photos</p>}
             </div>
-            {titled && groups.length > 1 && (
+            {!lineup && titled && chapters.length > 1 && (
                 <nav class="ev-gallery-index" aria-label="Photos par artiste">
                     <ul>
-                        {groups.map(g => <li><a href={`#${g.id}`}>{g.name} <span>{g.photos.length}</span></a></li>)}
+                        {chapters.map(g => <li><a href={`#${g.id}`}>{g.name} <span>{g.photos.length}</span></a></li>)}
                     </ul>
                 </nav>
             )}
-            {groups.map(g => (
-                <section class="ev-chapter" id={g.id} aria-label={g.name || undefined}>
-                    {g.name && (
-                        <div class="ev-chapter-head">
-                            <h3 class="ev-chapter-title">{g.name}</h3>
-                            {g.performer?.style && <p class="ev-chapter-meta">{g.performer.style}</p>}
-                            <p class="ev-chapter-meta">{g.photos.length > 1 ? `${g.photos.length} photos` : '1 photo'}</p>
-                        </div>
-                    )}
-                    <div class:list={['ev-sheet', { 'is-solo': !g.name }]}>
-                        {g.photos.map(p => (
-                            <figure class:list={['ev-shot', shape(p)]} data-ev-shot>
-                                <a href={p.src} data-lightbox={e.id} data-astro-prefetch="false" data-srcset={srcset(p)} data-caption={p.caption || p.alt}>
-                                    <img src={p.src800 || p.src} srcset={srcset(p)} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 24vw" width={p.width} height={p.height} alt={p.alt} loading="lazy" decoding="async">
-                                </a>
-                            </figure>
-                        ))}
-                    </div>
-                </section>
-            ))}
+            {chapters.map(g => {
+                const p = g.performer;
+                return (
+                    <section class:list={['ev-chapter', { 'is-empty': !g.photos.length }]} id={g.id} aria-label={g.name || undefined}>
+                        {g.name && (
+                            <div class="ev-chapter-head">
+                                <h3 class:list={['ev-chapter-title', { 'is-handle': g.name.startsWith('@') }]}>
+                                    {lineup && p?.instagram
+                                        ? <a href={p.instagram} target="_blank" rel="noopener" aria-label={`${g.name} sur Instagram (nouvel onglet)`}>{g.name}</a>
+                                        : g.name}
+                                </h3>
+                                {p?.style && <p class="ev-chapter-meta ev-chapter-style">{p.style}</p>}
+                                {lineup && p?.slot && <p class="ev-chapter-meta">{p.slot}</p>}
+                                {lineup && p?.description && <p class="ev-chapter-desc">{p.description}</p>}
+                                {g.photos.length > 0 && <p class="ev-chapter-meta">{count(g.photos.length)}</p>}
+                                {lineup && p?.instagram && (
+                                    <p class="ev-chapter-links"><a href={p.instagram} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">Instagram</a></p>
+                                )}
+                            </div>
+                        )}
+                        {g.photos.length > 0 && (
+                            <div class:list={['ev-sheet', { 'is-solo': !g.name }]}>
+                                {g.photos.map(ph => (
+                                    <figure class:list={['ev-shot', shape(ph)]} data-ev-shot>
+                                        <a href={ph.src} data-lightbox={e.id} data-astro-prefetch="false" data-srcset={srcset(ph)} data-caption={ph.caption || ph.alt}>
+                                            <img src={ph.src800 || ph.src} srcset={srcset(ph)} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 24vw" width={ph.width} height={ph.height} alt={ph.alt} loading="lazy" decoding="async">
+                                        </a>
+                                    </figure>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                );
+            })}
         </div>
     </section>
 )}

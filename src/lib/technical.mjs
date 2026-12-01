@@ -69,7 +69,7 @@ Ce fichier est généré automatiquement depuis les mêmes données que le site.
 
 ## Prochains rendez-vous
 
-${upcoming.length ? upcoming.map(line).join('\n') : '- Aucune date confirmée pour le moment.'}
+${upcoming.length ? upcoming.map(line).join('\n') : `- Aucune date confirmée pour le moment : l'agenda ${c.season} est à venir.`}
 ${announced.map(e => `- ${e.title} : ${e.announcedYear ? `annoncé pour ${e.announcedYear}, ` : ''}date non annoncée.`).join('\n')}
 
 ## Pages principales

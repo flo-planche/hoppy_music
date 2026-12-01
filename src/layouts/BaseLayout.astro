@@ -51,6 +51,8 @@ const c = getSite();
 const { site, abs } = c;
 const share = image || site.defaultImage;
 const canonical = path && !noindex ? abs(path) : null;
+const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
+const umamiSrc = import.meta.env.PUBLIC_UMAMI_SRC || 'https://cloud.umami.is/script.js';
 const nodes = [...jsonld, ...(breadcrumbs.length ? [breadcrumbLd(c, breadcrumbs)] : [])];
 const ogTitleText = ogTitle || title;
 ---
@@ -100,6 +102,9 @@ const ogTitleText = ogTitle || title;
         })(document.documentElement);
     </script>
     <ClientRouter fallback="swap" />
+    {/* Mesure d'audience Umami (sans cookie), seulement si l'identifiant est fourni au build
+        et seulement sur le domaine de production (docs/mesure-audience.md). */}
+    {umamiId && <script is:inline defer src={umamiSrc} data-website-id={umamiId} data-domains="www.hoppymusic.fr" data-exclude-hash="true"></script>}
     {nodes.length > 0 && <script is:inline type="application/ld+json" set:html={serializeLd(nodes)} />}
     <slot name="head" />
 </head>

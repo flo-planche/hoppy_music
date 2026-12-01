@@ -57,7 +57,11 @@ const year = announced ? String(c.year(announced)) : '';
                         {announced.description && <p class="hm-next-desc">{announced.description}</p>}
                     </Fragment>
                 ) : (
-                    <p class="hm-next-title">La prochaine date sera publiée ici.</p>
+                    <Fragment>
+                        <p class="hm-next-big hm-next-big--year" aria-hidden="true"><span data-roll={String(c.season)}>{c.season}</span></p>
+                        <p class="hm-next-title">Agenda {c.season} à venir</p>
+                        <p class="hm-next-desc">Les dates des Sessions et du festival seront publiées ici dès qu'elles seront fixées.</p>
+                    </Fragment>
                 )}
                 <p class="hm-next-desc">Pour être prévenu, suivez-nous sur <SocialLinks />.</p>
                 <p class="hm-actions"><a class="hm-link" href="/agenda/">Voir l'agenda et les archives</a></p>

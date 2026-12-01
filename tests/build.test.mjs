@@ -140,7 +140,8 @@ test('HM-01 / T04 — accueil au 01/12/2026 : aucun CTA ni libellé futur pour J
   assert.ok(!home.includes('helloasso.com/associations/culture-louvres-et-alentours/evenements/hoppy-music-session-jazz'), 'lien de réservation Jazz encore présent');
   assert.ok(!/Prochain rendez-vous[^<]*<\/span><br>\s*<span class="hero-next-title">[^<]*Jazz/.test(home));
   assert.ok(!home.includes('À venir — Session #4'));
-  assert.ok(text(home).includes('Hoppy Music Festival 2027 — date à venir'));
+  assert.ok(text(home).includes('Agenda 2027 à venir'), 'agenda de la saison suivante annoncé sans date inventée');
+  assert.ok(!text(home).includes('Festival 2027'), 'pas de festival 2027 annoncé');
   assert.ok(!home.includes('"MusicEvent"'), 'pas d’Event sur une page générale');
 });
 

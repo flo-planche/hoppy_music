@@ -577,24 +577,6 @@
         "state": "open"
       },
       "updatedAt": "2026-12-01"
-    },
-    {
-      "id": "festival-2027",
-      "slug": "2027",
-      "kind": "festival",
-      "publication": "published",
-      "status": "scheduled",
-      "edition": 3,
-      "title": "Hoppy Music Festival 2027",
-      "shortTitle": "3ᵉ édition",
-      "announcedYear": 2027,
-      "page": false,
-      "venue": null,
-      "description": "La 3ᵉ édition du Hoppy Music Festival est annoncée pour 2027. La date et la programmation seront publiées sur ce site dès qu'elles seront confirmées.",
-      "ticketing": {
-        "state": "not-announced"
-      },
-      "updatedAt": "2026-12-01"
     }
   ]
 }

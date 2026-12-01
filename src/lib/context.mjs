@@ -154,5 +154,8 @@ export function ctx(site, events, now, photoManifest = {}) {
     state: e => temporalState(e, now), ticket: e => ticketState(e, now), active: e => isActive(e, now),
     path: eventPath, year, lists,
     copyrightYear: parisParts(now).y,
+    // Saison dont on attend les dates quand rien n'est confirmé : l'année en cours jusqu'en
+    // août, l'année suivante à partir de septembre (après le festival).
+    season: parisParts(now).mo >= 9 ? parisParts(now).y + 1 : parisParts(now).y,
   };
 }

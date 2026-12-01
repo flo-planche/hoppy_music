@@ -3,6 +3,7 @@ import './lifecycle';
 import './transitions';
 import './motion';
 import './lightbox';
+import './analytics';
 import { onPage } from './lifecycle';
 
 // Garde-fou temporel : retire les éléments datés (bouton de réservation…) dès que

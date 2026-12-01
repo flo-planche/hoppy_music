@@ -105,11 +105,31 @@ document.addEventListener('astro:after-swap', () => {
   });
 });
 
+// Le type de transition doit rester posé jusqu'à la fin de l'animation : astro:page-load
+// arrive dès l'échange du DOM, avant que les pseudo-éléments ne démarrent. On le retire
+// quand la View Transition est terminée (ou tout de suite sans View Transitions).
+let pendingVT: Promise<unknown> | null = null;
+const start = document.startViewTransition?.bind(document);
+if (start) {
+  document.startViewTransition = ((arg: Parameters<typeof start>[0]) => {
+    const t = start(arg);
+    pendingVT = t.finished.catch(() => {});
+    return t;
+  }) as typeof document.startViewTransition;
+}
+
+function clearType() {
+  const done = pendingVT;
+  pendingVT = null;
+  const clear = () => { if (!navigating) { delete html.dataset.vt; vtType = null; } };
+  if (done) done.then(clear);
+  else clear();
+}
+
 document.addEventListener('astro:page-load', () => {
   if (!navigating) return;
   navigating = false;
-  delete html.dataset.vt;
-  vtType = null;
+  clearType();
   if (location.hash) return;
   const target = document.querySelector<HTMLElement>('main h1') || document.querySelector<HTMLElement>('main');
   if (target) {

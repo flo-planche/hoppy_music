@@ -27,6 +27,9 @@ const hero = c.heroPhoto(e);
 const state = viewState(c, e);
 const groups = photoGroups(e, c.galleryPhotos(e));
 const fem = e.kind === 'session';
+// Archive dont les photos sont rangées par artiste : la galerie sert de setlist (pas de doublon).
+const merged = m.past && groups.some(g => g.performer);
+const lineupTitle = fem ? 'Ils étaient sur scène' : `Ils étaient sur scène en ${e.startDate?.slice(0, 4)}`;
 const alert = state === 'cancelled' || state === 'postponed' ? c.ticketText(e) : null;
 ---
 <BaseLayout
@@ -61,12 +64,12 @@ const alert = state === 'cancelled' || state === 'postponed' ? c.ticketText(e) :
             </div>
         </section>
 
-        <EventLineup event={e} past={m.past} groups={groups} />
+        {!merged && <EventLineup event={e} past={m.past} groups={groups} />}
         <ArtistMarquee event={e} label={fem ? 'Artistes de la Session' : "Artistes de l'édition"} />
 
         {m.past ? (
             <Fragment>
-                <EventGallery event={e} groups={groups} />
+                <EventGallery event={e} groups={groups} lineup={merged ? { title: lineupTitle } : undefined} />
                 <EventOnsite event={e} past={m.past} />
             </Fragment>
         ) : (

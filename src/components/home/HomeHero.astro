@@ -14,7 +14,7 @@ const teaser = next
   ? { k: c.state(next) === 'ongoing' ? 'En ce moment' : 'Prochain rendez-vous', v: `${d.shortName(next)}, ${formatDateShort(next)}` }
   : announced
     ? { k: 'Prochain rendez-vous', v: `${d.shortName(announced)}, date à venir` }
-    : { k: 'Prochain rendez-vous', v: 'Date à venir' };
+    : { k: 'Prochain rendez-vous', v: `Agenda ${c.season} à venir` };
 ---
 <section class="hm-hero" data-hero>
     <div class="hm-hero-media" data-hero-media>
