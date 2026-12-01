@@ -1,0 +1,39 @@
+---
+// Notre histoire (#histoire) : texte court de l'association + frise générée depuis les données.
+import type { HoppyEvent } from '../../lib/types';
+import type { HomeData } from './home-data';
+
+interface Props { d: HomeData }
+const { d } = Astro.props;
+const { c, timeline, monthYear } = d;
+const org = c.site.organization;
+const dated = c.lists.withPage() as HoppyEvent[];
+const firstFestival = dated.find(e => e.kind === 'festival');
+const firstSession = dated.find(e => e.kind === 'session');
+const de = (s: string) => (/^[aeiouyéh]/i.test(s) ? `d'${s}` : `de ${s}`);
+---
+<section class="hm-story" id="histoire">
+    <img src="/assets/images/illustration_2.png" alt="" class="hm-story-doodle" aria-hidden="true" loading="lazy" decoding="async">
+    <div class="hm-story-grid">
+        <h2 class="hm-h2" data-split>Notre histoire</h2>
+        <div class="hm-story-text">
+            <p>En {org.foundingYear}, une bande de passionnés se rencontre autour de la bière artisanale, de la musique et de valeurs communes. De là naît l'association {org.name}, avec une envie : créer une émulation culturelle durable pour les habitants du Nord-Est du Val-d'Oise.</p>
+            {firstFestival && firstSession && (
+                <p><em>Hop</em> veut dire houblon en anglais. Le Hoppy Music Festival naît à {firstFestival.venue?.city ?? org.city} en {monthYear(firstFestival)}, puis les Hoppy Music <span class="session-word">Sessions</span> prennent le relais au fil de l'année à partir {de(monthYear(firstSession))}.</p>
+            )}
+            <a class="hm-link" href="/qui-sommes-nous/">L'association {org.name}</a>
+        </div>
+        <ol class="hm-timeline" aria-label="Les dates de Hoppy Music" data-reveal="stagger">
+            {timeline.map(([year, items]) => (
+                <li class="hm-tl-year">
+                    <span class="hm-tl-y">{year}</span>
+                    <ul>
+                        {items.map(it => (
+                            <li>{it.href ? <a href={it.href}>{it.label}</a> : <span>{it.label}</span>}<small>{it.note}</small></li>
+                        ))}
+                    </ul>
+                </li>
+            ))}
+        </ol>
+    </div>
+</section>

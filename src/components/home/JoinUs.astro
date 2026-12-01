@@ -1,0 +1,52 @@
+---
+// Fin de page : soutien (#soutien, don HelloAsso), réseaux et contact (#contact)
+// sur la photo de groupe de l'équipe bénévole.
+import Shot from './Shot.astro';
+import type { HomeData } from './home-data';
+
+interface Props { d: HomeData }
+const { d } = Astro.props;
+const { c, pick, origin } = d;
+const duo = pick('benevoles', 'photo-06.jpg');
+const group = pick('session-2026-roller', '6.jpg');
+---
+<section class="hm-support" id="soutien">
+    {duo && (
+        <div class="hm-support-photo" data-reveal="clip">
+            <Shot photo={duo} sizes="(max-width: 1024px) 100vw, 42vw" />
+        </div>
+    )}
+    <div class="hm-support-text">
+        <h2 class="hm-h2" data-split>Soutenez-nous</h2>
+        <p>Hoppy Music est une aventure collective portée par des bénévoles. Chaque événement demande du temps, de l'énergie et un peu d'argent.</p>
+        <p>Votre soutien nous permet de continuer à faire vivre la scène locale et à faire jouer des artistes émergents.</p>
+        <p class="hm-actions">
+            <a href={c.site.organization.helloasso} target="_blank" rel="noopener" class="hm-btn hm-btn--solid">Faire un don<span class="visually-hidden"> sur HelloAsso (nouvel onglet)</span></a>
+            <a href="/qui-sommes-nous/#contact" class="hm-btn">Devenir bénévole</a>
+        </p>
+    </div>
+</section>
+
+<section class="hm-contact" id="contact">
+    {group && (
+        <figure class="hm-contact-bg">
+            <Shot photo={group} sizes="100vw" />
+            <figcaption>{origin('session-2026-roller')}</figcaption>
+        </figure>
+    )}
+    <div class="hm-contact-grid">
+        <div class="hm-contact-col">
+            <h2 class="hm-kicker">Suivez-nous</h2>
+            <ul class="hm-socials">
+                {c.site.socials.map((s: { url: string; name: string }) => (
+                    <li><a href={s.url} target="_blank" rel="noopener">{s.name}<span class="visually-hidden"> (nouvel onglet)</span></a></li>
+                ))}
+            </ul>
+        </div>
+        <div class="hm-contact-col">
+            <h2 class="hm-kicker">Contactez-nous</h2>
+            <p>Une question, une envie de collab, un artiste à nous conseiller ou juste envie de dire bonjour ? Toute l'équipe Hoppy Music sera ravie de vous répondre.</p>
+            <a href="/qui-sommes-nous/#contact" class="hm-btn hm-btn--solid email-link">Nous écrire</a>
+        </div>
+    </div>
+</section>

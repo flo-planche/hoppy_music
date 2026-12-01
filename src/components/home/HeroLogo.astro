@@ -1,10 +1,12 @@
 ---
-// Logo de l'accueil : image SVG, remplacée par un nuage de particules aux couleurs du
-// houblon (Three.js 0.160.0 depuis jsDelivr) si WebGL est disponible et sans « reduced motion ».
+// Logo de l'accueil. Sans JS, sans WebGL ou avec « réduire les animations » : le SVG.
+// Sinon, nuage de particules aux couleurs du houblon (Three.js 0.160.0, jsDelivr) :
+// les points se rassemblent en logo à l'arrivée, puis se dispersent quand le hero
+// quitte l'écran. La boucle s'arrête hors écran et onglet caché.
 ---
-<div class="hero-logo-wrap" id="heroLogoWrap">
-    <img src="/assets/images/hoppy-music-logo.svg" alt="Hoppy Music" class="hero-logo" id="heroLogoImg" width="549" height="275">
-    <canvas id="heroLogoCanvas" class="hero-logo-canvas" aria-hidden="true"></canvas>
+<div class="hm-logo" id="hmLogo">
+    <img src="/assets/images/hoppy-music-logo.svg" alt="Hoppy Music" class="hm-logo-img" width="549" height="275">
+    <canvas class="hm-logo-canvas" aria-hidden="true"></canvas>
 </div>
 
 <script>
@@ -12,10 +14,10 @@
 
     const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 
-    onPage('#heroLogoWrap', wrap => {
+    onPage('#hmLogo', wrap => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const canvas = wrap.querySelector<HTMLCanvasElement>('#heroLogoCanvas');
-        const img = wrap.querySelector<HTMLImageElement>('#heroLogoImg');
+        const canvas = wrap.querySelector<HTMLCanvasElement>('.hm-logo-canvas');
+        const img = wrap.querySelector<HTMLImageElement>('.hm-logo-img');
         if (!canvas || !img) return;
 
         let disposed = false;
@@ -34,23 +36,25 @@
                 });
                 if (disposed) return;
 
-                const sampleWidth = 240;
-                const sampleHeight = Math.round(sampleWidth * (img.naturalHeight / img.naturalWidth));
+                // Échantillonnage du SVG : environ un point tous les 3 px à l'écran.
+                const box = wrap.getBoundingClientRect();
+                const sw = Math.max(120, Math.min(300, Math.round(box.width / 3.2) * 2));
+                const sh = Math.round(sw * (img.naturalHeight / img.naturalWidth));
                 const sample = document.createElement('canvas');
-                sample.width = sampleWidth;
-                sample.height = sampleHeight;
+                sample.width = sw;
+                sample.height = sh;
                 const sctx = sample.getContext('2d');
                 if (!sctx) return;
-                sctx.drawImage(img, 0, 0, sampleWidth, sampleHeight);
-                const data = sctx.getImageData(0, 0, sampleWidth, sampleHeight).data;
+                sctx.drawImage(img, 0, 0, sw, sh);
+                const data = sctx.getImageData(0, 0, sw, sh).data;
 
                 const targets: number[] = [];
                 const colorTs: number[] = [];
-                for (let y = 0; y < sampleHeight; y += 2) {
-                    for (let x = 0; x < sampleWidth; x += 2) {
-                        if (data[(y * sampleWidth + x) * 4 + 3] > 128) {
-                            targets.push((x / sampleWidth - 0.5) * 2, -(y / sampleHeight - 0.5) * 2 * (sampleHeight / sampleWidth), 0);
-                            colorTs.push(x / sampleWidth);
+                for (let y = 0; y < sh; y += 2) {
+                    for (let x = 0; x < sw; x += 2) {
+                        if (data[(y * sw + x) * 4 + 3] > 128) {
+                            targets.push((x / sw - 0.5) * 2, -(y / sh - 0.5) * 2 * (sh / sw), 0);
+                            colorTs.push(x / sw);
                         }
                     }
                 }
@@ -58,80 +62,99 @@
                 if (count < 50) return;
 
                 const palette = ['#F0A830', '#F04854', '#CC3F7E', '#8454A0', '#3C90A8'].map(c => new THREE.Color(c));
-                const positions = new Float32Array(targets);
-                const targetArr = new Float32Array(targets);
+                const target = new Float32Array(targets);
+                const origin = new Float32Array(count * 3);
+                const scatter = new Float32Array(count * 3);
+                const positions = new Float32Array(count * 3);
                 const colors = new Float32Array(count * 3);
                 const phases = new Float32Array(count);
-                const freqs = new Float32Array(count);
-                const amps = new Float32Array(count);
+                const delays = new Float32Array(count);
                 for (let i = 0; i < count; i++) {
-                    const scaled = Math.min(Math.max(colorTs[i], 0), 1) * (palette.length - 1);
-                    const a = Math.floor(scaled);
-                    const b = Math.min(a + 1, palette.length - 1);
-                    const col = palette[a].clone().lerp(palette[b], scaled - a);
-                    colors[i * 3] = col.r; colors[i * 3 + 1] = col.g; colors[i * 3 + 2] = col.b;
+                    const s = Math.min(Math.max(colorTs[i], 0), 1) * (palette.length - 1);
+                    const a = Math.floor(s);
+                    const col = palette[a].clone().lerp(palette[Math.min(a + 1, palette.length - 1)], s - a);
+                    colors.set([col.r, col.g, col.b], i * 3);
                     phases[i] = Math.random() * Math.PI * 2;
-                    freqs[i] = 0.7 + Math.random() * 1.1;
-                    amps[i] = 0.016 + Math.random() * 0.022;
+                    // Départ : un nuage large, comme de la fumée de scène ; les points de gauche arrivent d'abord.
+                    const ang = Math.random() * Math.PI * 2;
+                    // Rayon contenu dans le cadre du canvas, pour ne pas couper le nuage.
+                    const rad = 0.25 + Math.random() * 0.8;
+                    origin.set([Math.cos(ang) * rad, Math.sin(ang) * rad * 0.45, (Math.random() - 0.5) * 2], i * 3);
+                    delays[i] = colorTs[i] * 0.45 + Math.random() * 0.25;
+                    // Direction de dispersion au scroll.
+                    scatter.set([(Math.random() - 0.5) * 2.4, (Math.random() - 0.2) * 1.8, (Math.random() - 0.5) * 2], i * 3);
                 }
+                positions.set(origin);
 
                 const geometry = new THREE.BufferGeometry();
                 geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
                 geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-                const glow = new THREE.PointsMaterial({ size: 0.19, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
-                const core = new THREE.PointsMaterial({ size: 0.05, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+                // Caméra orthographique : la taille des points est en pixels.
+                const pr = Math.min(window.devicePixelRatio || 1, 1.5);
+                const dot = Math.min(Math.max(box.width / 130, 1.8), 3.4);
+                const glow = new THREE.PointsMaterial({ size: dot * pr, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+                const core = new THREE.PointsMaterial({ size: dot * 0.36 * pr, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
                 const scene = new THREE.Scene();
                 scene.add(new THREE.Points(geometry, glow));
                 scene.add(new THREE.Points(geometry, core));
                 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
                 camera.position.z = 5;
                 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
-                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+                renderer.setPixelRatio(pr);
 
                 const resize = () => {
-                    const rect = wrap.getBoundingClientRect();
-                    if (!rect.width || !rect.height) return;
-                    renderer.setSize(rect.width, rect.height, false);
+                    const r = wrap.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    renderer.setSize(r.width, r.height, false);
                     const halfW = 1.08;
-                    const halfH = halfW / (rect.width / rect.height);
-                    camera.left = -halfW; camera.right = halfW; camera.top = halfH; camera.bottom = -halfH;
+                    const halfH = halfW / (r.width / r.height);
+                    Object.assign(camera, { left: -halfW, right: halfW, top: halfH, bottom: -halfH });
                     camera.updateProjectionMatrix();
                 };
                 resize();
                 window.addEventListener('resize', resize, { signal: ac.signal });
-                wrap.classList.add('js-active');
+                wrap.classList.add('is-live');
 
-                let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
-                window.addEventListener('mousemove', e => {
-                    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
-                    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+                let mx = 0, my = 0, tx = 0, ty = 0;
+                window.addEventListener('pointermove', e => {
+                    tx = (e.clientX / window.innerWidth - 0.5) * 2;
+                    ty = (e.clientY / window.innerHeight - 0.5) * 2;
                 }, { signal: ac.signal });
 
-                const posAttr = geometry.attributes.position;
+                const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+                const pos = geometry.attributes.position;
                 const start = performance.now();
                 let visible = true;
-                const animate = (now: number) => {
+                const frame = (now: number) => {
                     if (!visible || document.hidden || disposed) { rafId = null; return; }
-                    rafId = requestAnimationFrame(animate);
+                    rafId = requestAnimationFrame(frame);
                     const t = (now - start) / 1000;
-                    mouseX += (targetX - mouseX) * 0.04;
-                    mouseY += (targetY - mouseY) * 0.04;
-                    camera.position.x = mouseX * 0.12;
-                    camera.position.y = -mouseY * 0.08;
+                    // 0 en haut de page, 1 quand le logo a remonté d'une hauteur d'écran.
+                    const top = wrap.getBoundingClientRect().top;
+                    const leave = Math.min(Math.max((window.innerHeight * 0.35 - top) / (window.innerHeight * 0.6), 0), 1);
+                    mx += (tx - mx) * 0.04;
+                    my += (ty - my) * 0.04;
+                    camera.position.x = mx * 0.1;
+                    camera.position.y = -my * 0.07;
                     camera.lookAt(0, 0, 0);
-                    const fade = Math.min(t / 0.6, 1);
-                    glow.opacity = 0.9 * fade;
-                    core.opacity = 0.8 * fade;
+                    glow.opacity = Math.min(t / 0.4, 1) * 0.95 * (1 - leave * 0.7);
+                    core.opacity = Math.min(t / 0.4, 1) * 0.7 * (1 - leave * 0.7);
+                    const a = pos.array as Float32Array;
+                    const spread = leave * leave;
                     for (let i = 0; i < count; i++) {
-                        const ph = phases[i], f = freqs[i], am = amps[i];
-                        posAttr.array[i * 3] = targetArr[i * 3] + Math.sin(t * f + ph) * am + Math.cos(t * f * 0.6 + ph * 1.7) * am * 0.5;
-                        posAttr.array[i * 3 + 1] = targetArr[i * 3 + 1] + Math.cos(t * f * 0.8 + ph * 1.3) * am + Math.sin(t * f * 0.45 + ph * 2.1) * am * 0.5;
-                        posAttr.array[i * 3 + 2] = Math.sin(t * f * 0.5 + ph) * am * 1.5;
+                        const k = expoOut(Math.max(0, (t - delays[i]) / 1.6));
+                        const ph = phases[i];
+                        const wob = 0.012 + spread * 0.05;
+                        for (let d = 0; d < 3; d++) {
+                            const j = i * 3 + d;
+                            const settled = origin[j] + (target[j] - origin[j]) * k;
+                            a[j] = settled + scatter[j] * spread + Math.sin(t * (0.8 + d * 0.3) + ph + d) * wob;
+                        }
                     }
-                    posAttr.needsUpdate = true;
+                    pos.needsUpdate = true;
                     renderer.render(scene, camera);
                 };
-                const startLoop = () => { if (rafId === null && visible && !document.hidden && !disposed) rafId = requestAnimationFrame(animate); };
+                const startLoop = () => { if (rafId === null && visible && !document.hidden && !disposed) rafId = requestAnimationFrame(frame); };
                 const io = new IntersectionObserver(entries => { entries.forEach(en => { visible = en.isIntersecting; }); startLoop(); });
                 io.observe(wrap);
                 document.addEventListener('visibilitychange', startLoop, { signal: ac.signal });

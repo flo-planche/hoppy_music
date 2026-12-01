@@ -1,0 +1,50 @@
+---
+// Hero de l'accueil : séquence de photos réelles en fondu lent (pause possible), logo,
+// h1 explicite, rappel du prochain rendez-vous. Sans JS : la première photo seule.
+import HeroLogo from './HeroLogo.astro';
+import Shot from './Shot.astro';
+import { formatDateShort } from '../../lib/events.mjs';
+import type { HomeData } from './home-data';
+
+interface Props { d: HomeData }
+const { d } = Astro.props;
+const { c, heroSlides: slides, next, announced } = d;
+
+const teaser = next
+  ? { k: c.state(next) === 'ongoing' ? 'En ce moment' : 'Prochain rendez-vous', v: `${d.shortName(next)}, ${formatDateShort(next)}` }
+  : announced
+    ? { k: 'Prochain rendez-vous', v: `${d.shortName(announced)}, date à venir` }
+    : { k: 'Prochain rendez-vous', v: 'Date à venir' };
+---
+<section class="hm-hero" data-hero>
+    <div class="hm-hero-media" data-hero-media>
+        {slides.map((s, i) => (
+            <div class:list={['hm-slide', { 'is-on': i === 0 }]} data-slide data-caption={s.caption} aria-hidden={i > 0 ? 'true' : undefined}>
+                <Shot photo={s.photo} sizes="100vw" eager={i === 0} decorative={i > 0} />
+            </div>
+        ))}
+    </div>
+    <div class="hm-hero-shade" aria-hidden="true"></div>
+
+    <div class="hm-hero-inner" data-hero-inner>
+        <HeroLogo />
+        <h1 class="hm-hero-title" data-hero-split>Festival de musique et concerts à Louvres (Val-d'Oise)</h1>
+        <p class="hm-hero-tag" data-hero-fade>{c.site.brand.baseline}</p>
+    </div>
+
+    <div class="hm-hero-foot" data-hero-fade>
+        <a class="hm-hero-next" href="#a-la-une">
+            <span class="hm-hero-next-k">{teaser.k}</span>
+            <span class="hm-hero-next-v">{teaser.v}</span>
+        </a>
+        {slides.length > 1 && (
+            <div class="hm-hero-reel">
+                <p class="hm-hero-caption"><span data-hero-caption>{slides[0].caption}</span></p>
+                <p class="hm-hero-count" aria-hidden="true"><span data-hero-count>1</span>/{slides.length}</p>
+                <button type="button" class="hm-hero-pause" data-hero-pause aria-pressed="false" hidden>
+                    <span class="hm-pause-ico" aria-hidden="true"></span><span data-label>Pause</span>
+                </button>
+            </div>
+        )}
+    </div>
+</section>
