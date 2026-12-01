@@ -747,75 +747,7 @@ h1, h2, h3, h4, h5, h6 {
     cursor: pointer;
 }
 
-/* ============================================
-   FOOTER
-   ============================================ */
-
-.footer {
-    background: var(--color-surface);
-    padding: var(--space-2xl) var(--space-xl);
-}
-
-.footer-content {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: var(--space-2xl);
-    margin-bottom: var(--space-xl);
-}
-
-.footer-col h3 {
-    font-family: var(--font-heading);
-    font-size: 16px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    margin-bottom: var(--space-md);
-}
-
-.footer-logo { max-width: 180px; height: auto; margin-bottom: var(--space-md); }
-
-.footer-socials { display: flex; gap: var(--space-md); }
-
-.footer-social-link {
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--color-text);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-text);
-    text-decoration: none;
-    transition: all var(--transition-fast);
-    font-size: 12px;
-}
-
-.footer-social-link:hover {
-    background: var(--color-glass);
-    transform: translateY(-2px);
-}
-
-.footer-link {
-    display: block;
-    color: var(--color-text);
-    text-decoration: none;
-    margin-bottom: var(--space-sm);
-    transition: opacity var(--transition-fast);
-}
-
-.footer-link:hover { opacity: 0.7; }
-
-.footer-assoc {
-    font-size: 13px;
-    color: var(--color-text-secondary);
-}
-
-.footer-bottom {
-    text-align: center;
-    font-size: 12px;
-    color: var(--color-text-secondary);
-}
+/* Pied de page : src/styles/footer.css */
 
 /* ============================================
    BUTTONS
@@ -869,7 +801,7 @@ h1, h2, h3, h4, h5, h6 {
 @media (max-width: 1024px) {
     .nav-left, .nav-right { display: none; }
     .tabbar { display: block; }
-    body { padding-bottom: 74px; }
+    body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 
     .nav,
     .nav.scrolled {
@@ -998,8 +930,6 @@ a.concept-meta {
 }
 
 a.concept-meta:hover { opacity: 0.8; }
-
-.footer-assoc a { color: var(--color-text-secondary); }
 
 .lightbox-nav {
     position: absolute;
@@ -1269,14 +1199,6 @@ a.concept-meta:hover { opacity: 0.8; }
     .page-section h2 { font-size: 24px; }
     .event-list-item { grid-template-columns: 96px 1fr; gap: var(--space-md); }
     .event-facts li { flex-direction: column; gap: 0; }
-}
-
-.footer-heading {
-    font-family: var(--font-heading);
-    font-size: 16px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    margin-bottom: var(--space-md);
 }
 
 .festival-block-title {
