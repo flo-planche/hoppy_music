@@ -12,13 +12,15 @@
   "organization": {
     "name": "Culture Louvres et Alentours",
     "alternateName": "Culture Louvres & Alentours",
+    "street": "15 rue de Paris",
     "city": "Louvres",
     "postalCode": "95380",
     "region": "Île-de-France",
     "department": "Val-d'Oise",
     "foundingYear": 2023,
     "helloasso": "https://www.helloasso.com/associations/culture-louvres-et-alentours",
-    "website": "https://www.culturelouvresetalentours.fr/"
+    "website": "https://www.culturelouvresetalentours.fr/",
+    "legalForm": "Association loi 1901"
   },
   "brand": {
     "name": "Hoppy Music",

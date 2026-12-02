@@ -380,6 +380,8 @@
 [data-drift] { overflow: hidden; }
 
 /* Comptes Instagram publiés tels quels (@nom) : pas de capitales, coupure possible. */
+.page-section .ed-names a { color: inherit; text-decoration: none; }
+.page-section .ed-names a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
 .page-section .ed-names li.is-handle { font-family: var(--font-body); font-weight: 700; text-transform: none; letter-spacing: 0; font-size: 0.86em; }
 
 /* Mot « Session » tracé au marqueur (list-motion.ts pose .is-marked à l'entrée dans l'écran). */

@@ -17,7 +17,9 @@ export function snapshotData() {
   // vente. Les tests à 16h59 le jour J vérifient le bouton « Réserver » ; après la fin de
   // l'événement, ticketState() la considère fermée de toute façon.
   const kept = events.filter(e => e.startDate && toInstant(e.startDate) <= cutoff)
-    .map(e => (e.ticketing?.state === 'closed' && e.ticketing.url ? { ...e, ticketing: { ...e.ticketing, state: 'open' } } : e));
+    .map(e => (e.ticketing?.state === 'closed' && e.ticketing.url ? { ...e, ticketing: { ...e.ticketing, state: 'open' } } : e))
+    // Corrections faites après le 01/12/2026 : datées du 01/12 pour ne pas tomber « dans le futur ».
+    .map(e => (e.updatedAt > REFERENCE.slice(0, 10) ? { ...e, updatedAt: REFERENCE.slice(0, 10) } : e));
   const ids = new Set([...kept.map(e => e.id), 'benevoles']);
   const keptPhotos = Object.fromEntries(Object.entries(photos).filter(([k]) => k.startsWith('$') || ids.has(k)));
   const cur = site.curation || {};
