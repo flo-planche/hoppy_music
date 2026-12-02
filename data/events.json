@@ -193,7 +193,11 @@
         "state": "closed"
       },
       "updatedAt": "2026-12-02",
-      "endDate": "2025-04-19T00:00:00+02:00"
+      "endDate": "2025-04-19T00:00:00+02:00",
+      "openagenda": {
+        "agenda": 3504934,
+        "uid": 12390685
+      }
     },
     {
       "id": "session-2025-louvres",
@@ -269,7 +273,11 @@
         "state": "closed"
       },
       "updatedAt": "2026-12-02",
-      "endDate": "2025-09-14T01:00:00+02:00"
+      "endDate": "2025-09-14T01:00:00+02:00",
+      "openagenda": {
+        "agenda": 3504934,
+        "uid": 1252847
+      }
     },
     {
       "id": "session-2026-roller",
@@ -400,7 +408,11 @@
       "ticketing": {
         "state": "closed"
       },
-      "updatedAt": "2026-12-02"
+      "updatedAt": "2026-12-02",
+      "openagenda": {
+        "agenda": 3504934,
+        "uid": 40736425
+      }
     },
     {
       "id": "festival-2026",
