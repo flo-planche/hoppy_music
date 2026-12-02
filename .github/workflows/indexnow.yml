@@ -5,6 +5,8 @@ name: IndexNow — prévenir Bing des pages modifiées
 # contenu des pages du sitemap avec le dernier envoi et signale à IndexNow celles qui ont changé.
 # L'état du dernier envoi est gardé dans le cache GitHub Actions ; s'il a expiré (7 jours sans
 # déploiement), tout le sitemap est renvoyé, ce qui est sans conséquence.
+# Le cache n'étant pas disponible pour l'événement deployment_status (pas de branche associée),
+# le job « relay » relance ce workflow sur main (workflow_dispatch), où le job « ping » travaille.
 # Aucun secret : la clé IndexNow est publique par conception (public/<clé>.txt).
 
 on:
@@ -19,10 +21,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  relay:
+    if: github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run indexnow.yml --repo "$GITHUB_REPOSITORY" --ref main
+
   ping:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
