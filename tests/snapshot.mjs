@@ -13,7 +13,11 @@ export const REFERENCE = '2026-12-01T12:00:00+01:00';
 export function snapshotData() {
   const { site, events, photos } = loadData();
   const cutoff = toInstant(REFERENCE);
-  const kept = events.filter(e => e.startDate && toInstant(e.startDate) <= cutoff);
+  // Billetterie fermée après coup (« closed » + url) : remise « open », son état pendant la
+  // vente. Les tests à 16h59 le jour J vérifient le bouton « Réserver » ; après la fin de
+  // l'événement, ticketState() la considère fermée de toute façon.
+  const kept = events.filter(e => e.startDate && toInstant(e.startDate) <= cutoff)
+    .map(e => (e.ticketing?.state === 'closed' && e.ticketing.url ? { ...e, ticketing: { ...e.ticketing, state: 'open' } } : e));
   const ids = new Set([...kept.map(e => e.id), 'benevoles']);
   const keptPhotos = Object.fromEntries(Object.entries(photos).filter(([k]) => k.startsWith('$') || ids.has(k)));
   const cur = site.curation || {};

@@ -130,5 +130,10 @@
       ]
     ]
   },
+  "verification": {
+    "$comment": "Codes des balises de vérification (attribut content) de Google Search Console et Bing Webmaster Tools. Vide = pas de balise.",
+    "google": "",
+    "bing": ""
+  },
   "updatedAt": "2026-12-01"
 }
