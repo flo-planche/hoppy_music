@@ -310,6 +310,13 @@ function validateExtraFields(e, where) {
       if (!isText(l?.label) || !/^https:\/\//.test(l?.url || '')) errors.push(`${where} : lien externe invalide (label + url https:// requis)`);
     }
   }
+  // Fiche OpenAgenda écrite par scripts/event-openagenda.mjs.
+  if (e.openagenda !== undefined) {
+    const oa = e.openagenda;
+    if (!oa || !Number.isInteger(oa.agenda) || !Number.isInteger(oa.uid) || Object.keys(oa).some(k => !['agenda', 'uid'].includes(k))) {
+      errors.push(`${where} : openagenda doit valoir { "agenda": <uid entier>, "uid": <uid entier> }`);
+    }
+  }
   for (const key of ['onsite']) {
     for (const o of e[key] || []) if (!isText(o?.label) || !isText(o?.value)) errors.push(`${where} : ${key} : label et value requis`);
   }

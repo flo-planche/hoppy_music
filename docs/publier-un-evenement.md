@@ -98,6 +98,45 @@ Une information non sourcée ne s'écrit pas : la laisser vide et l'ajouter au r
 - **Bing (et Copilot, DuckDuckGo, la recherche de ChatGPT)** : automatique. Après chaque mise en ligne, `.github/workflows/indexnow.yml` lance `scripts/indexnow.mjs`, qui envoie à IndexNow les pages dont le contenu a changé. Suivi dans Bing Webmaster Tools → IndexNow. Envoi manuel : onglet Actions de GitHub → « IndexNow » → Run workflow.
 - **Google** : n'utilise pas IndexNow et n'a plus de « ping » de sitemap. Le sitemap déclaré dans Search Console suffit en temps normal (Google repasse au bout de quelques jours). Pour une annonce qui compte (nouvelle date, billetterie ouverte, report, annulation) : Search Console → « Inspection de l'URL » → coller l'adresse de la page → « Demander une indexation ». Une minute, à faire une fois par page.
 
+## Agendas extérieurs (OpenAgenda, tourisme, mairies)
+
+Une fois l'événement publié sur le site, on le diffuse. Les agendas du territoire (Louvres, Roissy Pays de France, Écouen, Fosses, Marly-la-Ville, Survilliers, Goussainville, Roissy-en-France, Office de tourisme Grand Roissy) tournent tous sur **OpenAgenda**, dans le réseau de la communauté d'agglomération. Une fiche OpenAgenda bien faite y circule ; le reste se fait par formulaire ou par mail.
+
+### OpenAgenda : mise en place (une seule fois)
+
+1. Créer un compte OpenAgenda au nom de l'association (adresse générique de l'asso, pas une adresse perso).
+2. Créer l'agenda « Hoppy Music » (contribution fermée : seule l'asso y publie). Noter son **uid** (Administration → Avancé, ou dans l'adresse de l'API).
+3. Clé API : [openagenda.com/settings/apiKey](https://openagenda.com/settings/apiKey) → générer une **clé secrète** (`oa_sk_…`), limitée si possible aux écritures d'événements et de lieux. Elle ne va **jamais** dans le dépôt ni dans un fichier commité.
+4. Écrire à support@openagenda.com pour faire valider le compte : non validé, il est limité à 10 écritures par minute et 100 par heure (largement assez pour nous, mais la validation évite les surprises).
+5. Faire reprendre l'agenda Hoppy Music par les agendas du territoire (voir le tableau) : soit en partageant chaque événement depuis OpenAgenda (bouton « Partager » → « Sur OpenAgenda »), soit en demandant à l'administrateur de l'agenda d'ajouter « Hoppy Music » à ses **sources** (agrégation automatique, c'est ce que fait déjà la Brasserie d'Orville avec l'agenda de Louvres).
+
+### OpenAgenda : envoyer un événement
+
+```
+npm run event:openagenda -- session-2027-electro            (simulation : affiche ce qui serait envoyé)
+OPENAGENDA_SECRET_KEY=oa_sk_… OPENAGENDA_AGENDA_UID=12345678 npm run event:openagenda -- session-2027-electro --send
+```
+Sous PowerShell : `$env:OPENAGENDA_SECRET_KEY='oa_sk_…'; $env:OPENAGENDA_AGENDA_UID='12345678'; npm run event:openagenda -- session-2027-electro --send`.
+
+Le script crée ou met à jour le lieu puis l'événement (identifiant externe `hoppymusic/<id>` : relancer après une modification met à jour la fiche, sans doublon) et note l'uid obtenu dans `data/events.json` (`"openagenda": { "agenda": …, "uid": … }`) : à commiter. Textes repris d'`events.json` (titre, `cardText`, description, programmation, tarifs, infos pratiques), photo de hero en URL absolue, lien vers la page du site (`canonicalUrl`), lien HelloAsso quand la billetterie est ouverte. Un report, une annulation ou un « complet » se propage en relançant la commande après la mise à jour d'`events.json`.
+
+### Où déposer l'événement
+
+Relevé du 02/12/2026. « Vérifié » : constaté sur la page de l'agenda.
+
+| Agenda | Comment | Délai / remarque |
+|---|---|---|
+| Agenda de la ville de Louvres sur OpenAgenda ([openagenda.com/louvres](https://openagenda.com/louvres), uid 89906806) | contribution ouverte à tout compte OpenAgenda, ou partage / source depuis l'agenda Hoppy Music. Vérifié | aucun délai affiché |
+| Roissy Pays de France ([openagenda.com/roissy-pays-de-france](https://openagenda.com/roissy-pays-de-france), uid 91962954, affiché sur events.roissypaysdefrance.fr) | « Proposer un événement » = contribution OpenAgenda, modérée. Reprend aussi les agendas des communes du réseau. Vérifié | aucun délai affiché |
+| Écouen ([openagenda.com/ecouen](https://openagenda.com/ecouen), uid 65743978), Fosses (21419846), Marly-la-Ville (97995868), Survilliers (52660515), Goussainville (33717866), Roissy-en-France (59753788) | contribution OpenAgenda ouverte. Vérifié | seulement si l'événement concerne leur public |
+| Île-de-France ([openagenda.com/ile-de-france](https://openagenda.com/ile-de-france), uid 56500817) | contribution OpenAgenda ouverte. Vérifié | |
+| Site de la ville de Louvres (ville-louvres.fr/systeme/agenda) | pas d'OpenAgenda ni de formulaire : mail au service Vie associative (associations@ville-louvres.fr, 01 34 47 34 38) avec la fiche de diffusion, copie à la communication | prévoir 3 à 4 semaines (non affiché, à confirmer avec la mairie) |
+| Val d'Oise Tourisme, Office de tourisme Grand Roissy, et par ricochet Visit Paris Region | formulaire **Apidae Event** : [valdoise-tourisme.com, « Inscrire son événement »](https://www.valdoise-tourisme.com/agenda-sortir-en-val-doise/inscrire-son-evenement-dans-lagenda/) ou [grand-roissy-tourisme.com, « Ajouter un événement »](https://www.grand-roissy-tourisme.com/mon-sejour/agenda/ajouter-un-evenement/). Contact et image obligatoires. Une seule saisie suffit. Vérifié | relu par l'équipe, en ligne 24 à 48 h après validation. Modifs et annulations : maj@valdoise-tourisme.com |
+| Sortir à Paris | mail à concerts@sortiraparis.com (choix éditorial, rien de garanti) | |
+| Le Parisien Val-d'Oise | pas de formulaire d'agenda trouvé : communiqué à la rédaction locale | aucun délai publié ; 2 à 3 semaines avant par prudence |
+
+À chaque dépôt hors OpenAgenda : reprendre la fiche de `docs/fiche-diffusion.md`, donner l'URL de la page du site, et renvoyer un mot en cas de changement d'horaire, de report ou d'annulation.
+
 ## Rollback
 
 Toute modification est un commit Git : `git revert <commit>` puis push ; Vercel reconstruit la version précédente.
