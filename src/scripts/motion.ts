@@ -34,6 +34,63 @@ function stopLenis() {
 startLenis();
 reducedMotion.addEventListener('change', () => (MOTION_OK() ? startLenis() : stopLenis()));
 
+// --- Arrivée sur une page --------------------------------------------------------
+// Règle commune à toutes les animations d'entrée : l'état caché de départ vient du CSS
+// (html.js, hors « réduire les animations »), il est donc là dès le premier rendu, y compris
+// dans la nouvelle page d'une View Transition. Le JS ne fait qu'animer de cet état vers
+// l'état visible, jamais l'inverse après affichage (sinon le contenu apparaît, disparaît,
+// puis s'anime). Pour les éléments déjà à l'écran à l'arrivée :
+//   - chargement direct : l'animation part tout de suite ;
+//   - navigation (data-arrive="lag", transitions.ts) : elle attend que la nouvelle page soit
+//     découverte par la transition (ARRIVAL_LAG) ;
+//   - retour/avance dans l'historique (data-arrive="instant") : la page revient en l'état,
+//     les animations d'entrée sont menées à leur fin d'emblée.
+const ARRIVAL_LAG = 0.25;
+const ARRIVAL_WINDOW = 450;
+let arrival: 'direct' | 'lag' | 'instant' = 'direct';
+let arrivedAt = 0;
+document.addEventListener('astro:after-swap', () => {
+  const mode = html.dataset.arrive;
+  arrival = mode === 'lag' || mode === 'instant' ? mode : 'direct';
+  arrivedAt = performance.now();
+});
+const arriving = () => performance.now() - arrivedAt < ARRIVAL_WINDOW;
+/** Retard (s) à ajouter aux animations d'entrée des éléments visibles à l'arrivée. */
+export const arrivalLag = () => (arrival === 'lag' && arriving() ? ARRIVAL_LAG : 0);
+/** Vrai à l'arrivée par l'historique : les entrées sont terminées d'emblée. */
+export const arrivalInstant = () => arrival === 'instant' && arriving();
+
+/** Termine d'emblée des animations (et la timeline qui les contient). */
+function finish(anims: Iterable<gsap.core.Animation | null | undefined>) {
+  for (let a of anims) {
+    if (!a) continue;
+    while (a.parent && a.parent !== gsap.globalTimeline) a = a.parent;
+    a.progress(1);
+  }
+}
+
+/**
+ * Joue `fn` (révélation d'éléments visibles) selon le mode d'arrivée : tout de suite, après
+ * ARRIVAL_LAG, ou terminée d'emblée (les animations créées par `fn` et celles qui visent
+ * `targets` ou leurs descendants sont menées à leur fin).
+ */
+function play(fn: () => void, targets: Element[]) {
+  if (arrivalInstant()) {
+    // Animations créées par `fn` (nouvelles à la racine) et animations déjà prêtes qu'elle relance.
+    // Pas de gsap.context ici : créé pendant un refresh de ScrollTrigger, il serait rattaché au
+    // contexte de la page et annulé (retour à l'état de départ) au refresh suivant.
+    const top = () => gsap.globalTimeline.getChildren(false, true, true);
+    const before = new Set(top());
+    fn();
+    const all = targets.flatMap(t => [t, ...Array.from(t.querySelectorAll('*'))]);
+    finish([...top().filter(a => !before.has(a)), ...gsap.getTweensOf(all)]);
+    return;
+  }
+  const lag = arrivalLag();
+  if (lag) gsap.delayedCall(lag, fn);
+  else fn();
+}
+
 // Navigation client : Lenis suspendu pendant le changement de page, recalé ensuite.
 document.addEventListener('astro:before-preparation', () => lenis?.stop());
 document.addEventListener('astro:after-swap', () => {
@@ -85,7 +142,7 @@ export function onceInView(el: Element, fn: () => void, start = 'top 88%'): Scro
     onEnter: self => {
       if (played) return;
       played = true;
-      fn();
+      play(fn, [el]);
       requestAnimationFrame(() => self.kill());
     },
   });
@@ -103,7 +160,7 @@ export function onceBatch(targets: ArrayLike<Element>, fn: (batch: Element[]) =>
       const fresh = batch.filter(el => !played.has(el));
       if (!fresh.length) return;
       fresh.forEach(el => played.add(el));
-      fn(fresh);
+      play(() => fn(fresh), fresh);
       requestAnimationFrame(() => triggers.filter(t => fresh.includes(t.trigger as Element)).forEach(t => t.kill()));
     },
   });
@@ -183,6 +240,8 @@ onPage(null, () => {
   // déclencheurs des scripts de page sont initialisés avant le premier refresh.
   const frame = requestAnimationFrame(() => {
     document.querySelectorAll<HTMLElement>('[data-reveal]').forEach(el => {
+      // Bloc qui contient la photo d'arrivée d'une transition : déjà en place, pas de révélation.
+      if (el.hasAttribute('data-vt-landed')) { el.classList.add('is-revealed'); return; }
       triggers.push(onceInView(el, () => {
         const a = animate(el);
         if (a) created.push(a as unknown as { revert: () => void });

@@ -1,9 +1,10 @@
 // Motion des pages de liste (agenda, hubs). Initialisé par page via onPage ; tout passe par
 // gsap.matchMedia : rien ne s'exécute avec « réduire les animations » (le socle Reveal fait
 // alors des fondus courts) et les effets de pointeur sont réservés aux souris.
-// Aucun contenu n'est masqué en CSS : les états de départ sont posés par GSAP, donc sans JS
-// (ou si le CDN/bundle manque) tout reste visible.
-import { gsap, onceInView, onceBatch } from '../../scripts/motion';
+// Les états de départ cachés sont posés par lists.css (html.js, hors « réduire les
+// animations », levés par le garde-fou .no-motion si le socle ne démarre pas) : ils sont là
+// dès le premier rendu. Le JS anime seulement de cet état vers l'état visible (fromTo).
+import { gsap, onceInView, onceBatch, arrivalLag, arrivalInstant } from '../../scripts/motion';
 import { onPage } from '../../scripts/lifecycle';
 
 const MOTION = '(prefers-reduced-motion: no-preference)';
@@ -26,8 +27,11 @@ onPage('[data-list-page]', root => {
     // à des vitesses différentes au scroll (colonnes à contre-sens, en plus doux).
     const frames = $('.lh--mosaic .lh-crop');
     if (frames.length) {
-      gsap.fromTo(frames, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, stagger: 0.14, delay: 0.05 });
-      gsap.from(frames.map(f => f.querySelector('img')), { scale: 1.18, duration: 1.6, stagger: 0.14, delay: 0.05 });
+      // Entrée de page : attend la fin de la transition, ou déjà jouée au retour par l'historique.
+      const intro = gsap.timeline({ delay: arrivalLag() + 0.05 })
+        .fromTo(frames, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, stagger: 0.14 }, 0)
+        .fromTo(frames.map(f => f.querySelector('img')), { scale: 1.18 }, { scale: 1, duration: 1.6, stagger: 0.14 }, 0);
+      if (arrivalInstant()) intro.progress(1);
       frames.forEach((f, i) => {
         gsap.to(f.parentElement, {
           y: [-30, 40, -70][i] ?? 0, ease: 'none',
@@ -47,10 +51,10 @@ onPage('[data-list-page]', root => {
     onceBatch($('[data-drop]'), batch => {
         const tl = gsap.timeline();
         batch.forEach((t, i) => {
-          tl.from(t.querySelectorAll('.ds-mask > span'), { yPercent: 105, duration: 0.4, ease: 'power4.out', stagger: 0.05 }, i * 0.06);
+          tl.fromTo(t.querySelectorAll('.ds-mask > span'), { y: 0, yPercent: 105 }, { yPercent: 0, duration: 0.4, ease: 'power4.out', stagger: 0.05 }, i * 0.06);
         });
         const bodies = batch.map(t => t.parentElement?.querySelector('.ar-body, .af-body')).filter(Boolean) as Element[];
-        if (bodies.length) tl.from(bodies, { opacity: 0, x: -14, duration: 0.5, stagger: 0.06 }, 0.12);
+        if (bodies.length) tl.fromTo(bodies, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.5, stagger: 0.06 }, 0.12);
     });
 
     // Frise des archives : le fil se dessine au rythme du scroll.
@@ -63,8 +67,9 @@ onPage('[data-list-page]', root => {
 
     // Années de la frise : apparition sèche, légère montée.
     $('[data-year]').forEach(y => {
-      const tween = gsap.from(y, { yPercent: 40, opacity: 0, duration: 0.5, ease: 'power4.out', paused: true });
-      onceInView(y, () => tween.play(), 'top 85%');
+      onceInView(y, () => {
+        gsap.fromTo(y, { y: 0, yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power4.out' });
+      }, 'top 85%');
     });
 
     // Éditions du festival : photo en parallax dans son cadre, l'année se remplit au scroll.
@@ -89,8 +94,9 @@ onPage('[data-list-page]', root => {
 
     // Programmation : noms en cascade courte.
     $('[data-names]').forEach(list => {
-      const tween = gsap.from(list.children, { opacity: 0, y: 12, duration: 0.45, stagger: 0.04, ease: 'power3.out', paused: true });
-      onceInView(list, () => tween.play());
+      onceInView(list, () => {
+        gsap.fromTo(list.children, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.04, ease: 'power3.out' });
+      });
     });
 
     // L'année annoncée glisse à contre-sens du scroll.

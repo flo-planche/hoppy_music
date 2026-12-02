@@ -4,7 +4,7 @@
 // setlist (filet qui se trace, nom qui monte), photo d'artiste qui suit le pointeur,
 // galerie révélée par masque + dézoom.
 // Avec « réduire les animations » : rien ne bouge, tout est visible (seuls les contrôles restent).
-import { gsap, ScrollTrigger, SplitText, onceInView, onceBatch, splitAria } from '../../scripts/motion';
+import { gsap, ScrollTrigger, SplitText, onceInView, onceBatch, splitAria, arrivalLag, arrivalInstant } from '../../scripts/motion';
 import { onPage } from '../../scripts/lifecycle';
 
 const MOTION = '(prefers-reduced-motion: no-preference)';
@@ -35,6 +35,7 @@ onPage('[data-event-page]', root => {
   if (bar && hero) {
     ctx.add(() => {
       bar.classList.add('is-hidden');
+      bar.dataset.ready = '';
       let pastHero = false;
       let atEnd = false;
       const sync = () => bar.classList.toggle('is-hidden', !pastHero || atEnd);
@@ -48,40 +49,49 @@ onPage('[data-event-page]', root => {
     const { motion, fine } = context.conditions as { motion: boolean; fine: boolean };
     if (!motion) return;
     root.classList.add('is-armed');
-    // Le texte attend que la page soit visible. Depuis une carte, la nouvelle page apparaît en
-    // fondu de 250 à 550 ms pendant que la photo s'agrandit (motion.css) : le titre monte
-    // ensuite. Navigation simple : le volet dure ~770 ms, le titre part pendant sa fin.
-    const vt = document.documentElement.dataset.vt;
-    const viaVT = document.documentElement.hasAttribute('data-vt-running');
-    const lag = vt === 'to-detail' ? 0.5 : viaVT ? 0.35 : 0;
+    // 1. Hero. Les états de départ viennent du CSS (event.css) : rien n'est visible avant son
+    // animation, même pendant la transition de page. Depuis une autre page, l'entrée attend
+    // que la page soit découverte (arrivalLag) ; au retour par l'historique elle est déjà jouée.
+    const lag = arrivalLag();
+    const instant = arrivalInstant();
+    const settle = (a: gsap.core.Animation) => { if (instant) a.progress(1); return a; };
+    const $ = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
 
-    // 1. Hero : titre ligne par ligne derrière un masque, puis le mot « Session » au feutre.
+    // Titre ligne par ligne derrière un masque, puis le mot « Session » au feutre. Tout est
+    // créé dans onSplit : le découpage recrée le DOM (le mot n'existe qu'après).
     const title = root.querySelector<HTMLElement>('[data-ev-title]');
     if (title) {
-      gsap.set(title, { opacity: 1, animation: 'none' });
       splits.push(SplitText.create(title, {
         type: 'lines',
         mask: 'lines',
         linesClass: 'split-line',
         aria: splitAria(title),
         autoSplit: true,
-        onSplit: self => gsap.from(self.lines, { yPercent: 115, duration: 1.1, stagger: 0.1, ease: 'power4.out', delay: 0.08 + lag }),
+        onSplit: self => {
+          gsap.set(title, { opacity: 1, animation: 'none' });
+          const tl = gsap.timeline({ delay: lag + 0.05 });
+          tl.fromTo(self.lines, { yPercent: 115 }, { yPercent: 0, duration: 0.8, stagger: 0.08, ease: 'power4.out' });
+          const word = title.querySelector('.session-word');
+          if (word) {
+            tl.fromTo(word,
+              { clipPath: 'inset(-20% 100% -20% -5%)', rotate: -2 },
+              { clipPath: 'inset(-20% -5% -20% -5%)', rotate: 0, duration: 0.6, ease: 'steps(9)' }, 0.45);
+          }
+          return settle(tl);
+        },
       }));
-      const word = title.querySelector('.session-word');
-      if (word) {
-        gsap.fromTo(word,
-          { clipPath: 'inset(-20% 100% -20% -5%)', rotate: -2 },
-          { clipPath: 'inset(-20% -5% -20% -5%)', rotate: 0, duration: 0.7, ease: 'steps(9)', delay: 0.7 + lag });
-      }
     }
-    gsap.from(root.querySelectorAll('.ev-hero .breadcrumb'), { opacity: 0, y: -8, duration: 0.6, ease: 'power2.out', delay: 0.05 + lag });
-    gsap.from(root.querySelectorAll('.ev-tag'), { opacity: 0, y: 8, duration: 0.6, stagger: 0.08, ease: 'power2.out', delay: 0.25 + lag });
-    const heroExtras = root.querySelectorAll('.ev-hero-cta, .ev-hero-credit');
-    if (heroExtras.length) gsap.from(heroExtras, { opacity: 0, y: 10, duration: 0.6, stagger: 0.1, ease: 'power2.out', delay: 0.8 + lag });
-    // Date : apparition sèche, le jour tombe derrière son masque.
-    const day = root.querySelector('.ev-hero-day');
-    if (day) gsap.from(day, { yPercent: 105, duration: 0.6, ease: 'power4.out', delay: 0.4 + lag });
-    gsap.from(root.querySelectorAll('.ev-hero-month, .ev-hero-when, .ev-hero-where'), { opacity: 0, duration: 0.3, stagger: 0.12, ease: 'power1.out', delay: 0.55 + lag });
+    const fade = { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' };
+    const intro = gsap.timeline({ delay: lag });
+    intro
+      .fromTo($('.ev-hero .breadcrumb'), { opacity: 0, y: -8 }, { ...fade }, 0)
+      .fromTo($('.ev-tag'), { opacity: 0, y: 8 }, { ...fade, stagger: 0.06 }, 0.05)
+      // Date : sèche, le jour tombe d'en haut dans son cadre.
+      .fromTo($('.ev-hero-day'), { opacity: 0, y: 0, yPercent: -105 }, { opacity: 1, yPercent: 0, duration: 0.55, ease: 'power4.out' }, 0.15)
+      .fromTo($('.ev-hero-month, .ev-hero-when, .ev-hero-where'), { opacity: 0 }, { opacity: 1, duration: 0.35, stagger: 0.06, ease: 'power1.out' }, 0.3)
+      .fromTo($('.ev-hero-cta, .ev-hero-credit'), { opacity: 0, y: 10 }, { ...fade, stagger: 0.08 }, 0.4)
+      .set($('.ev-hero .breadcrumb, .ev-tag, .ev-hero-day, .ev-hero-month, .ev-hero-when, .ev-hero-where, .ev-hero-cta, .ev-hero-credit'), { animation: 'none' }, 0);
+    settle(intro);
 
     // 2. Hero : la photo descend moins vite que la page, le texte se retire en premier.
     if (hero) {
@@ -116,32 +126,36 @@ onPage('[data-event-page]', root => {
         aria: splitAria(el),
         autoSplit: true,
         onSplit: self => {
-          tween = gsap.from(self.lines, { yPercent: 110, duration: 0.95, stagger: 0.08, paused: !played });
+          // Masqué en CSS jusqu'au découpage : les lignes partent cachées dans le même rendu.
+          el.classList.add('is-split');
+          tween = gsap.fromTo(self.lines, { yPercent: 110 }, { yPercent: 0, duration: 0.95, stagger: 0.08, paused: !played });
           return tween;
         },
       }));
       onceInView(el, () => { played = true; tween?.play(); });
     });
 
+    // Les états de départ de ce qui suit sont posés par event.css (jamais par le JS après
+    // affichage) ; chaque animation va de cet état vers l'état visible.
     // 6. Fiches (infos pratiques, sur place) : lignes courtes et sèches.
     root.querySelectorAll<HTMLElement>('[data-ev-stagger]').forEach(list => {
-      const tween = gsap.from(list.children, { y: 14, opacity: 0, duration: 0.45, ease: 'power3.out', stagger: 0.05, paused: true });
-      onceInView(list, () => tween.play());
+      onceInView(list, () => {
+        gsap.fromTo(list.children, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out', stagger: 0.05 });
+      });
     });
 
     // Setlist : le filet se trace, puis le nom monte.
     onceBatch(root.querySelectorAll('.ev-act'), rows => {
         gsap.fromTo(rows, { '--rule': 0 }, { '--rule': 1, duration: 0.9, stagger: 0.08, ease: 'expo.out' });
-        gsap.from(rows.map(r => r.querySelector('.ev-act-name > *')), { yPercent: 100, duration: 0.8, stagger: 0.08, delay: 0.05 });
+        gsap.fromTo(rows.map(r => r.querySelector('.ev-act-name > *')), { y: 0, yPercent: 100 }, { yPercent: 0, duration: 0.8, stagger: 0.08, delay: 0.05 });
         const details = rows.flatMap(r => Array.from(r.querySelectorAll('.ev-act-meta, .ev-act-desc, .ev-act-links')));
-        if (details.length) gsap.from(details, { opacity: 0, duration: 0.6, stagger: 0.08, delay: 0.25, ease: 'power1.out' });
+        if (details.length) gsap.fromTo(details, { opacity: 0 }, { opacity: 1, duration: 0.6, stagger: 0.08, delay: 0.25, ease: 'power1.out' });
     });
 
     // 3. Galerie : chaque photo s'ouvre de bas en haut et se pose (1.15 → 1).
     const shots = gsap.utils.toArray<HTMLElement>('[data-ev-shot]', root);
-    gsap.set(shots, { clipPath: 'inset(100% 0% 0% 0%)' });
     onceBatch(shots, batch => {
-      gsap.to(batch, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.1 });
+      gsap.fromTo(batch, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.1 });
       gsap.fromTo(batch.map(f => f.querySelector('img')), { scale: 1.15 }, { scale: 1, duration: 1.4, stagger: 0.1 });
     }, 'top 92%');
 

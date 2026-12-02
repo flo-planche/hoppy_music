@@ -5,6 +5,8 @@
 :root {
     --ease-attack: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-release: cubic-bezier(0.7, 0, 0.84, 0);
+    /* Trajet de la photo partagée : départ franc, arrivée douce. */
+    --ease-morph: cubic-bezier(0.22, 1, 0.36, 1);
     /* Dégradé houblon : réservé au symbole, au rideau de transition et au logo. */
     --houblon: linear-gradient(135deg, #F0A830 0%, #F04854 30%, #CC3F7E 55%, #8454A0 78%, #3C90A8 100%);
 }
@@ -32,18 +34,50 @@
 ::view-transition-old(root) { animation: 350ms var(--ease-release) both hm-vt-out; }
 ::view-transition-new(root) { animation: 650ms var(--ease-attack) 120ms both hm-vt-in; }
 
-/* Carte → page d'événement : la photo s'agrandit en hero, pas de rideau. */
-html[data-vt="to-detail"]::view-transition-image-pair(root) { background: var(--color-bg); }
-html[data-vt="to-detail"]::view-transition-old(root) { animation: 300ms var(--ease-release) both hm-vt-out; }
-html[data-vt="to-detail"]::view-transition-new(root) { animation: 300ms ease-out 250ms both hm-fade-in; }
+/* Vers une page d'événement (to-detail) et en la quittant (to-list) : pas de rideau.
+   Une seule chorégraphie, dans les deux sens (transitions.ts pose data-vt) :
+     0 ms      l'ancienne page s'efface (200 ms), la photo partagée commence son trajet ;
+     120 ms    la nouvelle page apparaît en fondu (320 ms), ses textes encore cachés (CSS) ;
+     250 ms    les textes déjà à l'écran se révèlent (motion.ts, ARRIVAL_LAG), en cascade courte ;
+     600 ms    la photo est posée (carte → hero, ou hero → carte au retour).
+   Au retour par l'historique, la page revient en l'état : pas de révélation rejouée. */
+html:is([data-vt="to-detail"], [data-vt="to-list"])::view-transition-image-pair(root) { background: var(--color-bg); }
+html:is([data-vt="to-detail"], [data-vt="to-list"])::view-transition-old(root) { animation: 200ms cubic-bezier(0.4, 0, 1, 1) both hm-fade-out; }
+html:is([data-vt="to-detail"], [data-vt="to-list"])::view-transition-new(root) { animation: 320ms cubic-bezier(0, 0, 0.2, 1) 120ms both hm-fade-in; }
 
-/* La photo s'agrandit (850 ms) ; le texte de la page d'événement est mis en scène par
-   event-motion.ts pendant et après l'arrivée de la photo. */
-::view-transition-group(*.event-photo) { animation-duration: 850ms; animation-timing-function: var(--ease-attack); }
-::view-transition-old(*.event-photo) { animation: 500ms ease both hm-fade-out; }
-::view-transition-new(*.event-photo) { animation: 500ms ease both hm-fade-in; }
+/* Photo partagée : le cadre change de place et de format (600 ms), l'image garde son cadrage
+   (object-fit: cover dans un groupe qui rogne), l'ancienne et la nouvelle image se fondent. */
+::view-transition-group(*.event-photo) {
+    animation-duration: 600ms;
+    animation-timing-function: var(--ease-morph);
+    overflow: clip;
+}
 ::view-transition-old(*.event-photo),
-::view-transition-new(*.event-photo) { height: 100%; object-fit: cover; overflow: clip; }
+::view-transition-new(*.event-photo) { width: 100%; height: 100%; object-fit: cover; }
+::view-transition-old(*.event-photo) { animation: 300ms ease both hm-fade-out; }
+::view-transition-new(*.event-photo) { animation: 300ms ease both hm-fade-in; }
+/* Texte du hero d'événement (et le trait qui invite à défiler) : capturés à part pour rester
+   au-dessus de la photo partagée pendant la transition. Sinon la photo, peinte au-dessus de
+   la page, les cachait jusqu'à la fin de la transition, puis ils apparaissaient d'un coup.
+   Contenu « en direct » (pas d'animation propre) : les révélations d'event-motion.ts s'y
+   voient. Au retour par l'historique, le texte déjà en place arrive en fondu avec la page. */
+.ev-hero-inner { view-transition-name: ev-hero-text; }
+.ev-hero-cue { view-transition-name: ev-hero-cue; }
+::view-transition-group(ev-hero-text),
+::view-transition-group(ev-hero-cue),
+::view-transition-new(ev-hero-text),
+::view-transition-new(ev-hero-cue) { animation: none; }
+::view-transition-old(ev-hero-text),
+::view-transition-old(ev-hero-cue) { animation: 150ms cubic-bezier(0.4, 0, 1, 1) both hm-fade-out; }
+html[data-arrive="instant"]::view-transition-new(ev-hero-text),
+html[data-arrive="instant"]::view-transition-new(ev-hero-cue) { animation: 320ms cubic-bezier(0, 0, 0.2, 1) 200ms both hm-fade-in; }
+
+/* Photo de carte cliquée (transitions.ts) : capturée au repos, sans zoom ni glissement de survol. */
+[data-vt-leaving] { scale: none !important; translate: none !important; transform: none !important; }
+/* Photo sans partenaire (hero quitté vers une page où la carte n'est pas à l'écran, ou
+   l'inverse) : elle suit simplement la page, en fondu. */
+::view-transition-old(*.event-photo):only-child { animation: 200ms cubic-bezier(0.4, 0, 1, 1) both hm-fade-out; }
+::view-transition-new(*.event-photo):only-child { animation: 320ms cubic-bezier(0, 0, 0.2, 1) 120ms both hm-fade-in; }
 
 @keyframes hm-vt-out { to { opacity: 0; transform: scale(0.96); } }
 @keyframes hm-vt-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -67,9 +101,22 @@ html[data-vt="to-detail"]::view-transition-new(root) { animation: 300ms ease-out
 /* États initiaux cachés seulement avec JS actif, sans « reduced motion », et
    jamais si le script motion n'a pas démarré (classe .no-motion posée par le garde-fou). */
 @media (prefers-reduced-motion: no-preference) {
-    .js:not(.no-motion) [data-reveal]:not(.is-revealed) { opacity: 0; }
+    .js:not(.no-motion) [data-reveal]:not(.is-revealed, [data-vt-landed]) { opacity: 0; }
+    /* Pages « à propos » (about-motion.ts) : frise, lignes de tableau, mot « Session » au marqueur. */
+    .js:not(.no-motion) [data-about-motion] [data-timeline-num] { transform: translateY(105%); }
+    .js:not(.no-motion) [data-about-motion] [data-timeline-item] { opacity: 0; transform: translateX(-14px); }
+    .js:not(.no-motion) [data-about-motion] [data-dry-first] { transform: translateY(100%); }
+    .js:not(.no-motion) [data-about-motion] [data-dry-rest] { opacity: 0; transform: translateX(-10px); }
+    .js:not(.no-motion) [data-about-motion] .session-word[data-marker] { clip-path: inset(-20% 100% -20% -5%); transform: rotate(-2deg); }
     /* Titres découpés : opacity seulement (pas visibility), pour qu'ils restent focusables et
        présents dans l'arbre d'accessibilité avant leur révélation. */
+}
+/* Retour par l'historique : les révélations pilotées par une classe CSS (mur de visages,
+   mot « Session » au marqueur) se posent d'emblée, comme celles pilotées par GSAP. */
+html[data-arrive="instant"] :is(.hm-face a, .hm-face img, .session-word, [data-hero-fade]) {
+    transition: none !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
 }
 
 /* Masques de lignes (SplitText, Reveal « lines » / « chars ») : l'interlignage serré des titres
