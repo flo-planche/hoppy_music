@@ -1,0 +1,77 @@
+---
+// Mentions légales et données personnelles. Uniquement des faits connus : le siège,
+// la forme juridique et le nom du responsable de publication ne sont pas publiés tant que
+// l'association ne les a pas validés (docs/validations-editoriales.md, V11).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { getSite } from '../../lib/data.mjs';
+
+const c = getSite();
+const o = c.site.organization;
+const photographers: string[] = c.site.photographers || [];
+const path = '/mentions-legales/';
+const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Mentions légales', path }];
+const contact = '/qui-sommes-nous/#contact';
+---
+<BaseLayout
+    title="Mentions légales – Hoppy Music"
+    description="Éditeur du site hoppymusic.fr, hébergement, crédits photo, mesure d'audience et données personnelles."
+    path={path}
+    breadcrumbs={crumbs}
+    mainClass="page-main legal"
+>
+    <div class="legal-wrap">
+        <Breadcrumb crumbs={crumbs} />
+        <h1 class="legal-title">Mentions légales</h1>
+
+        <section aria-labelledby="l-editeur">
+            <h2 id="l-editeur">Éditeur</h2>
+            <p>Le site hoppymusic.fr est édité par l'association <a href="/qui-sommes-nous/">{o.name}</a>, {o.postalCode} {o.city} ({o.department}), qui organise le Hoppy Music Festival et les Hoppy Music Sessions. La publication est assurée par l'association.</p>
+            <p>Pour toute question : <a href={contact} class="email-link" data-email-subject="Site hoppymusic.fr">écrivez-nous</a>.</p>
+        </section>
+
+        <section aria-labelledby="l-hebergeur">
+            <h2 id="l-hebergeur">Hébergement</h2>
+            <p>Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (vercel.com).</p>
+        </section>
+
+        <section aria-labelledby="l-photos">
+            <h2 id="l-photos">Photos et visuels</h2>
+            <p>Les photos ont été prises pendant nos événements{photographers.length > 0 && <Fragment> par {photographers.join(' et ')}</Fragment>}. Les affiches et le logo appartiennent à l'association. Merci de nous demander avant de les réutiliser.</p>
+            <p>Vous êtes sur une photo et souhaitez qu'elle soit retirée ? <a href={contact} class="email-link" data-email-subject="Retrait d'une photo">Écrivez-nous</a> en indiquant la page : on la retire.</p>
+        </section>
+
+        <section aria-labelledby="l-donnees">
+            <h2 id="l-donnees">Données personnelles et cookies</h2>
+            <p>Le site ne dépose aucun cookie et ne contient ni publicité ni bouton de partage de réseau social.</p>
+            <p>Pour savoir quelles pages sont lues et quels liens sont utilisés (billetterie, dons, réseaux), nous utilisons une mesure d'audience anonyme, sans cookie et sans conservation de l'adresse IP (Umami). Ces statistiques ne servent qu'à l'association.</p>
+            <p>Les polices de caractères, les images et les scripts sont servis par le site lui-même, sans appel à un service tiers en dehors de la mesure d'audience.</p>
+            <p>La billetterie et les dons passent par HelloAsso, qui applique sa propre politique de confidentialité. Si vous nous écrivez, votre message sert uniquement à vous répondre.</p>
+        </section>
+    </div>
+</BaseLayout>
+
+<style>
+    .legal-wrap {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 140px var(--space-lg, 24px) 96px;
+    }
+    .legal-title {
+        font-family: var(--font-heading);
+        font-size: clamp(40px, 7vw, 88px);
+        line-height: 0.95;
+        text-transform: uppercase;
+        margin: 24px 0 48px;
+    }
+    section + section { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--color-border); }
+    h2 {
+        font-family: var(--font-heading);
+        font-size: clamp(22px, 2.4vw, 30px);
+        text-transform: uppercase;
+        margin: 0 0 12px;
+    }
+    p { color: var(--color-text-secondary); line-height: 1.6; }
+    p + p { margin-top: 12px; }
+    a { color: var(--color-text); text-underline-offset: 3px; }
+</style>

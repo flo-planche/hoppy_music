@@ -90,7 +90,7 @@ onPage('[data-hero]', hero => {
       pause.hidden = false;
       pause.addEventListener('click', () => {
         paused = !paused;
-        pause.setAttribute('aria-pressed', String(paused));
+        pause.toggleAttribute('data-paused', paused);
         const label = pause.querySelector('[data-label]');
         if (label) label.textContent = paused ? 'Lecture' : 'Pause';
         schedule();
@@ -200,7 +200,7 @@ onPage('.home-main', root => {
         btn.hidden = false;
         btn.addEventListener('click', () => {
           const p = marquee.classList.toggle('is-paused');
-          btn.setAttribute('aria-pressed', String(p));
+          btn.toggleAttribute('data-paused', p);
           btn.textContent = p ? 'Lecture' : 'Pause';
         }, { signal: ac.signal });
       }

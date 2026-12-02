@@ -12,6 +12,13 @@ import Lightbox from '../components/Lightbox.astro';
 import { getSite } from '../lib/data.mjs';
 import { breadcrumbLd, serializeLd } from '../lib/jsonld.mjs';
 import type { Crumb, Section } from '../lib/types';
+import '@fontsource/reem-kufi/700.css';
+import '@fontsource/quattrocento-sans/400.css';
+import '@fontsource/quattrocento-sans/700.css';
+import '@fontsource/permanent-marker/400.css';
+import reemKufi from '@fontsource/reem-kufi/files/reem-kufi-latin-700-normal.woff2?url';
+import quattrocento from '@fontsource/quattrocento-sans/files/quattrocento-sans-latin-400-normal.woff2?url';
+import marker from '@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2?url';
 import '../styles/global.css';
 import '../styles/motion.css';
 
@@ -40,17 +47,23 @@ interface Props {
   preloadImage?: { src: string; srcset?: string; sizes?: string };
   /** Classe ajoutée à <main>. */
   mainClass?: string;
+  /** Clés du manifeste photo à ne pas répéter dans la rangée du pied de page. */
+  footerExclude?: string[];
+  /** Le pied de page porte l'ancre #contact (accueil). */
+  footerContactAnchor?: boolean;
 }
 
 const {
   title, description, path, image, ogTitle, ogType = 'website', noindex = false,
-  jsonld = [], breadcrumbs = [], section, navTransparent = false, preloadImage, mainClass = 'page-main',
+  jsonld = [], breadcrumbs = [], section, navTransparent = false, preloadImage, mainClass = 'page-main', footerExclude, footerContactAnchor = false,
 } = Astro.props;
 
 const c = getSite();
 const { site, abs } = c;
 const share = image || site.defaultImage;
 const canonical = path && !noindex ? abs(path) : null;
+const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
+const umamiSrc = import.meta.env.PUBLIC_UMAMI_SRC || 'https://cloud.umami.is/script.js';
 const nodes = [...jsonld, ...(breadcrumbs.length ? [breadcrumbLd(c, breadcrumbs)] : [])];
 const ogTitleText = ogTitle || title;
 ---
@@ -71,26 +84,24 @@ const ogTitleText = ogTitle || title;
     {canonical && <meta property="og:url" content={canonical}>}
     <meta property="og:image" content={abs(share.src)}>
     <meta property="og:image:alt" content={share.alt}>
+    {share.width && share.height && <meta property="og:image:width" content={String(share.width)}>}
+    {share.width && share.height && <meta property="og:image:height" content={String(share.height)}>}
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content={ogTitleText}>
     <meta name="twitter:description" content={description}>
     <meta name="twitter:image" content={abs(share.src)}>
+    <meta name="twitter:image:alt" content={share.alt}>
     <meta name="theme-color" content="#181617">
-    <link rel="icon" type="image/png" href="/assets/images/symbole_hoppy_music.png">
+    <link rel="icon" type="image/png" href="/assets/images/symbole-hop-48.png">
     <link rel="sitemap" href="/sitemap.xml">
     {preloadImage && <link rel="preload" as="image" href={preloadImage.src} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} fetchpriority="high">}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    {/* Reem Kufi 700, sous-ensemble latin (titres et navigation) : préchargé pour qu'il soit là au
-        premier rendu (sinon la nav change de largeur à son arrivée, CLS). URL tirée de la feuille
-        Google Fonts ci-dessous : à mettre à jour si Google change de version (v28). Repli aux
-        mêmes métriques dans global.css (« Reem Kufi Fallback »). */}
-    <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/reemkufi/v28/2sDPZGJLip7W2J7v7wQZZE1I0yCmYzzQtgFgIGaV3w.woff2" crossorigin>
-    {/* Même raison pour le corps de texte (Quattrocento Sans 400) et le mot « Session » (Permanent
-        Marker) : leur repli système est plus large, le titre d'événement passait une ligne de plus. */}
-    <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/quattrocentosans/v22/va9c4lja2NVIDdIAAoMR5MfuElaRB0zJt08.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/permanentmarker/v16/Fh4uPib9Iyv2ucM6pGQMWimMp004La2Cfw.woff2" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Quattrocento+Sans:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+    {/* Polices hébergées sur le site (@fontsource, même fichier pour tous les navigateurs) :
+        pas de feuille Google bloquante ni d'adresse IP transmise à Google. Les trois fichiers
+        latins utiles au premier rendu sont préchargés (sinon la nav et les titres changent de
+        largeur à leur arrivée, CLS). Repli aux mêmes métriques dans global.css. */}
+    <link rel="preload" as="font" type="font/woff2" href={reemKufi} crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href={quattrocento} crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href={marker} crossorigin>
     <script is:inline>
         // Le contenu n'est masqué pour animation qu'avec JS actif ; si le socle motion
         // n'a pas démarré après 2,5 s, on renonce aux états cachés.
@@ -100,6 +111,9 @@ const ogTitleText = ogTitle || title;
         })(document.documentElement);
     </script>
     <ClientRouter fallback="swap" />
+    {/* Mesure d'audience Umami (sans cookie), seulement si l'identifiant est fourni au build
+        et seulement sur le domaine de production (docs/mesure-audience.md). */}
+    {umamiId && <script is:inline defer src={umamiSrc} data-website-id={umamiId} data-domains="www.hoppymusic.fr" data-exclude-hash="true"></script>}
     {nodes.length > 0 && <script is:inline type="application/ld+json" set:html={serializeLd(nodes)} />}
     <slot name="head" />
 </head>
@@ -112,7 +126,7 @@ const ogTitleText = ogTitle || title;
         <slot />
     </main>
 
-    <Footer />
+    <Footer exclude={footerExclude} contactAnchor={footerContactAnchor} />
     <Lightbox />
     <div class="vt-curtain" aria-hidden="true" transition:persist="vt-curtain"></div>
 

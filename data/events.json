@@ -64,7 +64,7 @@
       ],
       "description": "Pour sa toute première édition, le Hoppy Music Festival a réuni à Louvres sept artistes de la scène francilienne, avec une programmation éclectique : drum & bass, southern metal, breakbeat, reggae, stoner, folk et blues. Familial et festif, il conjuguait les deux passions de l'association : la musique et la bière artisanale.",
       "priceText": "Early ticket 15 € · plein tarif et prévente 20 € · tarif réduit 10 € (sur place, sur justificatif : demandeurs d'emploi, bénéficiaires du RSA, 65 ans et plus, jeunes détenteurs du Pass Culture) · gratuit pour les moins de 12 ans",
-      "seoDescription": "Retour sur le 1er Hoppy Music Festival, le 14 septembre 2024 à Louvres (95) : 7 artistes, de Red Mourning à Imswan, bières de la Brasserie d'Orville, foodtrucks et photos.",
+      "seoDescription": "Le 1er Hoppy Music Festival, le 14 septembre 2024 à Louvres (95) : 7 artistes, de Red Mourning à Imswan, bières de la Brasserie d'Orville et photos.",
       "onsite": [
         {
           "label": "Brasserie",
@@ -173,7 +173,7 @@
       "practicalInfo": {
         "venueAccess": "Entrée sous le porche à droite de l'Hôtel de Ville",
         "parking": "Place de l'Église ou rue Jean Bullant (indications d'avril 2025)",
-        "transport": "Gare d'Écouen-Ezanville. Bus 269 direction Garges-Sarcelles (arrêt Mairie-Château) ou direction Hôtel de ville d'Attainville (arrêt route d'Ezanville). Indications d'avril 2025.",
+        "transport": "Gare d'Écouen-Ézanville. Bus 269 direction Garges-Sarcelles (arrêt Mairie-Château) ou direction Hôtel de ville d'Attainville (arrêt route d'Ézanville). Indications d'avril 2025.",
         "food": "Bar et petite restauration, bières artisanales de la Brasserie d'Orville"
       },
       "externalLinks": [
@@ -268,7 +268,6 @@
       "title": "Hoppy Music Session #3 — Édition Roller",
       "shortTitle": "Édition Roller",
       "theme": "Roller",
-      "badge": "Spéciale Roller",
       "anchor": "session-3",
       "startDate": "2026-05-23T17:00:00+02:00",
       "venue": {
@@ -487,7 +486,7 @@
       "partners": "Avec le soutien de la Ville de Louvres.",
       "poster": {
         "src": "/assets/images/events/festival-2026/affiche.jpg",
-        "alt": "Affiche du Hoppy Music Festival 2026 — samedi 12 septembre 2026 à Louvres"
+        "alt": "Affiche du Hoppy Music Festival 2026, samedi 12 septembre 2026 à Louvres"
       },
       "images": [],
       "endDate": "2026-09-13T02:00:00+02:00",
@@ -568,31 +567,13 @@
       },
       "poster": {
         "src": "/assets/images/events/session-2026-jazz/affiche.jpg",
-        "alt": "Affiche de la Hoppy Music Session Jazz — samedi 21 novembre 2026 à Louvres"
+        "alt": "Affiche de la Hoppy Music Session Jazz, samedi 21 novembre 2026 à Louvres"
       },
       "gallery": "jazz2026",
       "images": [],
       "ticketing": {
         "url": "https://www.helloasso.com/associations/culture-louvres-et-alentours/evenements/hoppy-music-session-jazz",
         "state": "open"
-      },
-      "updatedAt": "2026-12-01"
-    },
-    {
-      "id": "festival-2027",
-      "slug": "2027",
-      "kind": "festival",
-      "publication": "published",
-      "status": "scheduled",
-      "edition": 3,
-      "title": "Hoppy Music Festival 2027",
-      "shortTitle": "3ᵉ édition",
-      "announcedYear": 2027,
-      "page": false,
-      "venue": null,
-      "description": "La 3ᵉ édition du Hoppy Music Festival est annoncée pour 2027. La date et la programmation seront publiées sur ce site dès qu'elles seront confirmées.",
-      "ticketing": {
-        "state": "not-announced"
       },
       "updatedAt": "2026-12-01"
     }

@@ -46,7 +46,7 @@ const title = variant === 'card' && e.kind === 'session' ? (e.shortTitle || e.ti
     <article class:list={['session-card', 'event-card', { upcoming: c.active(e) }, className]} id={id} data-vt-card>
         <PhotoCard photo={photo} href={page || undefined} transitionName={transitionName} ratio="4 / 3" class="session-photos" decorative />
         <div class="session-card-content">
-            <span class="hop-badge"><img src="/assets/images/symbole_hoppy_music.png" alt="" width="34" height="34"></span>
+            <span class="hop-badge"><img src="/assets/images/symbole-hop-160.webp" alt="" width="34" height="34"></span>
             <span class="session-badge-status">{label}</span>
             <H class="session-card-title">{page ? <a href={page}>{title}</a> : title}</H>
             <p class="session-card-meta">{meta}</p>

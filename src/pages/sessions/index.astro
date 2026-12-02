@@ -27,7 +27,6 @@ const cities = [...new Set(held.map(e => e.venue?.city).filter(Boolean))] as str
 const heldSentence = held.length > 1
   ? `${ucfirst(countFem(held.length, 'Session'))} ont eu lieu entre ${monthYear(held[0])} et ${monthYear(held[held.length - 1])}, à ${listFr(cities)}.`
   : held.length === 1 ? `Une première Session a eu lieu en ${monthYear(held[0])} à ${cities[0]}.` : '';
-const principle = listFr(held.map(e => `la Session ${c.theme(e)} (${c.placeShort(e)})`));
 const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Sessions', path: '/sessions/' }];
 const latest = archives.find(e => e.status !== 'cancelled' && c.galleryPhotos(e).length);
 const heroPhoto = firstWidePhoto(c, archives) || (latest ? secondaryPhoto(c, latest, 'landscape') : c.site.defaultImage);
@@ -58,7 +57,7 @@ const lead = `Les Hoppy Music Sessions sont des soirées de concerts organisées
             <div class="sh-inner sh-principle-grid">
                 <h2 id="h-principe" class="sh-h2">Le principe</h2>
                 <div class="sh-principle-text">
-                    {principle && <p class="sh-quote">Chaque Session a son lieu, son thème et sa programmation : {principle}.</p>}
+                    <p class="sh-quote">Chaque Session a son lieu, son thème et sa programmation. Plus courte que le festival, elle tient dans une soirée.</p>
                     <p>Les artistes viennent de la scène locale et francilienne. Les conditions d'entrée (gratuité, tarif, réservation) sont propres à chaque Session et indiquées sur sa page.</p>
                 </div>
             </div>

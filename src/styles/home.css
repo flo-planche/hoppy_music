@@ -166,8 +166,10 @@
     pointer-events: none;
     background: radial-gradient(closest-side, rgba(24, 22, 23, 0.78), rgba(24, 22, 23, 0.4) 55%, rgba(24, 22, 23, 0));
 }
-.hm-logo-img { width: 100%; height: 100%; display: block; }
-.hm-logo-canvas { position: absolute; inset: -12% -8%; width: 116%; height: 124%; display: none; }
+.hm-logo-img { width: 100%; height: 100%; display: block; transition: opacity 0.6s var(--ease-attack); }
+/* Particules : le script étend le canvas à tout le hero (qui rogne en overflow: hidden). */
+.hm-logo-canvas { position: absolute; inset: -60% -40%; display: none; pointer-events: none; }
+.hm-logo.is-pending .hm-logo-img { opacity: 0; }
 .hm-logo.is-live .hm-logo-img { visibility: hidden; }
 .hm-logo.is-live .hm-logo-canvas { display: block; }
 
@@ -244,7 +246,7 @@
 }
 .hm-hero-pause:hover { border-color: var(--color-text); }
 .hm-pause-ico { width: 8px; height: 10px; border-inline: 3px solid currentColor; box-sizing: border-box; }
-.hm-hero-pause[aria-pressed='true'] .hm-pause-ico {
+.hm-hero-pause[data-paused] .hm-pause-ico {
     border: 0;
     width: 0;
     height: 0;
@@ -254,7 +256,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .js:not(.no-motion) [data-hero-split]:not(.is-split) { visibility: hidden; animation: hm-show 0s linear 3s forwards; }
+    .js:not(.no-motion) [data-hero-split]:not(.is-split) { opacity: 0; animation: hm-show-o 0s linear 3s forwards; }
     [data-hero-fade] { transition: opacity 0.9s var(--ease-attack), transform 0.9s var(--ease-attack); }
     .js:not(.no-motion) .hm-hero:not(.is-in) [data-hero-fade] { opacity: 0; transform: translateY(14px); animation: hm-show-o 0s linear 3s forwards; }
 }
@@ -487,7 +489,7 @@
     height: 0.42em;
     margin: 0 0.5em;
     font-size: clamp(1.6rem, 4vw, 3rem);
-    background: url('/assets/images/symbole_hoppy_music.png') center / contain no-repeat;
+    background: url('/assets/images/symbole-hop-160.webp') center / contain no-repeat;
 }
 .hm-marquee-track a {
     display: inline-flex;
@@ -775,3 +777,9 @@
     .hm-tl-year { grid-template-columns: 4.2rem 1fr; }
     .hm-contact { min-height: 80svh; }
 }
+
+/* Clavier : le bandeau s'arrête à sa position de départ, et la rangée défile jusqu'au lien
+   qui a le focus (les copies aria-hidden ne sont jamais atteintes). */
+.js .hm-marquee:focus-within .hm-marquee-track { animation: none; }
+.hm-marquee-row { scrollbar-width: none; }
+.hm-marquee-row::-webkit-scrollbar { display: none; }

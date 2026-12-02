@@ -1,41 +1,115 @@
 ---
-// Pied de page unifié.
+// Pied de page commun : rangée de photos vers Instagram (simples liens, aucun widget ni
+// traceur), contact, soutien, plan du site, association porteuse, crédits photo.
+// Motion dans src/scripts/footer-motion.ts (grand mot qui monte, photos décalées au scroll).
 import { getSite } from '../../lib/data.mjs';
+import type { Photo } from '../../lib/types';
+import '../../styles/footer.css';
 
+interface Props { /** Clés du manifeste photo déjà montrées par la page (pas de doublon dans la rangée). */ exclude?: string[]; /** Porte l'ancre #contact (accueil). */ contactAnchor?: boolean }
+const { exclude = [], contactAnchor = false } = Astro.props;
 const c = getSite();
 const { site } = c;
+const org = site.organization;
+const socials: Array<{ url: string; name: string; short: string }> = site.socials;
+const instagram = socials.find(s => s.name === 'Instagram');
+const handle = instagram ? '@' + instagram.url.replace(/\/+$/, '').split('/').pop() : '';
+const photographers: string[] = site.photographers || [];
+const orgHost = org.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+// Photos de la rangée Instagram (data/photos.json) : un peu de chaque soirée, scène et bar.
+const picks: Array<[string, string]> = [
+  ['session-2026-jazz', 'photo-04-800.jpg'],
+  ['session-2025-louvres', 'photo-01-800.jpg'],
+  ['benevoles', 'photo-05-800.jpg'],
+  ['festival-2026', 'photo-07-800.jpg'],
+  ['festival-2024', '1-800.jpg'],
+  ['session-2026-roller', '4-800.jpg'],
+  ['session-2025-ecouen', 'photo-01-800.jpg'],
+];
+const strip = picks
+  .filter(([key]) => !exclude.includes(key))
+  .slice(0, 6)
+  .map(([key, file]) => (c.manifest(key) as Photo[]).find(p => p.src800?.endsWith('/' + file)))
+  .filter((p): p is Photo => Boolean(p && p.src800));
+
+const nav = [
+  { href: '/agenda/', label: 'Agenda' },
+  { href: '/sessions/', label: 'Sessions' },
+  { href: '/festival/', label: 'Festival' },
+  { href: '/infos-pratiques/', label: 'Infos pratiques' },
+  { href: '/qui-sommes-nous/', label: 'Qui sommes-nous' },
+  { href: '/qui-sommes-nous/#soutenir', label: 'Soutenir' },
+];
+const word = 'HOPPY MUSIC';
 ---
-<footer class="footer">
-    <div class="footer-content">
-        <div class="footer-col">
-            <img src="/assets/images/hoppy-music-logo.svg" alt="Hoppy Music" class="footer-logo" width="549" height="275" loading="lazy">
-            <div class="footer-socials">
-                {site.socials.map((s: { url: string; name: string; short: string }) => (
-                    <a href={s.url} target="_blank" rel="noopener" class="footer-social-link"><span aria-hidden="true">{s.short}</span><span class="visually-hidden">{s.name} de Hoppy Music (nouvel onglet)</span></a>
+<footer class="ft" data-footer>
+    {instagram && strip.length > 0 && (
+        <a class="ft-insta" href={instagram.url} target="_blank" rel="noopener" data-track="instagram-footer" aria-labelledby="ft-insta-label">
+            <span class="ft-insta-head" id="ft-insta-label">
+                <span class="ft-kicker">Plus de photos sur Instagram</span>
+                <span class="ft-insta-handle">{handle}</span>
+                <span class="ft-insta-go">Voir le compte<span class="visually-hidden"> (nouvel onglet)</span> <span aria-hidden="true">↗</span></span>
+            </span>
+            <span class="ft-insta-row">
+                {strip.map((p, i) => (
+                    <span class="ft-insta-shot" data-ft-shot={i % 2 ? 'b' : 'a'}>
+                        <img src={p.src800} width={p.width} height={p.height} alt={p.alt} loading="lazy" decoding="async">
+                    </span>
                 ))}
-            </div>
+            </span>
+        </a>
+    )}
+
+    <div class="ft-grid">
+        <div class="ft-contact" id={contactAnchor ? 'contact' : undefined}>
+            <h2 class="ft-kicker">Contact</h2>
+            <p class="ft-lead">Une question, un artiste à nous conseiller&nbsp;?</p>
+            <a href="/qui-sommes-nous/#contact" class="ft-btn email-link">Nous écrire</a>
+            <p class="ft-address">{org.postalCode} {org.city}<br>{org.department}</p>
         </div>
-        <div class="footer-col">
-            <h2 class="footer-heading">Explorer</h2>
-            <a href="/agenda/" class="footer-link">Agenda</a>
-            <a href="/sessions/" class="footer-link">Les Sessions</a>
-            <a href="/festival/" class="footer-link">Le festival</a>
-            <a href="/infos-pratiques/" class="footer-link">Infos pratiques &amp; FAQ</a>
+
+        <div class="ft-support">
+            <h2 class="ft-kicker">Soutenir</h2>
+            <p>Hoppy Music tient grâce aux bénévoles et aux dons.</p>
+            <a href={org.helloasso} target="_blank" rel="noopener" class="ft-btn ft-btn--solid" data-track="don-footer">Faire un don sur HelloAsso<span class="visually-hidden"> (nouvel onglet)</span></a>
         </div>
-        <div class="footer-col">
-            <h2 class="footer-heading">L'association</h2>
-            <a href="/qui-sommes-nous/" class="footer-link">Qui sommes-nous</a>
-            <a href="/qui-sommes-nous/#soutenir" class="footer-link">Nous soutenir</a>
-            <a href={site.organization.helloasso} target="_blank" rel="noopener" class="footer-link">Faire un don sur HelloAsso</a>
+
+        <nav class="ft-nav" aria-labelledby="ft-nav-title">
+            <h2 class="ft-kicker" id="ft-nav-title">Le site</h2>
+            <ul>
+                {nav.map(l => <li><a href={l.href} class="ft-link">{l.label}</a></li>)}
+            </ul>
+        </nav>
+
+        <div class="ft-follow">
+            <h2 class="ft-kicker">Suivre</h2>
+            <ul>
+                {socials.map(s => (
+                    <li><a href={s.url} target="_blank" rel="noopener" class="ft-link footer-social-link" data-track={`${s.name.toLowerCase()}-footer`}>{s.name}<span class="visually-hidden"> de Hoppy Music (nouvel onglet)</span></a></li>
+                ))}
+            </ul>
         </div>
-        <div class="footer-col">
-            <h2 class="footer-heading">Contact</h2>
-            <p style="margin-bottom: var(--space-md);">Louvres<br>Val-d'Oise, 95380<br>France</p>
-            <a href="/qui-sommes-nous/#contact" class="footer-link email-link">Nous écrire</a>
-            <p class="footer-assoc" style="margin-top: var(--space-lg);">Un projet porté par l'association <a href="/qui-sommes-nous/">Culture Louvres et Alentours</a>.</p>
-        </div>
+
+        <p class="ft-assoc">
+            Un projet porté par l'association <a href="/qui-sommes-nous/">{org.name}</a>, créée en {org.foundingYear} à {org.city}.
+            Son site&nbsp;: <a href={org.website} target="_blank" rel="noopener" data-track="asso-footer">{orgHost}<span class="visually-hidden"> (nouvel onglet)</span></a>
+        </p>
     </div>
-    <div class="footer-bottom">
-        © {c.copyrightYear} Hoppy Music, Louvres (Val-d'Oise)
+
+    <p class="ft-word" aria-hidden="true">
+        {word.split(' ').map(w => (
+            <span class="ft-word-w">{w.split('').map(ch => <span class="ft-word-c">{ch}</span>)}</span>
+        ))}
+    </p>
+
+    <div class="ft-bottom">
+        <p>© {c.copyrightYear} Hoppy Music, Louvres (Val-d'Oise)</p>
+        {photographers.length > 0 && <p>Photos&nbsp;: {photographers.join(', ')}</p>}
+        <p><a href="/mentions-legales/">Mentions légales</a>, mesure d'audience anonyme sans cookie</p>
     </div>
 </footer>
+
+<script>
+    import '../../scripts/footer-motion';
+</script>

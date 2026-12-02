@@ -24,7 +24,7 @@ onPage('[data-event-page]', root => {
   if (marquee && pause) {
     on(pause, 'click', () => {
       const paused = marquee.classList.toggle('is-paused');
-      pause.setAttribute('aria-pressed', String(paused));
+      pause.toggleAttribute('data-paused', paused);
       pause.textContent = paused ? 'Lecture' : 'Pause';
     });
   }
@@ -58,31 +58,36 @@ onPage('[data-event-page]', root => {
     const { motion, fine } = context.conditions as { motion: boolean; fine: boolean };
     if (!motion) return;
     root.classList.add('is-armed');
+    // Arrivée depuis une carte : la photo s'agrandit d'abord (motion.css), le texte suit.
+    const lag = document.documentElement.dataset.vt === 'to-detail' ? 0.1 : 0;
 
     // 1. Hero : titre ligne par ligne derrière un masque, puis le mot « Session » au feutre.
     const title = root.querySelector<HTMLElement>('[data-ev-title]');
     if (title) {
-      gsap.set(title, { visibility: 'visible', animation: 'none' });
+      gsap.set(title, { opacity: 1, animation: 'none' });
       splits.push(SplitText.create(title, {
         type: 'lines',
         mask: 'lines',
         linesClass: 'split-line',
         aria: splitAria(title),
         autoSplit: true,
-        onSplit: self => gsap.from(self.lines, { yPercent: 115, duration: 1.1, stagger: 0.09, delay: 0.12 }),
+        onSplit: self => gsap.from(self.lines, { yPercent: 115, duration: 0.9, stagger: 0.08, delay: 0.08 + lag }),
       }));
       const word = title.querySelector('.session-word');
       if (word) {
         gsap.fromTo(word,
           { clipPath: 'inset(-20% 100% -20% -5%)', rotate: -2 },
-          { clipPath: 'inset(-20% -5% -20% -5%)', rotate: 0, duration: 0.7, ease: 'steps(9)', delay: 0.75 });
+          { clipPath: 'inset(-20% -5% -20% -5%)', rotate: 0, duration: 0.7, ease: 'steps(9)', delay: 0.5 + lag });
       }
     }
-    gsap.from(root.querySelectorAll('.ev-tag'), { opacity: 0, duration: 0.4, stagger: 0.08, ease: 'power1.out', delay: 0.5 });
+    gsap.from(root.querySelectorAll('.ev-hero .breadcrumb'), { opacity: 0, y: -8, duration: 0.6, ease: 'power2.out', delay: 0.05 + lag });
+    gsap.from(root.querySelectorAll('.ev-tag'), { opacity: 0, duration: 0.4, stagger: 0.08, ease: 'power1.out', delay: 0.2 + lag });
+    const heroExtras = root.querySelectorAll('.ev-hero-cta, .ev-hero-credit');
+    if (heroExtras.length) gsap.from(heroExtras, { opacity: 0, y: 10, duration: 0.6, stagger: 0.1, ease: 'power2.out', delay: 0.7 + lag });
     // Date : apparition sèche, le jour tombe derrière son masque.
     const day = root.querySelector('.ev-hero-day');
-    if (day) gsap.from(day, { yPercent: 105, duration: 0.45, ease: 'power4.out', delay: 0.55 });
-    gsap.from(root.querySelectorAll('.ev-hero-month, .ev-hero-when, .ev-hero-where'), { opacity: 0, duration: 0.01, stagger: 0.12, delay: 0.75 });
+    if (day) gsap.from(day, { yPercent: 105, duration: 0.45, ease: 'power4.out', delay: 0.35 + lag });
+    gsap.from(root.querySelectorAll('.ev-hero-month, .ev-hero-when, .ev-hero-where'), { opacity: 0, duration: 0.01, stagger: 0.12, delay: 0.5 + lag });
 
     // 2. Hero : la photo descend moins vite que la page, le texte se retire en premier.
     if (hero) {
@@ -134,7 +139,8 @@ onPage('[data-event-page]', root => {
     onceBatch(root.querySelectorAll('.ev-act'), rows => {
         gsap.fromTo(rows, { '--rule': 0 }, { '--rule': 1, duration: 0.9, stagger: 0.08, ease: 'expo.out' });
         gsap.from(rows.map(r => r.querySelector('.ev-act-name > *')), { yPercent: 100, duration: 0.8, stagger: 0.08, delay: 0.05 });
-        gsap.from(rows.map(r => r.querySelectorAll('.ev-act-meta, .ev-act-desc, .ev-act-links')), { opacity: 0, duration: 0.6, stagger: 0.08, delay: 0.25, ease: 'power1.out' });
+        const details = rows.flatMap(r => Array.from(r.querySelectorAll('.ev-act-meta, .ev-act-desc, .ev-act-links')));
+        if (details.length) gsap.from(details, { opacity: 0, duration: 0.6, stagger: 0.08, delay: 0.25, ease: 'power1.out' });
     });
 
     // 3. Galerie : chaque photo s'ouvre de bas en haut et se pose (1.15 → 1).

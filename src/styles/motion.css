@@ -26,7 +26,7 @@
    le dégradé houblon (et le symbole) passe entre les deux. */
 ::view-transition-image-pair(root) {
     background:
-        url('/assets/images/symbole_hoppy_music.png') center / 72px no-repeat,
+        url('/assets/images/symbole-hop-160.webp') center / 72px no-repeat,
         var(--houblon);
 }
 ::view-transition-old(root) { animation: 350ms var(--ease-release) both hm-vt-out; }
@@ -34,10 +34,14 @@
 
 /* Carte → page d'événement : la photo s'agrandit en hero, pas de rideau. */
 html[data-vt="to-detail"]::view-transition-image-pair(root) { background: var(--color-bg); }
-html[data-vt="to-detail"]::view-transition-old(root) { animation: 250ms ease both hm-fade-out; }
-html[data-vt="to-detail"]::view-transition-new(root) { animation: 450ms var(--ease-attack) 150ms both hm-fade-in; }
+html[data-vt="to-detail"]::view-transition-old(root) { animation: 300ms var(--ease-release) both hm-vt-out; }
+html[data-vt="to-detail"]::view-transition-new(root) { animation: 300ms ease-out 250ms both hm-fade-in; }
 
-::view-transition-group(*.event-photo) { animation-duration: 700ms; animation-timing-function: var(--ease-attack); }
+/* La photo s'agrandit (850 ms) ; le texte de la page d'événement est mis en scène par
+   event-motion.ts pendant et après l'arrivée de la photo. */
+::view-transition-group(*.event-photo) { animation-duration: 850ms; animation-timing-function: var(--ease-attack); }
+::view-transition-old(*.event-photo) { animation: 500ms ease both hm-fade-out; }
+::view-transition-new(*.event-photo) { animation: 500ms ease both hm-fade-in; }
 ::view-transition-old(*.event-photo),
 ::view-transition-new(*.event-photo) { height: 100%; object-fit: cover; overflow: clip; }
 
@@ -53,7 +57,7 @@ html[data-vt="to-detail"]::view-transition-new(root) { animation: 450ms var(--ea
     z-index: 3000;
     pointer-events: none;
     background:
-        url('/assets/images/symbole_hoppy_music.png') center / 72px no-repeat,
+        url('/assets/images/symbole-hop-160.webp') center / 72px no-repeat,
         var(--houblon);
     transform: translateY(100%);
     visibility: hidden;
@@ -64,8 +68,8 @@ html[data-vt="to-detail"]::view-transition-new(root) { animation: 450ms var(--ea
    jamais si le script motion n'a pas démarré (classe .no-motion posée par le garde-fou). */
 @media (prefers-reduced-motion: no-preference) {
     .js:not(.no-motion) [data-reveal]:not(.is-revealed) { opacity: 0; }
-    .js:not(.no-motion) [data-reveal="lines"]:not(.is-revealed),
-    .js:not(.no-motion) [data-reveal="chars"]:not(.is-revealed) { opacity: 1; visibility: hidden; }
+    /* Titres découpés : opacity seulement (pas visibility), pour qu'ils restent focusables et
+       présents dans l'arbre d'accessibilité avant leur révélation. */
 }
 
 /* Masques de lignes (SplitText, Reveal « lines » / « chars ») : l'interlignage serré des titres
@@ -106,3 +110,11 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: clip; }
+
+/* « Réduire les animations » : un fondu court, sans rideau, sans zoom ni déplacement. */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*) { animation: none !important; }
+    ::view-transition-image-pair(root) { background: var(--color-bg); }
+    ::view-transition-old(*) { animation: 150ms linear both hm-fade-out !important; }
+    ::view-transition-new(*) { animation: 150ms linear both hm-fade-in !important; }
+}

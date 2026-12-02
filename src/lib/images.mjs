@@ -36,3 +36,9 @@ export function srcset(p) {
   if (!p?.src800 || !p.width) return undefined;
   return `${p.src800} 800w, ${p.src} ${p.width}w`;
 }
+
+/** Vignette 400 px d'une affiche (fichier « -400.jpg » à côté de l'original), sinon l'original. */
+export function posterThumb(src) {
+  const thumb = src.replace(/\.(jpe?g|png)$/i, '-400.jpg');
+  return thumb !== src && imageSize(thumb) ? thumb : src;
+}

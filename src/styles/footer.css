@@ -1,0 +1,237 @@
+/* ============================================
+   PIED DE PAGE (src/components/layout/Footer.astro)
+   ============================================ */
+
+.ft {
+    --ft-gutter: clamp(16px, 4vw, 64px);
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    padding: clamp(48px, 7vw, 104px) var(--ft-gutter) var(--space-lg);
+    overflow: hidden;
+    /* Le grand mot se règle sur la largeur utile du pied de page (cqi), barre de défilement comprise. */
+    container-type: inline-size;
+}
+
+.ft-kicker {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    word-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-md);
+}
+
+/* --- Rangée Instagram ------------------------------------------------------ */
+
+.ft-insta {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-lg);
+    align-items: end;
+    color: var(--color-text);
+    text-decoration: none;
+    max-width: 1440px;
+    margin: 0 auto clamp(64px, 9vw, 128px);
+    border-radius: var(--radius-sm);
+}
+
+.ft-insta-head {
+    grid-column: 1 / 5;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+}
+
+.ft-insta-handle {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(26px, 2.6vw, 40px);
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+}
+
+.ft-insta-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: var(--space-sm);
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.ft-insta-row {
+    grid-column: 5 / 13;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    /* Réserve la place du décalage des photos paires : rien ne bouge quand elles s'animent. */
+    padding-bottom: 40px;
+}
+
+.ft-insta-shot {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    background: var(--color-surface);
+}
+.ft-insta-shot[data-ft-shot="b"] { transform: translateY(40px); }
+
+.ft-insta-shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--ease-attack), filter 400ms ease;
+    filter: saturate(0.85);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .ft-insta:hover .ft-insta-shot img { filter: saturate(1); }
+    .ft-insta:hover .ft-insta-shot img:hover { transform: scale(1.06); }
+    .ft-insta:hover .ft-insta-go { text-decoration-thickness: 2px; }
+}
+
+/* --- Colonnes --------------------------------------------------------------- */
+
+.ft-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-lg);
+    row-gap: var(--space-xl);
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.ft-contact { grid-column: 1 / 6; grid-row: 1 / 3; }
+.ft-support { grid-column: 7 / 10; grid-row: 1; }
+.ft-follow  { grid-column: 7 / 10; grid-row: 2; }
+.ft-nav     { grid-column: 10 / 13; grid-row: 1 / 3; }
+.ft-assoc   { grid-column: 7 / 13; grid-row: 3; }
+
+.ft-lead {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(26px, 2.9vw, 44px);
+    line-height: 1.1;
+    text-transform: uppercase;
+    word-spacing: 0.12em;
+    max-width: 14em;
+    margin-bottom: var(--space-lg);
+}
+
+.ft-support p,
+.ft-address,
+.ft-assoc {
+    color: var(--color-text-secondary);
+    font-size: 15px;
+    line-height: 1.6;
+}
+.ft-support p { margin-bottom: var(--space-md); max-width: 26em; }
+.ft-address { margin-top: var(--space-xl); }
+
+.ft-assoc { max-width: 46em; }
+.ft-assoc a {
+    color: var(--color-text);
+    text-underline-offset: 3px;
+    /* Liens dans une phrase : zone tactile agrandie sans toucher la ligne. */
+    padding-block: 14px;
+}
+
+.ft-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid var(--color-text);
+    border-radius: var(--radius-full);
+    color: var(--color-text);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.ft-btn:hover { background: var(--color-glass); }
+.ft-btn--solid { background: var(--color-text); color: var(--color-bg); }
+.ft-btn--solid:hover { background: #d9dad9; }
+
+.ft-nav ul,
+.ft-follow ul { list-style: none; }
+
+.ft-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 17px;
+    background: linear-gradient(currentColor, currentColor) left calc(100% - 8px) / 0 1px no-repeat;
+    transition: background-size 350ms var(--ease-attack);
+}
+.ft-link:hover { background-size: 100% 1px; }
+
+/* --- Grand mot ------------------------------------------------------------- */
+
+.ft-word {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 13.8cqi;
+    line-height: 0.78;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-align: center;
+    margin-top: clamp(56px, 8vw, 120px);
+    padding-top: 0.08em;
+    overflow: hidden;
+    user-select: none;
+}
+.ft-word-w { display: inline-block; }
+.ft-word-w + .ft-word-w { margin-left: 0.22em; }
+.ft-word-c { display: inline-block; will-change: transform; }
+
+.ft-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-lg);
+    max-width: 1440px;
+    margin: var(--space-lg) auto 0;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+/* --- Responsive ------------------------------------------------------------ */
+
+@media (max-width: 1024px) {
+    .ft-insta-head { grid-column: 1 / -1; }
+    .ft-insta-row { grid-column: 1 / -1; }
+
+    .ft-contact { grid-column: 1 / -1; grid-row: auto; }
+    .ft-support { grid-column: 1 / 7; grid-row: auto; }
+    .ft-nav     { grid-column: 7 / 13; grid-row: auto / span 2; }
+    .ft-follow  { grid-column: 1 / 7; grid-row: auto; }
+    .ft-assoc   { grid-column: 1 / -1; grid-row: auto; }
+    .ft-address { margin-top: var(--space-lg); }
+}
+
+@media (max-width: 640px) {
+    .ft-insta { gap: var(--space-md); }
+    .ft-insta-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-bottom: 24px; }
+    .ft-insta-shot[data-ft-shot="b"] { transform: translateY(24px); }
+
+    .ft-grid { row-gap: var(--space-lg); }
+    .ft-support,
+    .ft-follow { grid-column: 1 / -1; }
+    .ft-nav { grid-column: 1 / -1; grid-row: auto; }
+    .ft-nav ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-md); }
+    .ft-bottom { flex-direction: column; }
+}
+.ft-bottom a { color: var(--color-text); text-underline-offset: 3px; }

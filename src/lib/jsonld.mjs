@@ -90,7 +90,9 @@ export function eventLd(c, e) {
     if (e.venue.postalCode) address.postalCode = e.venue.postalCode;
     ld.location = { '@type': 'Place', name: e.venue.name || e.venue.city, address, ...(e.venue.note ? { description: e.venue.note } : {}) };
   }
-  const imgs = c.photos(e).slice(0, 3).map(p => c.abs(p.src));
+  // Première image = visuel de partage de la page (photo du hero), puis deux autres photos.
+  const hero = c.heroPhoto(e);
+  const imgs = [...new Set([hero?.src, ...c.photos(e).map(p => p.src)].filter(Boolean))].slice(0, 3).map(src => c.abs(src));
   if (imgs.length) ld.image = imgs;
   ld.organizer = { '@type': 'Organization', '@id': c.orgId, name: c.site.organization.name, url: c.abs(ABOUT_PATH) };
   const performers = (e.performers || []).filter(p => p.type);

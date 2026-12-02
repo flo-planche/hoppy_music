@@ -140,7 +140,8 @@ test('HM-01 / T04 — accueil au 01/12/2026 : aucun CTA ni libellé futur pour J
   assert.ok(!home.includes('helloasso.com/associations/culture-louvres-et-alentours/evenements/hoppy-music-session-jazz'), 'lien de réservation Jazz encore présent');
   assert.ok(!/Prochain rendez-vous[^<]*<\/span><br>\s*<span class="hero-next-title">[^<]*Jazz/.test(home));
   assert.ok(!home.includes('À venir — Session #4'));
-  assert.ok(text(home).includes('Hoppy Music Festival 2027 — date à venir'));
+  assert.ok(text(home).includes('Agenda 2027 à venir'), 'agenda de la saison suivante annoncé sans date inventée');
+  assert.ok(!text(home).includes('Festival 2027'), 'pas de festival 2027 annoncé');
   assert.ok(!home.includes('"MusicEvent"'), 'pas d’Event sur une page générale');
 });
 
@@ -161,7 +162,7 @@ test('T01 — build au 21/11/2026 16:59 : billetterie Jazz visible, garde-fou da
 
 test('T12 — pages de détail : nom, dates, lieu, canonical et JSON-LD dans le HTML initial', () => {
   const jazz = A.files.get('sessions/jazz-2026/index.html');
-  assert.match(jazz, /<h1 class="page-title"[^>]*>Hoppy Music <span class="session-word"[^>]*>Session<\/span> #4 — Jazz<\/h1>/);
+  assert.match(jazz, /<h1 class="page-title"[^>]*>Hoppy Music <span class="session-word"[^>]*>Session<\/span>&nbsp;#4&nbsp;— Jazz<\/h1>/, 'insécables : pas de ligne qui commence par « — » ou « #4 »');
   assert.ok(text(jazz).includes('Samedi 21 novembre 2026 — 17h → 1h'));
   assert.ok(text(jazz).includes('Espace Culturel Bernard-Dague, 4 rue du 8 Mai 1945, 95380 Louvres'));
   assert.equal(canonical(jazz), `${BASE}/sessions/jazz-2026/`);
@@ -336,7 +337,7 @@ test('Transitions : ClientRouter présent partout, noms d’éléments partagés
   }
   // Carte (hub) → hero (page) : même nom
   assert.ok(A.files.get('sessions/index.html').includes('view-transition-name: event-jazz-2026'));
-  assert.match(A.files.get('sessions/jazz-2026/index.html'), /view-transition-name: event-jazz-2026[^"]*"[^>]*data-hero-img/);
+  assert.match(A.files.get('sessions/jazz-2026/index.html'), /class="ev-hero-media" style="view-transition-name: event-jazz-2026[^"]*"/, 'le cadre du hero (photo + voile) porte le nom partagé');
 });
 
 test('AC-14 — aucun nom de scène reconstitué (festival 2026) dans le HTML généré', () => {
@@ -411,7 +412,7 @@ test('T04 — Jazz à 01h00 le 22/11 : terminé, aucune vente, archives', () => 
   const home = G.files.get('index.html');
   assert.ok(!text(home).includes('En ce moment'));
   assert.ok(!home.includes('hoppy-music-session-jazz'), 'lien de réservation Jazz encore présent');
-  assert.ok(G.files.get('llms.txt').includes('## Prochains rendez-vous\n\n- Aucune date confirmée pour le moment.'));
+  assert.ok(G.files.get('llms.txt').includes('## Prochains rendez-vous\n\n- Aucune date confirmée pour le moment : l\'agenda 2027 est à venir.'));
   assert.ok(archivesOf(G.files.get('agenda/index.html')).includes('/sessions/jazz-2026/'));
 });
 

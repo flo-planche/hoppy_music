@@ -24,7 +24,7 @@ const ticket = c.ticketLink(e);
 const tagClass = state === 'sold-out' ? 'upcoming' : state;
 ---
 <div class="ev-hero" data-ev-hero>
-    <div class="ev-hero-media">
+    <div class="ev-hero-media" style={vt}>
         <img
             src={photo.src}
             srcset={srcset(photo)}
@@ -35,7 +35,6 @@ const tagClass = state === 'sold-out' ? 'upcoming' : state;
             fetchpriority="high"
             loading="eager"
             decoding="async"
-            style={vt}
             data-hero-img
         >
     </div>

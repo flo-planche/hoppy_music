@@ -1,6 +1,7 @@
 ---
 // Affiche en vignette (secondaire : jamais en hero ni en carte). Ouvre l'affiche en grand.
 import { getSite } from '../lib/data.mjs';
+import { posterThumb } from '../lib/images.mjs';
 import type { HoppyEvent } from '../lib/types';
 
 interface Props {
@@ -16,7 +17,7 @@ const poster = e.poster ? c.photo(e.poster) : null;
 {poster && (
     <figure class:list={['poster-thumb', className]} style={`--w: ${width}`}>
         <a href={poster.src} data-astro-prefetch="false" data-lightbox={`affiche-${e.slug}`} data-alt={poster.alt}>
-            <img src={poster.src} alt={poster.alt} width={poster.width} height={poster.height} loading="lazy" decoding="async">
+            <img src={posterThumb(poster.src)} alt={poster.alt} width={poster.width} height={poster.height} loading="lazy" decoding="async">
         </a>
         <figcaption>Affiche</figcaption>
     </figure>

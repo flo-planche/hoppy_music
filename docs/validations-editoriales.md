@@ -2,6 +2,20 @@
 
 Aucune de ces informations n'a été inventée ; les champs inconnus restent vides dans `data/events.json` tant qu'ils ne sont pas validés. Sources : textes et affiches de chaque événement (`docs/évenement/…`), texte de l'association, classement des photos par artiste (`data/photos.json`). Les numéros Q renvoient aux questions du PRD (§6.2).
 
+## Réponses de l'association (02/12/2026)
+
+| # | Réponse | Effet sur le site |
+|---|---|---|
+| V1 | Horaire Jazz **17h → 1h** confirmé | Données inchangées. Reste à demander à la mairie de corriger sa fiche (17h–22h) |
+| V2 | Aucun festival 2027 annoncé : « agenda 2027 à venir » | Entrée `festival-2027` supprimée ; les pages affichent « Agenda 2027 à venir » (saison calculée : année suivante à partir de septembre) |
+| V5 | Noms et orthographe des 5 artistes Jazz confirmés | Clos |
+| V9 / V20 | Droit à l'image non formalisé ; crédit à afficher : **Mathilde** et **Emmanuel Bonjour** | Crédit général dans le pied de page (`site.json` → `photographers`). Le crédit photo par photo reste « Emmanuel Bonjour » sur le festival 2026, seule attribution connue |
+| V4 | Le 4 et le 6 rue du 8 Mai 1945 sont **deux lieux différents** | Données déjà séparées (Espace Culturel Bernard-Dague au 4, Gymnase Jean Colignon au 6). Le nom du lieu du festival 2026 reste à fournir |
+| V13 | Artistes du festival 2026 : on garde les pseudos Instagram, rien de plus | Clos |
+| V12 | Mesure d'audience souhaitée (pages vues et clics) | Umami (sans cookie) branché, activé dès que l'identifiant du site est fourni (voir `docs/mesure-audience.md`) |
+| V11 | Page `/mentions-legales/` créée avec les seuls faits connus (association, ville, hébergeur Vercel, crédits, données) | Fournir le siège, la forme juridique et le nom du responsable de la publication pour la compléter |
+| V6 | Le JSON-LD `performer` n'est émis que si le type (groupe ou personne) est connu : seule La Malle l'a | Indiquer pour chaque artiste s'il s'agit d'un groupe ou d'une personne |
+
 ## Points ouverts
 
 | # | Priorité | Sujet | État actuel des données | Action |
