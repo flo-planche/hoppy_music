@@ -27,7 +27,8 @@ export function snapshotData() {
     ...site,
     curation: {
       ...cur,
-      homeSlides: (cur.homeSlides || []).filter(k => ids.has(k)),
+      homeSlides: (cur.homeSlides || []).filter(k => ids.has(Array.isArray(k) ? k[0] : k)),
+      intros: Object.fromEntries(Object.entries(cur.intros || {}).map(([name, pairs]) => [name, pairs.filter(([k]) => ids.has(k))])),
       homeFaces: (cur.homeFaces || []).filter(([k]) => ids.has(k)),
       footerStrip: (cur.footerStrip || []).filter(([k]) => ids.has(k)),
     },

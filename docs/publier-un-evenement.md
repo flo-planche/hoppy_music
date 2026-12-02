@@ -25,7 +25,7 @@ Trois commandes font le travail mécanique ; le contrôle final liste tout ce qu
 
 **Après la soirée** : ajouter les photos (étape 3), réécrire `description` et `cardText` au passé, ajouter `pastNote` si souhaité (sans promettre de date non annoncée), passer `ticketing.state` à `closed`. `npm run event:check` signale les formules au futur restées sur une archive.
 
-**Photos choisies à la main** (diaporama de l'accueil, mur « Ceux qui font Hoppy Music », bande du pied de page) : dans `data/site.json`, rubrique `curation`. `npm run event:check` vérifie que chaque photo citée existe et rappelle quand la dernière soirée n'y figure pas.
+**Photos choisies à la main** (diaporama de l'accueil, en-têtes des pages Agenda, Sessions, Festival, Infos pratiques et Qui sommes-nous, mur « Ceux qui font Hoppy Music », bande du pied de page) : dans `data/site.json`, rubrique `curation` (`homeSlides`, `intros`, `homeFaces`, `footerStrip`). `npm run event:check` vérifie que chaque photo citée existe, qu'aucune ne sert deux fois entre le diaporama, les en-têtes et le pied de page, et rappelle quand la dernière soirée n'y figure pas.
 
 **Tests** : ils décrivent le site à des dates figées de 2026 et travaillent sur les données telles qu'au 01/12/2026 (`tests/snapshot.mjs`). Ajouter un événement ne les casse pas.
 

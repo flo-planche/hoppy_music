@@ -44,13 +44,89 @@
     "Emmanuel Bonjour"
   ],
   "curation": {
-    "$comment": "Photos choisies à la main (clé = id d'événement de data/events.json ou « benevoles », fichier = fin du chemin src de la photo dans data/photos.json). Vérifié par npm run event:check.",
+    "$comment": "Photos choisies à la main (clé = id d'événement de data/events.json ou « benevoles », fichier = fin du chemin src de la photo dans data/photos.json). Vérifié par npm run event:check. homeSlides : photos horizontales (plein écran), jamais la photo de héros d'un événement (déjà en tête de sa page et sur ses cartes). intros : en-têtes des pages principales, trois photos pour agenda/sessions/festival (portrait, libre, portrait), une pour infosPratiques, la photo de groupe puis deux portraits pour quiSommesNous. Aucune photo d'une intro ne doit revenir dans une autre intro, dans homeSlides ni dans footerStrip.",
     "homeSlides": [
-      "session-2025-ecouen",
-      "benevoles",
-      "festival-2024",
-      "session-2025-louvres"
+      [
+        "festival-2026",
+        "photo-03.jpg"
+      ],
+      [
+        "benevoles",
+        "photo-02.jpg"
+      ],
+      [
+        "session-2025-ecouen",
+        "4.jpg"
+      ],
+      [
+        "festival-2024",
+        "2.jpg"
+      ]
     ],
+    "intros": {
+      "agenda": [
+        [
+          "session-2026-jazz",
+          "photo-09.jpg"
+        ],
+        [
+          "session-2025-ecouen",
+          "1.jpg"
+        ],
+        [
+          "festival-2026",
+          "photo-08.jpg"
+        ]
+      ],
+      "sessions": [
+        [
+          "session-2026-jazz",
+          "photo-03.jpg"
+        ],
+        [
+          "session-2025-louvres",
+          "3.jpg"
+        ],
+        [
+          "session-2025-ecouen",
+          "3.jpg"
+        ]
+      ],
+      "festival": [
+        [
+          "festival-2024",
+          "4.jpg"
+        ],
+        [
+          "festival-2026",
+          "photo-04.jpg"
+        ],
+        [
+          "festival-2024",
+          "5.jpg"
+        ]
+      ],
+      "infosPratiques": [
+        [
+          "session-2026-roller",
+          "3.jpg"
+        ]
+      ],
+      "quiSommesNous": [
+        [
+          "session-2026-roller",
+          "6.jpg"
+        ],
+        [
+          "session-2026-jazz",
+          "photo-18.jpg"
+        ],
+        [
+          "session-2025-louvres",
+          "photo-03.jpg"
+        ]
+      ]
+    },
     "homeFaces": [
       [
         "benevoles",

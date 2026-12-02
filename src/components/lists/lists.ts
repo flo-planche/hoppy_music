@@ -72,6 +72,21 @@ export function mosaicPhotos(c: Site, events: HoppyEvent[], n = 3): Array<{ phot
   return out;
 }
 
+/**
+ * Photos d'en-tête choisies à la main (data/site.json → curation.intros[name]) : paires
+ * [clé du manifeste, nom de fichier]. Légende = nom de l'événement. Une paire introuvable (ou
+ * d'un événement annulé) est ignorée ; la page reprend alors sa sélection automatique.
+ */
+export function introPhotos(c: Site, name: string): Array<{ photo: Photo; label: string }> {
+  const pairs: Array<[string, string]> = c.site.curation?.intros?.[name] ?? [];
+  return pairs.flatMap(([key, file]) => {
+    const photo = (c.manifest(key) as Photo[]).find(p => p.src.endsWith('/' + file));
+    const e = (c.events as HoppyEvent[]).find(x => x.id === key);
+    if (!photo || e?.status === 'cancelled') return [];
+    return [{ photo, label: e ? c.plainName(e) : key === 'benevoles' ? 'Les bénévoles' : '' }];
+  });
+}
+
 /** Première photo de scène ou de public, horizontale et non héros, parmi une liste d'événements. */
 export function firstWidePhoto(c: Site, events: HoppyEvent[]): Photo | null {
   for (const e of events) {

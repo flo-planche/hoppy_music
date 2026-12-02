@@ -522,6 +522,13 @@ a:hover > .ig-icon { opacity: 1; }
 
 @media (max-width: 640px) {
     .ev-hero { min-height: 88svh; }
+    /* Sur mobile, le titre remonte jusqu'à mi-hauteur : voile plus haut et plus dense (AA). */
+    .ev-hero-media::after {
+        background:
+            linear-gradient(to bottom, rgba(24, 22, 23, 0.55) 0%, rgba(24, 22, 23, 0) 22%),
+            linear-gradient(to top, rgba(24, 22, 23, 1) 0%, rgba(24, 22, 23, 0.84) 30%, rgba(24, 22, 23, 0.7) 56%, rgba(24, 22, 23, 0.15) 80%);
+    }
+    .ev-hero .breadcrumb ol, .ev-hero .breadcrumb a { color: var(--color-text); }
     .ev-hero-inner { padding-top: 120px; }
     .ev-hero-grid { grid-template-columns: 1fr; gap: 20px; }
     .ev-hero .page-title { font-size: clamp(38px, 11.5vw, 60px); }

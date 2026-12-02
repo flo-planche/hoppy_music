@@ -11,7 +11,7 @@ import Reveal from '../../components/Reveal.astro';
 import { getSite } from '../../lib/data.mjs';
 import { startInstant, TIME_ZONE } from '../../lib/events.mjs';
 import { countFem, listFr, ucfirst } from '../../lib/text.mjs';
-import { collectionLd, mosaicPhotos } from '../../components/lists/lists';
+import { collectionLd, introPhotos, mosaicPhotos } from '../../components/lists/lists';
 import { srcset } from '../../lib/images.mjs';
 import type { HoppyEvent } from '../../lib/types';
 import '../../styles/pages/sessions-hub.css';
@@ -30,8 +30,10 @@ const heldSentence = held.length > 1
 const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Sessions', path: '/sessions/' }];
 const latest = archives.find(e => e.status !== 'cancelled' && c.galleryPhotos(e).length);
 // En-tête : trois photos de trois Sessions (les plus récentes), comme l'agenda. Une seule photo
-// plein cadre était agrandie au-delà de sa définition sur grand écran.
-const mosaic = mosaicPhotos(c, archives);
+// plein cadre était agrandie au-delà de sa définition sur grand écran. Choix éditorial dans
+// data/site.json (curation.intros.sessions), sinon sélection automatique.
+const curated = introPhotos(c, 'sessions');
+const mosaic = curated.length >= 3 ? curated : mosaicPhotos(c, archives);
 const description = `Les Hoppy Music Sessions : soirées concerts à thème à ${listFr(cities)} (95). Programmations, lieux, tarifs pratiqués et photos des ${held.length} Sessions.`;
 const lead = `Les Hoppy Music Sessions sont des soirées de concerts organisées par l'association Culture Louvres et Alentours entre deux éditions du festival. ${heldSentence}`;
 ---

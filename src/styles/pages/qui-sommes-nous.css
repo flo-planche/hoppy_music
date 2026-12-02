@@ -93,7 +93,8 @@
     bottom: var(--space-md);
     z-index: 1;
     font-size: 13px;
-    color: var(--color-text-secondary);
+    /* Posée sur le bas des photos : blanc plein, le gris ne tenait pas 4,5:1 sur une photo claire. */
+    color: var(--color-text);
 }
 
 .qsn-hero-text {
