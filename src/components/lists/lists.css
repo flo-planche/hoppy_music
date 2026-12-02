@@ -54,7 +54,11 @@
 .lh--full .lh-title { font-size: clamp(40px, 6vw, 100px); max-width: 17ch; }
 
 /* Mosaïque (agenda) : trois cadres décalés, titre qui passe devant */
-.lh--mosaic { padding-top: 120px; }
+.lh--mosaic {
+    padding-top: 120px;
+    /* Hauteur du bas de la première photo recouverte par le fil d'Ariane et le titre. */
+    --lh-overlap: clamp(60px, 10vw, 150px);
+}
 .lh--mosaic .lh-media {
     max-width: calc(1240px + 2 * var(--space-xl));
     margin: 0 auto;
@@ -78,8 +82,32 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.lh--mosaic .lh-inner { margin-top: clamp(-150px, -10vw, -60px); padding-bottom: var(--space-md); pointer-events: none; }
+.lh--mosaic .lh-inner { margin-top: calc(-1 * var(--lh-overlap)); padding-bottom: var(--space-md); pointer-events: none; }
 .lh--mosaic .lh-inner a { pointer-events: auto; }
+.lh--mosaic .lh-inner .breadcrumb a,
+.lh--mosaic .lh-inner .breadcrumb li { color: var(--color-text); }
+/* Voile sous le texte : le bas de la photo passe au noir là où le titre la recouvre, quelle que
+   soit la photo (contraste AA du fil d'Ariane et du titre sur une photo claire). */
+.lh--mosaic .lh-frame--1 .lh-crop { position: relative; }
+.lh--mosaic .lh-frame--1 .lh-crop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to top,
+        rgba(24, 22, 23, 0.92) 0,
+        rgba(24, 22, 23, 0.8) calc(var(--lh-overlap) + 36px),
+        rgba(24, 22, 23, 0) calc(var(--lh-overlap) + 150px));
+}
+/* La deuxième photo descend un peu au scroll et peut toucher la première ligne du titre. */
+.lh--mosaic .lh-frame--2 .lh-crop { position: relative; }
+.lh--mosaic .lh-frame--2 .lh-crop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(24, 22, 23, 0.8) 0, rgba(24, 22, 23, 0) 90px);
+}
 .lh--mosaic .lh-title { text-shadow: 0 2px 30px rgba(24, 22, 23, 0.55); max-width: 16ch; font-size: clamp(40px, 6.4vw, 104px); }
 
 .lh-after {
@@ -111,7 +139,11 @@
     .lh--mosaic .lh-frame--2 { grid-column: 5 / 7; height: 220px; margin-top: 56px; }
     .lh--mosaic .lh-frame--3 { display: none; }
     .lh--mosaic figcaption { font-size: 11px; }
-    .lh--mosaic .lh-inner { margin-top: -56px; }
+    .lh--mosaic { --lh-overlap: 56px; }
+    /* Le fil d'Ariane passe aussi sur le bas de la deuxième photo. */
+    .lh--mosaic .lh-frame--2 .lh-crop::after {
+        background: linear-gradient(to top, rgba(24, 22, 23, 0.9) 0, rgba(24, 22, 23, 0.8) 64px, rgba(24, 22, 23, 0) 150px);
+    }
     .lh-lead, .lh-after > :not(.lh-lead) { grid-column: 1 / -1; }
 }
 

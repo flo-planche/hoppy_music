@@ -10,7 +10,7 @@ import Reveal from '../../components/Reveal.astro';
 import { getSite } from '../../lib/data.mjs';
 import { formatDateShort } from '../../lib/events.mjs';
 import { countFem, listFr, lcfirst, ucfirst } from '../../lib/text.mjs';
-import { collectionLd, mosaicPhotos } from '../../components/lists/lists';
+import { collectionLd, introPhotos, mosaicPhotos } from '../../components/lists/lists';
 import { srcset } from '../../lib/images.mjs';
 import type { HoppyEvent } from '../../lib/types';
 import '../../styles/pages/festival-hub.css';
@@ -31,8 +31,10 @@ const genresSentence = chrono.filter(e => e.genres?.length).map(e => `${e.genres
 const description = `Le Hoppy Music Festival à Louvres (Val-d'Oise) : concerts d'artistes locaux, bières artisanales, foodtrucks. Éditions ${listFr(heldYears.map(String))}${nextAnnounced?.announcedYear ? ` ; prochaine édition annoncée pour ${nextAnnounced.announcedYear}` : ''}.`;
 const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Festival', path: '/festival/' }];
 const latest = held[0];
-// En-tête : trois photos des éditions passées (mosaïque, comme l'agenda).
-const mosaic = mosaicPhotos(c, held);
+// En-tête : trois photos des éditions passées (mosaïque, comme l'agenda). Choix éditorial dans
+// data/site.json (curation.intros.festival), sinon sélection automatique.
+const curated = introPhotos(c, 'festival');
+const mosaic = curated.length >= 3 ? curated : mosaicPhotos(c, held);
 ---
 <BaseLayout
     title="Hoppy Music Festival – Festival de musique à Louvres (95)"

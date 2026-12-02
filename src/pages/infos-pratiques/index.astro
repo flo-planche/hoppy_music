@@ -11,6 +11,7 @@ import { formatDateLong, formatDateShort, startInstant as start } from '../../li
 import { srcset } from '../../lib/images.mjs';
 import { lcfirst, listFr } from '../../lib/text.mjs';
 import { venueAnchor } from '../../lib/venue.mjs';
+import { introPhotos } from '../../components/lists/lists';
 import type { HoppyEvent, Photo } from '../../lib/types';
 import '../../styles/pages/infos-pratiques.css';
 
@@ -74,7 +75,8 @@ const food = held.map(e => {
   return { e, text: items.map(x => lcfirst(x.value.replace(/\.$/, ''))).join(', ') };
 }).filter(x => x.text);
 
-const hero = c.manifest('session-2026-jazz').find((p: Photo) => p.src.endsWith('/photo-14.jpg')) || c.heroPhoto(published[0]) || c.site.defaultImage;
+// Photo d'en-tête choisie dans data/site.json (curation.intros.infosPratiques).
+const hero: Photo = introPhotos(c, 'infosPratiques')[0]?.photo || c.heroPhoto(published[0]) || c.site.defaultImage;
 const contact = '/qui-sommes-nous/#contact';
 const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Infos pratiques', path }];
 ---

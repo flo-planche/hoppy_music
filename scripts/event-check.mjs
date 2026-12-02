@@ -92,15 +92,29 @@ targets.forEach(report);
 const cur = site.curation || {};
 const find = (key, f) => (photos[key] || []).find(p => p.src.endsWith('/' + f));
 const curErrors = [];
-for (const key of cur.homeSlides || []) if (!(photos[key] || []).length) curErrors.push(`curation.homeSlides : « ${key} » n'a pas de photo`);
-for (const [name, pairs] of [['homeFaces', cur.homeFaces || []], ['footerStrip', cur.footerStrip || []]]) {
+const slideKey = s => (Array.isArray(s) ? s[0] : s);
+for (const s of cur.homeSlides || []) {
+  if (Array.isArray(s)) { if (!find(s[0], s[1])) curErrors.push(`curation.homeSlides : photo « ${s[1]} » introuvable sous « ${s[0]} »`); }
+  else if (!(photos[s] || []).length) curErrors.push(`curation.homeSlides : « ${s} » n'a pas de photo`);
+}
+const introLists = Object.entries(cur.intros || {}).filter(([n]) => !n.startsWith('$')).map(([n, pairs]) => [`intros.${n}`, pairs]);
+for (const [name, pairs] of [['homeFaces', cur.homeFaces || []], ['footerStrip', cur.footerStrip || []], ...introLists]) {
   for (const [key, f] of pairs) if (!find(key, f)) curErrors.push(`curation.${name} : photo « ${f} » introuvable sous « ${key} »`);
+}
+// Une même photo ne revient pas d'une intro à l'autre, ni dans le diaporama ou le pied de page.
+const seenIntro = new Map();
+for (const [name, pairs] of [['homeSlides', (cur.homeSlides || []).filter(Array.isArray)], ['footerStrip', cur.footerStrip || []], ...introLists]) {
+  for (const [key, f] of pairs) {
+    const id = `${key}/${f}`;
+    if (seenIntro.has(id) && seenIntro.get(id) !== name) curErrors.push(`curation.${name} : « ${id} » déjà utilisée dans curation.${seenIntro.get(id)}`);
+    else seenIntro.set(id, name);
+  }
 }
 const lastPast = events.filter(e => e.publication === 'published' && e.startDate && temporalState(e, now) === 'past' && e.status !== 'cancelled' && (photos[e.id] || []).some(p => p.subject !== 'affiche'))
   .sort((a, b) => Date.parse(b.startDate) - Date.parse(a.startDate))[0];
 const curTodo = [];
 if (lastPast) {
-  const inSlides = (cur.homeSlides || []).includes(lastPast.id);
+  const inSlides = (cur.homeSlides || []).some(s => slideKey(s) === lastPast.id);
   const inStrip = (cur.footerStrip || []).some(([k]) => k === lastPast.id);
   if (!inSlides) curTodo.push(`la dernière soirée (${lastPast.id}) n'est pas dans le diaporama de l'accueil (curation.homeSlides)`);
   if (!inStrip) curTodo.push(`la dernière soirée (${lastPast.id}) n'a pas de photo dans la bande du pied de page (curation.footerStrip)`);

@@ -30,11 +30,13 @@ export function homeData() {
   }
 
   // --- Hero : séquence de photos (une scène, des bénévoles, un concert, le public) ----------
-  // Liste choisie à la main dans data/site.json (curation.homeSlides).
-  const HERO: string[] = c.site.curation?.homeSlides ?? [];
-  const heroSlides = HERO.flatMap(key => {
+  // Liste choisie à la main dans data/site.json (curation.homeSlides) : [clé, fichier], ou une
+  // clé seule pour la photo de héros de l'événement.
+  const HERO: Array<string | [string, string]> = c.site.curation?.homeSlides ?? [];
+  const heroSlides = HERO.flatMap(entry => {
+    const [key, file] = Array.isArray(entry) ? entry : [entry, undefined];
     const list = c.manifest(key).filter((p: Photo) => p.subject !== 'affiche');
-    const photo: Photo | undefined = list.find((p: Photo) => p.heroCandidate) || list[0];
+    const photo: Photo | undefined | null = file ? pick(key, file) : list.find((p: Photo) => p.heroCandidate) || list[0];
     return photo ? [{ photo, caption: origin(key) }] : [];
   });
 

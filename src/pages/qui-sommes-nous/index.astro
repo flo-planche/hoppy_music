@@ -46,14 +46,15 @@ const team = (c.manifest('benevoles') as Array<Photo & { event?: string }>).map(
   const e = p.event ? byId.get(p.event) : undefined;
   return { ...p, origin: e ? `${c.plainName(e)}, ${when(e)}` : undefined };
 });
-const groupShot = find('session-2026-roller', '/assets/images/events/session-2026-roller/6.jpg');
-const hero = groupShot || team.find(p => p.heroCandidate) || team[0] || c.site.defaultImage;
-const heroEvent = groupShot ? byId.get('session-2026-roller') : undefined;
-// Deux photos de la même soirée à côté de la photo de groupe (desktop) : une seule photo plein
-// cadre était agrandie au-delà de sa définition. Absentes du reste de la page.
-const heroSide = groupShot
-  ? ['/assets/images/events/session-2026-roller/1.jpg', '/assets/images/events/session-2026-roller/4.jpg'].map(s => find('session-2026-roller', s)).filter((p): p is Photo => !!p)
-  : [];
+// En-tête choisi dans data/site.json (curation.intros.quiSommesNous) : la photo de groupe de
+// l'équipe, puis deux photos de bénévoles en coulisses (desktop) ; une seule photo plein cadre
+// était agrandie au-delà de sa définition. Absentes du reste de la page.
+const introPairs: Array<[string, string]> = c.site.curation?.intros?.quiSommesNous ?? [];
+const intro = introPairs.map(([key, f]) => ({ key, photo: (all[key] || []).find(p => p.src.endsWith('/' + f)) }))
+  .filter((x): x is { key: string; photo: Photo } => !!x.photo);
+const hero = intro[0]?.photo || team.find(p => p.heroCandidate) || team[0] || c.site.defaultImage;
+const heroEvent = intro[0] ? byId.get(intro[0].key) : undefined;
+const heroSide = intro.slice(1, 3).map(x => x.photo);
 const banner = find('session-2026-jazz', '/assets/images/events/session-2026-jazz/photo-17.jpg');
 const bannerEvent = byId.get('session-2026-jazz');
 const pick = (key: string, src: string) => find(key, src) || null;
