@@ -2,7 +2,7 @@
 // titre qui monte derrière un masque puis « Session » tracé au feutre, date qui tombe sèche,
 // photo du hero en parallax lent, texte d'intro qui s'allume au scroll, fiche en stagger court,
 // setlist (filet qui se trace, nom qui monte), photo d'artiste qui suit le pointeur,
-// bandeau d'artistes accéléré par le scroll, galerie révélée par masque + dézoom.
+// galerie révélée par masque + dézoom.
 // Avec « réduire les animations » : rien ne bouge, tout est visible (seuls les contrôles restent).
 import { gsap, ScrollTrigger, SplitText, onceInView, onceBatch, splitAria } from '../../scripts/motion';
 import { onPage } from '../../scripts/lifecycle';
@@ -18,16 +18,6 @@ onPage('[data-event-page]', root => {
   const ctx = gsap.context(() => {}, root);
   const mm = gsap.matchMedia(root);
 
-  // --- Bandeau : bouton pause (toujours actif) -----------------------------------
-  const marquee = root.querySelector<HTMLElement>('[data-ev-marquee]');
-  const pause = marquee?.querySelector<HTMLButtonElement>('[data-ev-marquee-pause]');
-  if (marquee && pause) {
-    on(pause, 'click', () => {
-      const paused = marquee.classList.toggle('is-paused');
-      pause.toggleAttribute('data-paused', paused);
-      pause.textContent = paused ? 'Lecture' : 'Pause';
-    });
-  }
 
   // --- Autres éditions : nom de transition partagé posé au clic seulement ------------
   root.querySelectorAll<HTMLAnchorElement>('.ev-card-link').forEach(card => {
@@ -58,8 +48,12 @@ onPage('[data-event-page]', root => {
     const { motion, fine } = context.conditions as { motion: boolean; fine: boolean };
     if (!motion) return;
     root.classList.add('is-armed');
-    // Arrivée depuis une carte : la photo s'agrandit d'abord (motion.css), le texte suit.
-    const lag = document.documentElement.dataset.vt === 'to-detail' ? 0.1 : 0;
+    // Le texte attend que la page soit visible. Depuis une carte, la nouvelle page apparaît en
+    // fondu de 250 à 550 ms pendant que la photo s'agrandit (motion.css) : le titre monte
+    // ensuite. Navigation simple : le volet dure ~770 ms, le titre part pendant sa fin.
+    const vt = document.documentElement.dataset.vt;
+    const viaVT = document.documentElement.hasAttribute('data-vt-running');
+    const lag = vt === 'to-detail' ? 0.5 : viaVT ? 0.35 : 0;
 
     // 1. Hero : titre ligne par ligne derrière un masque, puis le mot « Session » au feutre.
     const title = root.querySelector<HTMLElement>('[data-ev-title]');
@@ -71,23 +65,23 @@ onPage('[data-event-page]', root => {
         linesClass: 'split-line',
         aria: splitAria(title),
         autoSplit: true,
-        onSplit: self => gsap.from(self.lines, { yPercent: 115, duration: 0.9, stagger: 0.08, delay: 0.08 + lag }),
+        onSplit: self => gsap.from(self.lines, { yPercent: 115, duration: 1.1, stagger: 0.1, ease: 'power4.out', delay: 0.08 + lag }),
       }));
       const word = title.querySelector('.session-word');
       if (word) {
         gsap.fromTo(word,
           { clipPath: 'inset(-20% 100% -20% -5%)', rotate: -2 },
-          { clipPath: 'inset(-20% -5% -20% -5%)', rotate: 0, duration: 0.7, ease: 'steps(9)', delay: 0.5 + lag });
+          { clipPath: 'inset(-20% -5% -20% -5%)', rotate: 0, duration: 0.7, ease: 'steps(9)', delay: 0.7 + lag });
       }
     }
     gsap.from(root.querySelectorAll('.ev-hero .breadcrumb'), { opacity: 0, y: -8, duration: 0.6, ease: 'power2.out', delay: 0.05 + lag });
-    gsap.from(root.querySelectorAll('.ev-tag'), { opacity: 0, duration: 0.4, stagger: 0.08, ease: 'power1.out', delay: 0.2 + lag });
+    gsap.from(root.querySelectorAll('.ev-tag'), { opacity: 0, y: 8, duration: 0.6, stagger: 0.08, ease: 'power2.out', delay: 0.25 + lag });
     const heroExtras = root.querySelectorAll('.ev-hero-cta, .ev-hero-credit');
-    if (heroExtras.length) gsap.from(heroExtras, { opacity: 0, y: 10, duration: 0.6, stagger: 0.1, ease: 'power2.out', delay: 0.7 + lag });
+    if (heroExtras.length) gsap.from(heroExtras, { opacity: 0, y: 10, duration: 0.6, stagger: 0.1, ease: 'power2.out', delay: 0.8 + lag });
     // Date : apparition sèche, le jour tombe derrière son masque.
     const day = root.querySelector('.ev-hero-day');
-    if (day) gsap.from(day, { yPercent: 105, duration: 0.45, ease: 'power4.out', delay: 0.35 + lag });
-    gsap.from(root.querySelectorAll('.ev-hero-month, .ev-hero-when, .ev-hero-where'), { opacity: 0, duration: 0.01, stagger: 0.12, delay: 0.5 + lag });
+    if (day) gsap.from(day, { yPercent: 105, duration: 0.6, ease: 'power4.out', delay: 0.4 + lag });
+    gsap.from(root.querySelectorAll('.ev-hero-month, .ev-hero-when, .ev-hero-where'), { opacity: 0, duration: 0.3, stagger: 0.12, ease: 'power1.out', delay: 0.55 + lag });
 
     // 2. Hero : la photo descend moins vite que la page, le texte se retire en premier.
     if (hero) {
@@ -156,19 +150,6 @@ onPage('[data-event-page]', root => {
       gsap.fromTo(batch, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.12, ease: 'expo.inOut' });
     });
 
-    // 5. Bandeau : vitesse liée au scroll, sens inversé quand on remonte.
-    const anim = marquee?.querySelector('.ev-marquee-track')?.getAnimations()[0];
-    if (marquee && anim) {
-      ScrollTrigger.create({
-        trigger: marquee, start: 'top bottom', end: 'bottom top',
-        onUpdate(self) {
-          if (marquee.classList.contains('is-paused')) return;
-          const boost = Math.min(Math.abs(self.getVelocity()) / 400, 5);
-          anim.playbackRate = self.direction * (1 + boost);
-          gsap.to(anim, { playbackRate: self.direction, duration: 0.9, ease: 'power2.out', overwrite: true });
-        },
-      });
-    }
 
     if (fine) {
       // 7. La photo de l'artiste suit le pointeur sur la setlist.

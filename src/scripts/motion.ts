@@ -46,9 +46,28 @@ document.addEventListener('astro:page-load', () => {
   lenis?.start();
   lenis?.resize();
   cancelAnimationFrame(refreshFrame);
-  refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+  refreshFrame = requestAnimationFrame(() => { ScrollTrigger.refresh(); toHash(); });
+  // Les photos et blocs révélés allongent encore la page juste après : second recalage.
+  clearTimeout(hashTimer);
+  hashTimer = window.setTimeout(toHash, 500);
 });
-document.addEventListener('astro:before-swap', () => cancelAnimationFrame(refreshFrame));
+document.addEventListener('astro:before-swap', () => { cancelAnimationFrame(refreshFrame); clearTimeout(hashTimer); });
+
+// Lien vers une ancre (/qui-sommes-nous/#soutenir) : le navigateur saute à la cible avant que
+// la page n'ait sa hauteur définitive, on arrive alors au milieu d'une autre section. On se
+// recale sur la cible tant que l'utilisateur n'a pas défilé lui-même.
+let hashTimer = 0;
+let userScrolled = false;
+['wheel', 'touchmove', 'keydown'].forEach(t => window.addEventListener(t, () => { userScrolled = true; }, { passive: true }));
+document.addEventListener('astro:before-preparation', () => { userScrolled = false; });
+function toHash() {
+  if (!location.hash || userScrolled) return;
+  let el: HTMLElement | null = null;
+  try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { return; }
+  if (!el) return;
+  el.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
+  lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
+}
 
 export { gsap, ScrollTrigger, SplitText };
 

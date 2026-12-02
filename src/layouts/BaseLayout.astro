@@ -51,11 +51,13 @@ interface Props {
   footerExclude?: string[];
   /** Le pied de page porte l'ancre #contact (accueil). */
   footerContactAnchor?: boolean;
+  /** false : la page a déjà sa propre rubrique « Soutenir » (accueil, Qui sommes-nous). */
+  footerSupport?: boolean;
 }
 
 const {
   title, description, path, image, ogTitle, ogType = 'website', noindex = false,
-  jsonld = [], breadcrumbs = [], section, navTransparent = false, preloadImage, mainClass = 'page-main', footerExclude, footerContactAnchor = false,
+  jsonld = [], breadcrumbs = [], section, navTransparent = false, preloadImage, mainClass = 'page-main', footerExclude, footerContactAnchor = false, footerSupport = true,
 } = Astro.props;
 
 const c = getSite();
@@ -126,7 +128,7 @@ const ogTitleText = ogTitle || title;
         <slot />
     </main>
 
-    <Footer exclude={footerExclude} contactAnchor={footerContactAnchor} />
+    <Footer exclude={footerExclude} contactAnchor={footerContactAnchor} support={footerSupport} />
     <Lightbox />
     <div class="vt-curtain" aria-hidden="true" transition:persist="vt-curtain"></div>
 

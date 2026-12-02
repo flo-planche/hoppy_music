@@ -5,7 +5,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import Reveal from '../../components/Reveal.astro';
-import SocialLinks from '../../components/SocialLinks.astro';
 import TeamWall from '../../components/about/TeamWall.astro';
 import Timeline from '../../components/about/Timeline.astro';
 import { getSite } from '../../lib/data.mjs';
@@ -50,6 +49,11 @@ const team = (c.manifest('benevoles') as Array<Photo & { event?: string }>).map(
 const groupShot = find('session-2026-roller', '/assets/images/events/session-2026-roller/6.jpg');
 const hero = groupShot || team.find(p => p.heroCandidate) || team[0] || c.site.defaultImage;
 const heroEvent = groupShot ? byId.get('session-2026-roller') : undefined;
+// Deux photos de la même soirée à côté de la photo de groupe (desktop) : une seule photo plein
+// cadre était agrandie au-delà de sa définition. Absentes du reste de la page.
+const heroSide = groupShot
+  ? ['/assets/images/events/session-2026-roller/1.jpg', '/assets/images/events/session-2026-roller/4.jpg'].map(s => find('session-2026-roller', s)).filter((p): p is Photo => !!p)
+  : [];
 const banner = find('session-2026-jazz', '/assets/images/events/session-2026-jazz/photo-17.jpg');
 const bannerEvent = byId.get('session-2026-jazz');
 const pick = (key: string, src: string) => find(key, src) || null;
@@ -81,18 +85,21 @@ const aboutLd = {
     description={`Culture Louvres et Alentours, association née en ${o.foundingYear} à Louvres (95), organise le Hoppy Music Festival et les Sessions. Histoire, bénévoles, contact.`}
     path={path}
     footerExclude={["benevoles"]}
+    footerContactAnchor
+    footerSupport={false}
     image={hero}
     section="about"
     breadcrumbs={crumbs}
     jsonld={[organizationLd(c), brandLd(c), aboutLd]}
     navTransparent
     mainClass="page-main qsn"
-    preloadImage={{ src: hero.src, srcset: srcset(hero), sizes: '100vw' }}
+    preloadImage={{ src: hero.src, srcset: srcset(hero), sizes: '(max-width: 1024px) 100vw, 55vw' }}
 >
     <div data-about-motion>
         <header class="qsn-hero">
             <figure class="qsn-hero-media" data-parallax>
-                <img src={hero.src} srcset={srcset(hero)} sizes="100vw" width={hero.width} height={hero.height} alt={hero.alt} fetchpriority="high" decoding="async">
+                <span class="qsn-hero-cell qsn-hero-cell--main"><img src={hero.src} srcset={srcset(hero)} sizes="(max-width: 1024px) 100vw, 55vw" width={hero.width} height={hero.height} alt={hero.alt} fetchpriority="high" decoding="async"></span>
+                {heroSide.map(p => <span class="qsn-hero-cell"><img src={p.src800 || p.src} srcset={srcset(p)} sizes="22vw" width={p.width} height={p.height} alt={p.alt} decoding="async"></span>)}
                 {heroEvent && <figcaption class="qsn-hero-caption">L'équipe bénévole à la fin de la <Fragment set:html={c.headingHtml(heroEvent)} />, {when(heroEvent)}.</figcaption>}
             </figure>
             <div class="qsn-hero-text">
@@ -246,23 +253,6 @@ const aboutLd = {
             <div class="qsn-pointer-photo" data-pointer-photo aria-hidden="true"><img alt="" width="288" height="360" decoding="async"></div>
         </section>
 
-        <section class="qsn-contact" id="contact" aria-labelledby="contact-titre">
-            <Reveal as="h2" variant="lines" id="contact-titre" class="qsn-contact-title">Nous contacter</Reveal>
-            <div class="qsn-contact-body">
-                <p>
-                    Une question, un artiste à nous conseiller, l'envie de rejoindre l'équipe ou juste de dire bonjour :
-                    écrivez-nous, quelqu'un de l'équipe vous répondra.
-                </p>
-                <a href="#contact" class="btn-primary email-link qsn-contact-btn">Nous écrire</a>
-                <p>On est aussi sur <SocialLinks />.</p>
-                <dl class="qsn-contact-facts">
-                    <div><dt>Association</dt><dd>{o.name}</dd></div>
-                    <div><dt>Ville</dt><dd>{o.city} ({o.postalCode}), {o.department}</dd></div>
-                    {o.website && <div><dt>Site de l'association</dt><dd><a href={o.website} target="_blank" rel="noopener">{o.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></dd></div>}
-                </dl>
-                {o.website && <p class="qsn-contact-note">Les activités de l'association en dehors de Hoppy Music sont présentées sur son site.</p>}
-            </div>
-        </section>
     </div>
 </BaseLayout>
 

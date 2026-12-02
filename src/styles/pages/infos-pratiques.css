@@ -59,7 +59,7 @@
 
 .ip-title {
     font-family: var(--font-heading);
-    font-size: clamp(40px, 6.6vw, 104px);
+    font-size: clamp(40px, 6.4vw, 92px);
     line-height: 0.92;
     text-transform: uppercase;
     max-width: 12ch;
@@ -120,7 +120,7 @@
 
 .ip-now {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(24px, 5vw, 80px);
     padding-block: var(--space-xl);
     border-top: 1px solid var(--color-border);
@@ -140,8 +140,7 @@
 
 a.ip-next-title:hover { text-decoration: underline; }
 
-.ip-next-meta,
-.ip-now-org p { color: var(--color-text-secondary); font-size: 16px; }
+.ip-next-meta { color: var(--color-text-secondary); font-size: 16px; }
 
 /* --- Lieux ---------------------------------------------------------------- */
 
@@ -284,7 +283,7 @@ a.ip-next-title:hover { text-decoration: underline; }
 
 .ip-access-grid {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(24px, 5vw, 80px);
 }
 

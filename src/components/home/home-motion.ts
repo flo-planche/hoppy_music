@@ -190,20 +190,11 @@ onPage('.home-main', root => {
       ac.signal.addEventListener('abort', () => { el.textContent = value; el.classList.remove('is-rolled'); });
     });
 
-    // Bandeau d'artistes : vitesse et sens suivent le défilement ; bouton pause.
+    // Bandeau d'artistes : vitesse et sens suivent le défilement.
     const marquee = root.querySelector<HTMLElement>('[data-marquee]');
     if (marquee) {
       const anims = Array.from(marquee.querySelectorAll<HTMLElement>('.hm-marquee-track'))
         .flatMap(t => t.getAnimations());
-      const btn = marquee.querySelector<HTMLButtonElement>('[data-marquee-pause]');
-      if (btn) {
-        btn.hidden = false;
-        btn.addEventListener('click', () => {
-          const p = marquee.classList.toggle('is-paused');
-          btn.toggleAttribute('data-paused', p);
-          btn.textContent = p ? 'Lecture' : 'Pause';
-        }, { signal: ac.signal });
-      }
       ScrollTrigger.create({
         trigger: marquee, start: 'top bottom', end: 'bottom top',
         onUpdate(self) {
@@ -216,7 +207,6 @@ onPage('.home-main', root => {
       });
       ac.signal.addEventListener('abort', () => {
         anims.forEach(a => { a.playbackRate = 1; });
-        if (btn) btn.hidden = true;
       });
     }
 

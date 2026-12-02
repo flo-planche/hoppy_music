@@ -6,7 +6,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import EventHero from './EventHero.astro';
 import EventFacts from './EventFacts.astro';
 import EventLineup from './EventLineup.astro';
-import ArtistMarquee from './ArtistMarquee.astro';
 import EventGallery from './EventGallery.astro';
 import EventOnsite from './EventOnsite.astro';
 import EventOthers from './EventOthers.astro';
@@ -67,7 +66,6 @@ const alert = state === 'cancelled' || state === 'postponed' ? c.ticketText(e) :
         </section>
 
         {!merged && <EventLineup event={e} past={m.past} groups={groups} />}
-        <ArtistMarquee event={e} label={fem ? 'Artistes de la Session' : "Artistes de l'édition"} />
 
         {m.past ? (
             <Fragment>

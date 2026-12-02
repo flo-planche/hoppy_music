@@ -1,7 +1,10 @@
 ---
 // Fiche pratique d'un événement (variante de components/InfosPratiques.astro pour les pages
 // d'événement) : mêmes faits, uniquement depuis data/events.json, avec la billetterie
-// selon l'état et un lien d'itinéraire quand l'adresse est complète.
+// selon l'état et un lien d'itinéraire quand l'adresse est complète. Rien de ce que la page dit
+// déjà ailleurs : pour une archive, la date est dans le hero et la phrase d'intro ; la
+// restauration est dans « Sur place » ; les styles sont sur chaque artiste ; l'association
+// est nommée dans l'intro.
 import { getSite } from '../../lib/data.mjs';
 import { formatHours } from '../../lib/events.mjs';
 import { venueAnchor } from '../../lib/venue.mjs';
@@ -20,7 +23,7 @@ const text = (k: string) => (typeof info[k] === 'string' ? (info[k] as string) :
 
 type Fact = { label: string; value: string; link?: { href: string; text: string; sr?: string; external?: boolean; hideAfter?: string } };
 const facts: Fact[] = [];
-facts.push({ label: 'Date', value: `${c.dateText(e)}${hours ? ' — ' + hours : ''}${c.nightEnd(e) ? ' (fin dans la nuit)' : ''}` });
+if (!past) facts.push({ label: 'Date', value: `${c.dateText(e)}${hours ? ' — ' + hours : ''}${c.nightEnd(e) ? ' (fin dans la nuit)' : ''}` });
 if (e.venue) {
   const v = e.venue;
   const query = [v.name, v.street, v.postalCode, v.city].filter(Boolean).join(', ');
@@ -36,7 +39,7 @@ if (e.priceText || e.offers?.length) {
   const price = e.priceText || e.offers!.map(o => `${o.label} : ${o.price === 0 ? 'gratuit' : o.price + ' €'}`).join(' · ');
   facts.push({ label: past ? 'Tarif pratiqué' : 'Tarifs', value: price });
 }
-facts.push({
+if (!past) facts.push({
   label: 'Billetterie',
   value: c.ticketText(e),
   link: ticket ? { href: ticket.href, text: 'Réserver sur HelloAsso', sr: ' (nouvel onglet)', external: true, hideAfter: ticket.hideAfter } : undefined,
@@ -47,8 +50,9 @@ const extra: Array<[string, string]> = [
 ];
 // Âge déjà dit dans le tarif (« gratuit pour les moins de 18 ans ») : pas de ligne en double.
 const inPrice = (v: string) => (e.priceText || '').toLowerCase().includes(v.toLowerCase().replace(/\.$/, ''));
-for (const [k, label] of extra) if (text(k) && !(k === 'agePolicy' && inPrice(text(k)!))) facts.push({ label, value: text(k)! });
-if (e.genres?.length) facts.push({ label: 'Genres', value: e.genres.join(', ') });
+const skip = (k: string) => (k === 'agePolicy' && inPrice(text(k)!)) || (k === 'food' && !!e.onsite?.length);
+for (const [k, label] of extra) if (text(k) && !skip(k)) facts.push({ label, value: text(k)! });
+if (e.genres?.length && !e.performers?.some(p => p.style)) facts.push({ label: 'Genres', value: e.genres.join(', ') });
 ---
 <div class="ev-facts">
     <h2 class="visually-hidden">Informations pratiques</h2>
@@ -64,10 +68,6 @@ if (e.genres?.length) facts.push({ label: 'Genres', value: e.genres.join(', ') }
                 </dd>
             </div>
         ))}
-        <div class="ev-fact">
-            <dt>Organisation</dt>
-            <dd><a href="/qui-sommes-nous/">Association Culture Louvres et Alentours</a></dd>
-        </div>
         {e.externalLinks?.map(l => (
             <div class="ev-fact">
                 <dt>Voir aussi</dt>

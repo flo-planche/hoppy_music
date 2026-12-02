@@ -33,25 +33,7 @@
 .page-section .sh-empty-big { grid-column: 1 / 8; font-family: var(--font-heading); text-transform: uppercase; font-size: clamp(26px, 3.2vw, 46px); line-height: 1.04; color: var(--color-text); }
 .sh-empty > p:not(.sh-empty-big) { grid-column: 8 / 13; margin: 0; }
 
-/* Tableau « Les Sessions en bref » : lisible, sans fioriture, défilable sur mobile. */
-.sh-table-wrap { overflow-x: auto; border-top: 1px solid var(--color-text); }
-.sh-table-wrap:focus-visible { outline: 2px solid var(--color-text); outline-offset: 4px; }
-.sh-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 15px; }
-.sh-table th, .sh-table td {
-    text-align: left;
-    vertical-align: top;
-    padding: 14px var(--space-lg) 14px 0;
-    border-bottom: 1px solid var(--color-border);
-    color: var(--color-text-secondary);
-}
-.sh-table thead th { font-family: var(--font-body); font-weight: 700; font-size: 13px; letter-spacing: 0.02em; padding-top: 12px; padding-bottom: 12px; }
-.sh-table tbody th { font-family: var(--font-heading); text-transform: uppercase; font-size: 17px; letter-spacing: 0.02em; color: var(--color-text); white-space: nowrap; }
-.page-section .sh-table tbody th a { color: var(--color-text); text-decoration: none; }
-.page-section .sh-table tbody th a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .sh-n { color: var(--color-text-secondary); margin-right: 4px; }
-.sh-table tbody td:nth-child(2), .sh-table tbody td:nth-child(3) { color: var(--color-text); }
-.sh-table tbody tr { transition: background-color 0.3s var(--ease-attack); }
-@media (hover: hover) { .sh-table tbody tr:hover { background: rgba(251, 252, 251, 0.03); } }
 
 @media (max-width: 1024px) {
     .sh-principle-grid .sh-h2, .sh-principle-text { grid-column: 1 / -1; }

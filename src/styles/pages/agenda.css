@@ -21,21 +21,6 @@
 .ag-upcoming { list-style: none; }
 
 /* Filtres : visibles seulement avec JS (posé dans <head> avant le rendu : pas de saut). */
-.ag-filters { display: none; gap: var(--space-sm); flex-wrap: wrap; }
-.js .ag-filters { display: flex; }
-.ag-filters button {
-    font: 700 14px/1 var(--font-body);
-    color: var(--color-text-secondary);
-    background: transparent;
-    border: 1px solid var(--color-border);
-    border-radius: 2px;
-    padding: 9px 14px 8px;
-    cursor: pointer;
-    transition: color 0.3s var(--ease-attack), border-color 0.3s var(--ease-attack), background-color 0.3s var(--ease-attack);
-}
-.ag-filters button:hover { color: var(--color-text); border-color: var(--color-text-secondary); }
-.ag-filters button[aria-pressed="true"] { color: var(--color-bg); background: var(--color-text); border-color: var(--color-text); }
-.ag-filters button:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
 
 /* État vide : une phrase en grand, la suite en colonne étroite. */
 .ag-empty {

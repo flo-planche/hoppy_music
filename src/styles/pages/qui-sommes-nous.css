@@ -32,8 +32,7 @@
 .qsn a:not([class]),
 .qsn .qsn-lead a,
 .qsn .qsn-do-next a,
-.qsn .qsn-team-text a,
-.qsn .qsn-contact a:not(.btn-primary) {
+.qsn .qsn-team-text a {
     color: var(--color-text);
     font-weight: 700;
     text-decoration: underline;
@@ -54,6 +53,21 @@
     overflow: hidden;
 }
 
+/* Desktop : la photo de groupe en grand, deux photos de la soirée à côté. */
+.qsn-hero-media {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1fr;
+    gap: 8px;
+    padding: 104px var(--g) 0;
+}
+.qsn-hero-cell { position: relative; overflow: hidden; min-height: 0; }
+.qsn-hero-cell:not(.qsn-hero-cell--main) { margin-top: 48px; }
+.qsn-hero-cell:last-of-type:not(.qsn-hero-cell--main) { margin-top: 0; margin-bottom: 64px; }
+@media (max-width: 1024px) {
+    .qsn-hero-media { display: block; padding: 0; }
+    .qsn-hero-cell { display: block; height: 100%; }
+    .qsn-hero-cell:not(.qsn-hero-cell--main) { display: none; }
+}
 .qsn-hero-media img {
     width: 100%;
     height: 100%;
@@ -530,33 +544,9 @@ a.timeline-title:hover { background-size: 100% 1px; }
 
 /* --- Contact ---------------------------------------------------------------- */
 
-.qsn-contact {
-    max-width: calc(var(--wrap) + 2 * var(--g));
-    margin: 0 auto;
-    padding-block: clamp(64px, 8vw, 128px) clamp(64px, 8vw, 120px);
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(24px, 4vw, 64px);
-    align-items: start;
-    border-top: 1px solid var(--color-border);
-}
 
-.qsn-contact-title {
-    font-family: var(--font-heading);
-    font-size: clamp(44px, 6.6vw, 112px);
-    line-height: 0.9;
-    text-transform: uppercase;
-}
 
-.qsn-contact-body { display: grid; gap: var(--space-lg); justify-items: start; padding-top: 0.6em; }
-.qsn-contact-body > p { color: var(--color-text-secondary); font-size: 17px; max-width: 30em; }
-.qsn-contact-btn { font-size: 16px; padding: 16px 40px; }
 
-.qsn-contact-facts { display: grid; gap: var(--space-sm); width: 100%; padding-top: var(--space-md); border-top: 1px solid var(--color-border); }
-.qsn-contact-facts div { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: var(--space-md); }
-.qsn-contact-facts dt { color: var(--color-text-secondary); font-size: 14px; }
-.qsn-contact-facts dd { color: var(--color-text); font-size: 15px; overflow-wrap: anywhere; }
-.qsn-contact-note { font-size: 14px !important; }
 
 /* --- Responsive --------------------------------------------------------------- */
 
@@ -567,8 +557,7 @@ a.timeline-title:hover { background-size: 100% 1px; }
     .qsn-banner-photo { grid-column: 1 / span 6; }
     .qsn-banner-text { grid-column: 7 / -1; }
     .qsn-team-head,
-    .qsn-help-head,
-    .qsn-contact { grid-template-columns: 1fr; }
+    .qsn-help-head { grid-template-columns: 1fr; }
     /* Mobile et tablette : colonnes CSS (maçonnerie simple), sans contre-sens. */
     .team-wall { display: block; columns: 2; column-gap: 10px; padding-block: 0; }
     .team-col { display: contents; }
@@ -597,7 +586,6 @@ a.timeline-title:hover { background-size: 100% 1px; }
     .timeline-item:not(:has(.timeline-when)) .timeline-title,
     .timeline-item:not(:has(.timeline-when)) .timeline-place,
     .timeline-place { grid-column: 1; }
-    .qsn-contact-facts div { grid-template-columns: 1fr; gap: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -605,4 +593,4 @@ a.timeline-title:hover { background-size: 100% 1px; }
 }
 
 /* Reem Kufi a une espace très étroite : on l'ouvre sur les grands titres en capitales. */
-.qsn-title, .qsn-h2, .qsn-banner-quote, .qsn-contact-title, .qsn-help-name, .qsn-do-name, .timeline-num { word-spacing: 0.14em; }
+.qsn-title, .qsn-h2, .qsn-banner-quote, .qsn-help-name, .qsn-do-name, .timeline-num { word-spacing: 0.14em; }

@@ -32,8 +32,6 @@ const mosaic = archives.filter(e => e.status !== 'cancelled' && c.galleryPhotos(
 const title = 'Agenda des concerts Hoppy Music à Louvres (95)';
 const description = "Prochains concerts Hoppy Music à Louvres et dans le Val-d'Oise : dates confirmées du festival et des Sessions, puis archives de toutes les éditions depuis 2024.";
 const listed = [...upcoming, ...cancelled, ...announced.filter(e => hasPage(e)), ...archives];
-const kinds = (list: HoppyEvent[]) => new Set(list.map(e => e.kind));
-const allKinds = kinds([...upcoming, ...announced, ...cancelled, ...archives]);
 ---
 <BaseLayout
     title={title}
@@ -55,13 +53,6 @@ const allKinds = kinds([...upcoming, ...announced, ...cancelled, ...archives]);
             photos={mosaic}
             lead="Toutes les dates du Hoppy Music Festival et des Hoppy Music Sessions, à Louvres et alentours. Seules les dates confirmées par l'association Culture Louvres et Alentours sont publiées ; les événements passés restent consultables dans les archives."
         >
-            {allKinds.size > 1 && (
-                <div class="ag-filters" role="group" aria-label="Filtrer l'agenda" data-filters>
-                    <button type="button" aria-pressed="true" data-filter="all">Tout</button>
-                    <button type="button" aria-pressed="false" data-filter="festival">Festival</button>
-                    <button type="button" aria-pressed="false" data-filter="session">Sessions</button>
-                </div>
-            )}
         </ListHero>
 
         <section class="page-section ag-section" id="prochains" aria-labelledby="h-prochains">
@@ -119,24 +110,4 @@ const allKinds = kinds([...upcoming, ...announced, ...cancelled, ...archives]);
 
 <script>
     import '../../components/lists/list-motion';
-    import { onPage } from '../../scripts/lifecycle';
-    import { ScrollTrigger } from '../../scripts/motion';
-
-    // Filtres Tout / Festival / Sessions : sans JS les boutons sont masqués et tout est visible.
-    onPage('[data-filters]', group => {
-        const page = group.closest('[data-list-page]') as HTMLElement;
-        const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('button'));
-        const apply = (kind: string) => {
-            buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === kind)));
-            page.querySelectorAll<HTMLElement>('[data-kind]').forEach(el => { el.hidden = kind !== 'all' && el.dataset.kind !== kind; });
-            // Masque les années et blocs devenus vides.
-            page.querySelectorAll<HTMLElement>('.ag-year, .ag-announced, .ag-cancelled').forEach(block => {
-                block.hidden = !block.querySelector('[data-kind]:not([hidden])');
-            });
-            ScrollTrigger.refresh();
-        };
-        const ac = new AbortController();
-        buttons.forEach(b => b.addEventListener('click', () => apply(b.dataset.filter || 'all'), { signal: ac.signal }));
-        return () => ac.abort();
-    });
 </script>

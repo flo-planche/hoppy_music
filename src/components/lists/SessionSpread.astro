@@ -39,6 +39,7 @@ const photoCount = c.galleryPhotos(e).length;
             {e.venue && <div><dt>Lieu</dt><dd>{c.placeShort(e)}</dd></div>}
             {names.length > 0 && <div><dt>{names.length > 1 ? 'Artistes' : 'Artiste'}</dt><dd>{listFr(names)}</dd></div>}
             {e.genres?.length ? <div><dt>Musique</dt><dd>{e.genres.join(', ')}</dd></div> : null}
+            {e.priceText && <div><dt>Entrée</dt><dd>{e.priceText}</dd></div>}
         </dl>
         {page && <a class="ss-more" href={page}>{photoCount > 0 && c.state(e) === 'past' ? `Revoir la soirée en ${photoCount} photos` : c.linkLabel(e)}</a>}
     </div>

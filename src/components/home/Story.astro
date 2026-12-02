@@ -1,11 +1,12 @@
 ---
-// Notre histoire (#histoire) : texte court de l'association + frise générée depuis les données.
+// Notre histoire (#histoire) : texte court de l'association. La frise complète
+// est sur /qui-sommes-nous/ (les éditions sont déjà listées plus haut sur l'accueil).
 import type { HoppyEvent } from '../../lib/types';
 import type { HomeData } from './home-data';
 
 interface Props { d: HomeData }
 const { d } = Astro.props;
-const { c, timeline, monthYear } = d;
+const { c, monthYear } = d;
 const org = c.site.organization;
 const dated = c.lists.withPage() as HoppyEvent[];
 const firstFestival = dated.find(e => e.kind === 'festival');
@@ -23,17 +24,5 @@ const de = (s: string) => (/^[aeiouyéh]/i.test(s) ? `d'${s}` : `de ${s}`);
             )}
             <a class="hm-link" href="/qui-sommes-nous/">L'association {org.name}</a>
         </div>
-        <ol class="hm-timeline" aria-label="Les dates de Hoppy Music" data-reveal="stagger">
-            {timeline.map(([year, items]) => (
-                <li class="hm-tl-year">
-                    <span class="hm-tl-y">{year}</span>
-                    <ul>
-                        {items.map(it => (
-                            <li>{it.href ? <a href={it.href}>{it.label}</a> : <span>{it.label}</span>}<small>{it.note}</small></li>
-                        ))}
-                    </ul>
-                </li>
-            ))}
-        </ol>
     </div>
 </section>
