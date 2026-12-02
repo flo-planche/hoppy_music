@@ -37,6 +37,98 @@
       "url": "https://www.facebook.com/hoppymusicfestival"
     }
   ],
-  "photographers": ["Mathilde", "Emmanuel Bonjour"],
+  "photographers": [
+    "Mathilde",
+    "Emmanuel Bonjour"
+  ],
+  "curation": {
+    "$comment": "Photos choisies à la main (clé = id d'événement de data/events.json ou « benevoles », fichier = fin du chemin src de la photo dans data/photos.json). Vérifié par npm run event:check.",
+    "homeSlides": [
+      "session-2025-ecouen",
+      "benevoles",
+      "festival-2024",
+      "session-2025-louvres"
+    ],
+    "homeFaces": [
+      [
+        "benevoles",
+        "photo-01.jpg"
+      ],
+      [
+        "festival-2026",
+        "photo-05.jpg"
+      ],
+      [
+        "session-2026-roller",
+        "1.jpg"
+      ],
+      [
+        "session-2025-louvres",
+        "4.jpg"
+      ],
+      [
+        "benevoles",
+        "photo-07.jpg"
+      ],
+      [
+        "session-2026-jazz",
+        "photo-05.jpg"
+      ],
+      [
+        "benevoles",
+        "photo-03.jpg"
+      ],
+      [
+        "festival-2026",
+        "photo-06.jpg"
+      ],
+      [
+        "session-2025-louvres",
+        "photo-03.jpg"
+      ],
+      [
+        "session-2026-jazz",
+        "photo-14.jpg"
+      ],
+      [
+        "benevoles",
+        "photo-05.jpg"
+      ],
+      [
+        "festival-2026",
+        "photo-08.jpg"
+      ]
+    ],
+    "footerStrip": [
+      [
+        "session-2026-jazz",
+        "photo-04.jpg"
+      ],
+      [
+        "session-2025-louvres",
+        "photo-01.jpg"
+      ],
+      [
+        "benevoles",
+        "photo-05.jpg"
+      ],
+      [
+        "festival-2026",
+        "photo-07.jpg"
+      ],
+      [
+        "festival-2024",
+        "1.jpg"
+      ],
+      [
+        "session-2026-roller",
+        "4.jpg"
+      ],
+      [
+        "session-2025-ecouen",
+        "photo-01.jpg"
+      ]
+    ]
+  },
   "updatedAt": "2026-12-01"
 }

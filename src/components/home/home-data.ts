@@ -30,7 +30,8 @@ export function homeData() {
   }
 
   // --- Hero : séquence de photos (une scène, des bénévoles, un concert, le public) ----------
-  const HERO = ['session-2025-ecouen', 'benevoles', 'festival-2024', 'session-2025-louvres'];
+  // Liste choisie à la main dans data/site.json (curation.homeSlides).
+  const HERO: string[] = c.site.curation?.homeSlides ?? [];
   const heroSlides = HERO.flatMap(key => {
     const list = c.manifest(key).filter((p: Photo) => p.subject !== 'affiche');
     const photo: Photo | undefined = list.find((p: Photo) => p.heroCandidate) || list[0];
@@ -72,12 +73,8 @@ export function homeData() {
   })();
 
   // --- Mur de visages : public, artistes, bénévoles ------------------------------------
-  const FACES: Array<[string, string]> = [
-    ['benevoles', 'photo-01.jpg'], ['festival-2026', 'photo-05.jpg'], ['session-2026-roller', '1.jpg'],
-    ['session-2025-louvres', '4.jpg'], ['benevoles', 'photo-07.jpg'], ['session-2026-jazz', 'photo-05.jpg'],
-    ['benevoles', 'photo-03.jpg'], ['festival-2026', 'photo-06.jpg'], ['session-2025-louvres', 'photo-03.jpg'],
-    ['session-2026-jazz', 'photo-14.jpg'], ['benevoles', 'photo-05.jpg'], ['festival-2026', 'photo-08.jpg'],
-  ];
+  // Liste choisie à la main dans data/site.json (curation.homeFaces).
+  const FACES: Array<[string, string]> = c.site.curation?.homeFaces ?? [];
   const faces = FACES.flatMap(([key, file]) => {
     const photo = pick(key, file);
     return photo ? [{ photo, from: origin(key) }] : [];

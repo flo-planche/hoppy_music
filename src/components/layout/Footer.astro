@@ -17,20 +17,13 @@ const handle = instagram ? '@' + instagram.url.replace(/\/+$/, '').split('/').po
 const photographers: string[] = site.photographers || [];
 const orgHost = org.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
-// Photos de la rangée Instagram (data/photos.json) : un peu de chaque soirée, scène et bar.
-const picks: Array<[string, string]> = [
-  ['session-2026-jazz', 'photo-04-800.jpg'],
-  ['session-2025-louvres', 'photo-01-800.jpg'],
-  ['benevoles', 'photo-05-800.jpg'],
-  ['festival-2026', 'photo-07-800.jpg'],
-  ['festival-2024', '1-800.jpg'],
-  ['session-2026-roller', '4-800.jpg'],
-  ['session-2025-ecouen', 'photo-01-800.jpg'],
-];
+// Photos de la rangée Instagram : un peu de chaque soirée, scène et bar. Liste choisie à la
+// main dans data/site.json (curation.footerStrip).
+const picks: Array<[string, string]> = site.curation?.footerStrip ?? [];
 const strip = picks
   .filter(([key]) => !exclude.includes(key))
   .slice(0, 6)
-  .map(([key, file]) => (c.manifest(key) as Photo[]).find(p => p.src800?.endsWith('/' + file)))
+  .map(([key, file]) => (c.manifest(key) as Photo[]).find(p => p.src.endsWith('/' + file)))
   .filter((p): p is Photo => Boolean(p && p.src800));
 
 const nav = [

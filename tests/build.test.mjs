@@ -1,5 +1,6 @@
 // Tests du site construit par Astro (HTML statique lu comme un robot, sans JavaScript).
 // Plusieurs builds réels, horloge figée par HOPPY_NOW, dans des dossiers temporaires :
+// « Données réelles » = data/ sans les événements ajoutés après le 01/12/2026 (tests/snapshot.mjs).
 //   A — données réelles au 01/12/2026 12:00 (cas principal) ;
 //   B — données réelles au 21/11/2026 16:59 (billetterie Jazz ouverte) ;
 //   C — données réelles + événements de test au 01/03/2027 12:00 (complet, annulé, reporté,
@@ -9,11 +10,12 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, existsSync, writeFileSync, copyFileSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, existsSync, writeFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { createSiteServer } from '../scripts/serve.mjs';
 import { loadData } from '../src/lib/data.mjs';
+import { snapshotData, writeSnapshot } from './snapshot.mjs';
 
 const ROOT = process.cwd();
 const ASTRO = join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs');
@@ -59,7 +61,7 @@ function readSite(dir) {
 }
 
 function fixtureData() {
-  const { site, events, photos } = loadData();
+  const { site, events, photos } = snapshotData();
   const dir = join(TMP, 'data-fixture');
   const extra = [
     { id: 't', slug: 'test-2027', kind: 'session', publication: 'published', status: 'scheduled', edition: 9, title: 'Hoppy Music Session #9 — Test', theme: 'Test', startDate: '2027-07-10T20:00:00+02:00', endDate: '2027-07-11T00:30:00+02:00', venue: { name: 'Salle', street: '1 rue X', postalCode: '95380', city: 'Louvres', country: 'FR' }, offers: [{ label: 'Adulte', price: 8, currency: 'EUR' }], ticketing: { state: 'sold-out', url: 'https://example.org/complet' }, updatedAt: '2027-02-01' },
@@ -76,22 +78,18 @@ function fixtureData() {
   return dir;
 }
 function invalidData() {
-  const { site, events, photos } = loadData();
-  const dir = join(TMP, 'data-invalid');
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'events.json'), JSON.stringify({ events: [...events, { ...events[0], slug: 'Slug Invalide' }] }));
-  writeFileSync(join(dir, 'site.json'), JSON.stringify(site));
-  copyFileSync(join(ROOT, 'data', 'photos.json'), join(dir, 'photos.json'));
-  return dir;
+  return writeSnapshot(join(TMP, 'data-invalid'), d => ({ ...d, events: [...d.events, { ...d.events[0], slug: 'Slug Invalide' }] }));
 }
+let SNAP;
+const snap = () => (SNAP ||= writeSnapshot(join(TMP, 'data-snapshot')));
 
 let A; let B; let C; let D; let E; let F; let G;
 let server; let origin;
 before(async () => {
-  const a = await astroBuild('a', { now: '2026-12-01T12:00:00+01:00' });
+  const a = await astroBuild('a', { now: '2026-12-01T12:00:00+01:00', dataDir: snap() });
   assert.equal(a.code, 0, a.log);
   A = { ...a, files: readSite(a.outDir) };
-  const b = await astroBuild('b', { now: '2026-11-21T16:59:00+01:00' });
+  const b = await astroBuild('b', { now: '2026-11-21T16:59:00+01:00', dataDir: snap() });
   assert.equal(b.code, 0, b.log);
   B = { ...b, files: readSite(b.outDir) };
   const c = await astroBuild('c', { now: '2027-03-01T12:00:00+01:00', dataDir: fixtureData() });
@@ -99,7 +97,7 @@ before(async () => {
   C = { ...c, files: readSite(c.outDir) };
   D = await astroBuild('d', { now: '2026-12-01T12:00:00+01:00', dataDir: invalidData() });
   for (const [name, now] of [['e', '2026-11-21T17:00:00+01:00'], ['f', '2026-11-22T00:30:00+01:00'], ['g', '2026-11-22T01:00:00+01:00']]) {
-    const r = await astroBuild(name, { now });
+    const r = await astroBuild(name, { now, dataDir: snap() });
     assert.equal(r.code, 0, r.log);
     const built = { ...r, files: readSite(r.outDir) };
     if (name === 'e') E = built; else if (name === 'f') F = built; else G = built;
