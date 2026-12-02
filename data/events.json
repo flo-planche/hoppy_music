@@ -524,8 +524,8 @@
       "title": "Hoppy Music Session #4 — Jazz",
       "shortTitle": "Session Jazz",
       "theme": "Jazz",
-      "cardText": "Cinq noms à la programmation, un foodtruck et des bières artisanales.",
-      "description": "Une soirée jazz à l'Espace Culturel Bernard-Dague de Louvres, avec Guillaume & Jonathan, Plat Band, Random DJ Crew, Tony Bird & Friends et Yep4. Entrée et sortie libres toute la soirée, entre les concerts, le foodtruck et les bières artisanales.",
+      "cardText": "Quatre concerts, un DJ entre les sets, un foodtruck et des bières artisanales.",
+      "description": "Une soirée jazz à l'Espace Culturel Bernard-Dague de Louvres, avec Guillaume Viollet, Platband, Tony Bird & Friends et Yepa Quartet, et Random DJ Crew aux platines entre les concerts. Entrée et sortie libres toute la soirée, entre les concerts, le foodtruck et les bières artisanales.",
       "seoTitle": "Hoppy Music Session Jazz 2026 à Louvres – 21 novembre",
       "anchor": "jazz",
       "startDate": "2026-11-21T17:00:00+01:00",
@@ -542,19 +542,23 @@
       ],
       "performers": [
         {
-          "name": "Guillaume & Jonathan"
+          "name": "Guillaume Viollet",
+          "instagram": "https://www.instagram.com/guillaume.viollet/"
         },
         {
-          "name": "Plat Band"
+          "name": "Platband"
         },
         {
-          "name": "Random DJ Crew"
+          "name": "Tony Bird & Friends",
+          "instagram": "https://www.instagram.com/antoine_tonybird/"
         },
         {
-          "name": "Tony Bird & Friends"
+          "name": "Yepa Quartet",
+          "instagram": "https://www.instagram.com/yepa.quartet/"
         },
         {
-          "name": "Yep4"
+          "name": "Random DJ Crew",
+          "slot": "Entre les concerts et en fin de soirée"
         }
       ],
       "onsite": [
@@ -594,7 +598,7 @@
         "url": "https://www.helloasso.com/associations/culture-louvres-et-alentours/evenements/hoppy-music-session-jazz",
         "state": "closed"
       },
-      "updatedAt": "2026-12-01"
+      "updatedAt": "2026-12-02"
     }
   ]
 }

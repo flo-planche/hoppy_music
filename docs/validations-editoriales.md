@@ -21,7 +21,7 @@ Aucune de ces informations n'a été inventée ; les champs inconnus restent vid
 | V18 | Randomprogression est le même artiste (Session #2 et festival 2026) ; fin de la Session #2 à 1h | Instagram ajouté sur la Session #2 ; `endDate` 2025-09-14T01:00 |
 | V3 / V4 | Lieux : festival 2024 chemin de Chennevières ; Brasserie d'Orville 29 rue de Paris ; Grange à Dîmes place de la Mairie (Écouen), fin 0h ; festival 2026 sur le parking et dans la rue du 8 Mai 1945 (pas de numéro) | Adresses et horaires de fin ajoutés |
 | — | Comptes Instagram des autres artistes : à relever dans les posts @hoppymusic_festival. Confirmés : Starmonger (Bandcamp officiel), Tony Bird & Friends (@antoine_tonybird, post Jazz). Platband : pas de réseau social | Starmonger ajouté ; Jazz en attente (voir ci-dessous) |
-| V5 (à revoir) | Les posts Instagram de la Session Jazz annoncent : Yepa Quartet (@yepa.quartet), Tony Bird & Friends (@antoine_tonybird), Guillaume Viollet (@guillaume.viollet), Platband. Le site affiche : Guillaume & Jonathan, Plat Band, Random DJ Crew, Tony Bird & Friends, Yep4 | À trancher avant de modifier (photos rattachées à ces noms) |
+| V5 (à revoir) | Les posts Instagram de la Session Jazz annoncent : Yepa Quartet (@yepa.quartet), Tony Bird & Friends (@antoine_tonybird), Guillaume Viollet (@guillaume.viollet), Platband. Le site affiche : Guillaume & Jonathan, Plat Band, Random DJ Crew, Tony Bird & Friends, Yep4 | Tranché le 02/12/2026 : noms des posts retenus (Guillaume Viollet, Platband, Tony Bird & Friends, Yepa Quartet, avec leurs Instagram ; Platband sans réseau) ; Random DJ Crew reste, DJ entre les concerts et en fin de soirée. Photos et textes renommés |
 
 ## Points ouverts
 
