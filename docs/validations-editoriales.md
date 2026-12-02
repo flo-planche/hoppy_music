@@ -15,6 +15,13 @@ Aucune de ces informations n'a été inventée ; les champs inconnus restent vid
 | V12 | Mesure d'audience souhaitée (pages vues et clics) | Umami (sans cookie) branché, activé dès que l'identifiant du site est fourni (voir `docs/mesure-audience.md`) |
 | V11 | Page `/mentions-legales/` créée avec les seuls faits connus (association, ville, hébergeur Vercel, crédits, données) | Fournir le siège, la forme juridique et le nom du responsable de la publication pour la compléter |
 | V6 | Le JSON-LD `performer` n'est émis que si le type (groupe ou personne) est connu : seule La Malle l'a | Indiquer pour chaque artiste s'il s'agit d'un groupe ou d'une personne |
+| V11 (suite) | Association loi 1901 ; siège pris dans l'Annuaire des Entreprises (INSEE) : 15 rue de Paris, 95380 Louvres ; pas de nom de responsable, pas de SIREN affiché | Mentions légales complétées (« Directeur de la publication : le président de l'association ») ; adresse ajoutée au JSON-LD Organization |
+| V6 (suite) | Groupes : Red Mourning, Starmonger, Black Smoke Celebration, Douglas, Ariel Weiss, Flo et Titou, Novy Collectif, Ember Drive. Personnes : Elisa Do Brasil, Imswan, Zdoogy, Randomprogression, Meloww, Isocells, Benjamin Landry | `type` ajouté ; balisage `performer` émis pour eux. Sans réponse : Emile, Jayp, A Lady, Marcelle Julien, AJIL, KOMLILY, artistes Jazz |
+| V13 (révisé) | Festival 2026 : noms de scène A Lady, Marcelle Julien, AJIL, KOMLILY, Ember Drive, Benjamin Landry, Randomprogression, chacun lié à son Instagram | `name` remplacé, `instagram` conservé ; le nom est le lien |
+| V18 | Randomprogression est le même artiste (Session #2 et festival 2026) ; fin de la Session #2 à 1h | Instagram ajouté sur la Session #2 ; `endDate` 2025-09-14T01:00 |
+| V3 / V4 | Lieux : festival 2024 chemin de Chennevières ; Brasserie d'Orville 29 rue de Paris ; Grange à Dîmes place de la Mairie (Écouen), fin 0h ; festival 2026 sur le parking et dans la rue du 8 Mai 1945 (pas de numéro) | Adresses et horaires de fin ajoutés |
+| — | Comptes Instagram des autres artistes : à relever dans les posts @hoppymusic_festival. Confirmés : Starmonger (Bandcamp officiel), Tony Bird & Friends (@antoine_tonybird, post Jazz). Platband : pas de réseau social | Starmonger ajouté ; Jazz en attente (voir ci-dessous) |
+| V5 (à revoir) | Les posts Instagram de la Session Jazz annoncent : Yepa Quartet (@yepa.quartet), Tony Bird & Friends (@antoine_tonybird), Guillaume Viollet (@guillaume.viollet), Platband. Le site affiche : Guillaume & Jonathan, Plat Band, Random DJ Crew, Tony Bird & Friends, Yep4 | À trancher avant de modifier (photos rattachées à ces noms) |
 
 ## Points ouverts
 

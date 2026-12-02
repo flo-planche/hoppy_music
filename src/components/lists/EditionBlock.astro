@@ -24,6 +24,7 @@ const extras = (c.galleryPhotos(e) as Photo[])
   .slice(0, 2);
 const vt = transition && page ? `view-transition-name: event-${e.slug}; view-transition-class: event-photo;` : undefined;
 const names = performerNames(e);
+const performers = (e.performers || []).filter(p => p.name);
 const hours = formatHours(e);
 const H = `h${headingLevel}` as 'h2' | 'h3';
 const past = c.state(e) === 'past';
@@ -54,7 +55,7 @@ const artists = names.length ? `${names.length} ${names.length > 1 ? 'artistes' 
             <div class="ed-lineup">
                 <p class="ed-lineup-label">{past ? 'Sur scène' : 'Programmation'}</p>
                 <ul class="ed-names" data-names>
-                    {names.map(n => <li class:list={{ 'is-handle': n.startsWith('@') }}>{n}</li>)}
+                    {performers.map(p => <li class:list={{ 'is-handle': p.name.startsWith('@') }}>{p.instagram ? <a href={p.instagram} target="_blank" rel="noopener" aria-label={`${p.name} sur Instagram (nouvel onglet)`}>{p.name}</a> : p.name}</li>)}
                 </ul>
             </div>
         )}

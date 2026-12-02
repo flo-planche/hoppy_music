@@ -26,7 +26,9 @@ const contact = '/qui-sommes-nous/#contact';
 
         <section aria-labelledby="l-editeur">
             <h2 id="l-editeur">Éditeur</h2>
-            <p>Le site hoppymusic.fr est édité par l'association <a href="/qui-sommes-nous/">{o.name}</a>, {o.postalCode} {o.city} ({o.department}), qui organise le Hoppy Music Festival et les Hoppy Music Sessions. La publication est assurée par l'association.</p>
+            <p>Le site hoppymusic.fr est édité par <a href="/qui-sommes-nous/">{o.name}</a>, {o.legalForm ? o.legalForm.toLowerCase() : 'association'}, qui organise le Hoppy Music Festival et les Hoppy Music Sessions.</p>
+            <p>Siège : {o.street ? `${o.street}, ` : ''}{o.postalCode} {o.city} ({o.department}).</p>
+            <p>Directeur de la publication : le président de l'association.</p>
             <p>Pour toute question : <a href={contact} class="email-link" data-email-subject="Site hoppymusic.fr">écrivez-nous</a>.</p>
         </section>
 

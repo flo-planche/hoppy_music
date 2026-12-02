@@ -17,6 +17,7 @@ export function organizationLd(c) {
     foundingDate: String(o.foundingYear),
     address: {
       '@type': 'PostalAddress',
+      ...(o.street ? { streetAddress: o.street } : {}),
       addressLocality: o.city,
       postalCode: o.postalCode,
       addressRegion: o.region,

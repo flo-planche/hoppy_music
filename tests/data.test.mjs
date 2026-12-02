@@ -27,10 +27,10 @@ test('Faits sourcés fusionnés (seo-geo-strategy §5)', () => {
   assert.equal(byId('session-2026-roller').practicalInfo.rules.length, 4);
   assert.deepEqual(byId('session-2026-jazz').performers.map(p => p.name), ['Guillaume & Jonathan', 'Plat Band', 'Random DJ Crew', 'Tony Bird & Friends', 'Yep4']);
   const fest = byId('festival-2026');
-  assert.ok(fest.performers.every(p => p.instagram && p.name.startsWith('@')), 'festival 2026 : pseudos Instagram tant que Q6 est ouverte');
+  assert.ok(fest.performers.every(p => p.instagram && !p.name.startsWith('@')), 'festival 2026 : noms de scène + lien Instagram (validé le 02/12/2026)');
   assert.ok(!fest.isAccessibleForFree, 'gratuité partielle : jamais isAccessibleForFree');
-  // Même artiste non confirmé (V18) : pas de compte Instagram sur la Session #2
-  assert.ok(byId('session-2025-louvres').performers.every(p => !p.instagram));
+  // V18 levée le 02/12/2026 : Randomprogression est le même artiste (Session #2 et festival 2026).
+  assert.equal(byId('session-2025-louvres').performers.find(p => p.name === 'Randomprogression').instagram, 'https://www.instagram.com/randomprogression/');
 });
 
 test('Validation : doorTime', () => {

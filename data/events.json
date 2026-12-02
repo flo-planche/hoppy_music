@@ -13,8 +13,7 @@
       "cardText": "7 artistes de la scène francilienne : Elisa Do Brasil, Red Mourning, La Malle, Imswan, Starmonger, Black Smoke Celebration, Douglas. Bières de la Brasserie d’Orville, foodtrucks et espace chill.",
       "startDate": "2024-09-14",
       "venue": {
-        "name": null,
-        "street": null,
+        "street": "Chemin de Chennevières",
         "postalCode": "95380",
         "city": "Louvres",
         "country": "FR"
@@ -34,11 +33,13 @@
       "performers": [
         {
           "name": "Elisa Do Brasil",
-          "style": "Drum & bass / jungle"
+          "style": "Drum & bass / jungle",
+          "type": "Person"
         },
         {
           "name": "Red Mourning",
-          "style": "Southern metal"
+          "style": "Southern metal",
+          "type": "MusicGroup"
         },
         {
           "name": "La Malle",
@@ -47,19 +48,24 @@
         },
         {
           "name": "Imswan",
-          "style": "Reggae"
+          "style": "Reggae",
+          "type": "Person"
         },
         {
           "name": "Starmonger",
-          "style": "Stoner / fuzz"
+          "style": "Stoner / fuzz",
+          "type": "MusicGroup",
+          "instagram": "https://www.instagram.com/starmonger.band/"
         },
         {
           "name": "Black Smoke Celebration",
-          "style": "Folk / blues"
+          "style": "Folk / blues",
+          "type": "MusicGroup"
         },
         {
           "name": "Douglas",
-          "style": "Stoner rock"
+          "style": "Stoner rock",
+          "type": "MusicGroup"
         }
       ],
       "description": "Pour sa toute première édition, le Hoppy Music Festival a réuni à Louvres sept artistes de la scène francilienne, avec une programmation éclectique : drum & bass, southern metal, breakbeat, reggae, stoner, folk et blues. Familial et festif, il conjuguait les deux passions de l'association : la musique et la bière artisanale.",
@@ -107,7 +113,7 @@
       "ticketing": {
         "state": "closed"
       },
-      "updatedAt": "2026-12-01"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "session-2025-ecouen",
@@ -125,7 +131,7 @@
       "doorTime": "2025-04-18T20:00:00+02:00",
       "venue": {
         "name": "La Grange à Dîmes",
-        "street": null,
+        "street": "Place de la Mairie",
         "postalCode": "95440",
         "city": "Écouen",
         "country": "FR",
@@ -145,7 +151,8 @@
         {
           "name": "Ariel Weiss",
           "style": "Poésie rock",
-          "description": "Poésie rock aux guitares abrasives et aux grooves venimeux, formée à l'orée du bois de Vincennes."
+          "description": "Poésie rock aux guitares abrasives et aux grooves venimeux, formée à l'orée du bois de Vincennes.",
+          "type": "MusicGroup"
         }
       ],
       "description": "La première Session s'est jouée à La Grange à Dîmes, dans la cour arrière de la Mairie d'Écouen, avec le break-beat punk de La Malle et la poésie rock d'Ariel Weiss. Ouverture des portes à 20h, concert à 20h30, entrée gratuite sur réservation.",
@@ -185,7 +192,8 @@
       "ticketing": {
         "state": "closed"
       },
-      "updatedAt": "2026-12-01"
+      "updatedAt": "2026-12-02",
+      "endDate": "2025-04-19T00:00:00+02:00"
     },
     {
       "id": "session-2025-louvres",
@@ -202,7 +210,7 @@
       "startDate": "2025-09-13T16:00:00+02:00",
       "venue": {
         "name": "Brasserie d'Orville",
-        "street": null,
+        "street": "29 rue de Paris",
         "postalCode": "95380",
         "city": "Louvres",
         "country": "FR"
@@ -217,7 +225,8 @@
         {
           "name": "Flo et Titou",
           "style": "Tech / house",
-          "slot": "Warm up dès 16h"
+          "slot": "Warm up dès 16h",
+          "type": "MusicGroup"
         },
         {
           "name": "Emile",
@@ -227,12 +236,15 @@
         {
           "name": "Randomprogression",
           "style": "Minimal techno",
-          "slot": "À partir de 20h"
+          "slot": "À partir de 20h",
+          "type": "Person",
+          "instagram": "https://www.instagram.com/randomprogression/"
         },
         {
           "name": "Zdoogy",
           "style": "Hardgroove",
-          "slot": "À partir de 20h"
+          "slot": "À partir de 20h",
+          "type": "Person"
         }
       ],
       "description": "Pour la rentrée 2025, Hoppy Music a pris les clés de la Brasserie d'Orville à Louvres. Warm up tech/house dès 16h avec Flo et Titou, puis nuit électronique à partir de 20h avec Emile, Randomprogression et Zdoogy.",
@@ -256,7 +268,8 @@
       "ticketing": {
         "state": "closed"
       },
-      "updatedAt": "2026-12-01"
+      "updatedAt": "2026-12-02",
+      "endDate": "2025-09-14T01:00:00+02:00"
     },
     {
       "id": "session-2026-roller",
@@ -294,17 +307,20 @@
         {
           "name": "Novy Collectif",
           "style": "Afrobeat",
-          "slot": "20h–22h"
+          "slot": "20h–22h",
+          "type": "MusicGroup"
         },
         {
           "name": "Meloww",
           "style": "Électro",
-          "slot": "22h–23h30"
+          "slot": "22h–23h30",
+          "type": "Person"
         },
         {
           "name": "Isocells",
           "style": "UK garage / breaks",
-          "slot": "23h30–1h"
+          "slot": "23h30–1h",
+          "type": "Person"
         }
       ],
       "description": "Le Gymnase Jean Colignon a accueilli une scène et une piste de roller. On pouvait venir rider, ou juste profiter : quatre artistes de 17h à 1h, un foodtruck et de la bière artisanale.",
@@ -384,7 +400,7 @@
       "ticketing": {
         "state": "closed"
       },
-      "updatedAt": "2026-12-01"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "festival-2026",
@@ -398,11 +414,11 @@
       "shortTitle": "2ᵉ édition",
       "startDate": "2026-09-12T15:00:00+02:00",
       "venue": {
-        "name": null,
-        "street": "6 rue du 8 Mai 1945",
+        "street": "Rue du 8 Mai 1945",
         "postalCode": "95380",
         "city": "Louvres",
-        "country": "FR"
+        "country": "FR",
+        "note": "Sur le parking et dans la rue"
       },
       "genres": [
         "Pop française",
@@ -413,39 +429,42 @@
       ],
       "performers": [
         {
-          "name": "@a_lady_music",
+          "name": "A Lady",
           "style": "Mélodies envoûtantes",
           "instagram": "https://www.instagram.com/a_lady_music/"
         },
         {
-          "name": "@marcelle_julien_off",
+          "name": "Marcelle Julien",
           "style": "Pop française",
           "instagram": "https://www.instagram.com/marcelle_julien_off/"
         },
         {
-          "name": "@ajilinsta",
+          "name": "AJIL",
           "style": "Reggae / pop / rap",
           "instagram": "https://www.instagram.com/ajilinsta/"
         },
         {
-          "name": "@komlily.off",
+          "name": "KOMLILY",
           "style": "Vibes caribéennes",
           "instagram": "https://www.instagram.com/komlily.off/"
         },
         {
-          "name": "@emberdriveband",
+          "name": "Ember Drive",
           "style": "Rock alternatif",
-          "instagram": "https://www.instagram.com/emberdriveband/"
+          "instagram": "https://www.instagram.com/emberdriveband/",
+          "type": "MusicGroup"
         },
         {
-          "name": "@benjaminbbeennjjaammiinn",
+          "name": "Benjamin Landry",
           "style": "Univers immersif",
-          "instagram": "https://www.instagram.com/benjaminbbeennjjaammiinn/"
+          "instagram": "https://www.instagram.com/benjaminbbeennjjaammiinn/",
+          "type": "Person"
         },
         {
-          "name": "@randomprogression",
+          "name": "Randomprogression",
           "style": "Voyage sonore",
-          "instagram": "https://www.instagram.com/randomprogression/"
+          "instagram": "https://www.instagram.com/randomprogression/",
+          "type": "Person"
         }
       ],
       "description": "Une journée de musique à Louvres avec des artistes locaux, des bières artisanales, des foodtrucks, un village d'artisans et d'associations, et des animations pour toute la famille.",
@@ -493,7 +512,7 @@
       "ticketing": {
         "state": "closed"
       },
-      "updatedAt": "2026-12-01"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "session-2026-jazz",
