@@ -170,6 +170,12 @@
 /* Particules : le script étend le canvas à tout le hero (qui rogne en overflow: hidden). */
 .hm-logo-canvas { position: absolute; inset: -60% -40%; display: none; pointer-events: none; }
 .hm-logo.is-pending .hm-logo-img { opacity: 0; }
+/* Avant le script : le SVG reste caché pour ne pas apparaître puis s'effacer au profit des
+   particules. Repli : il revient seul à 4 s, ou tout de suite sans le socle motion. */
+@media (prefers-reduced-motion: no-preference) {
+    .js:not(.no-motion) .hm-logo:not(.is-static):not(.is-live) .hm-logo-img { opacity: 0; animation: hm-show-o 0.6s ease 4s forwards; }
+    .js:not(.no-motion) .hm-slide:first-child img { transform: scale(1.14); }
+}
 .hm-logo.is-live .hm-logo-img { visibility: hidden; }
 .hm-logo.is-live .hm-logo-canvas { display: block; }
 
@@ -455,17 +461,6 @@
     align-items: center;
     gap: 16px;
 }
-.hm-marquee-pause {
-    min-height: 36px;
-    padding: 0 14px;
-    background: none;
-    border: 1px solid var(--hm-line);
-    border-radius: 2px;
-    color: var(--color-text);
-    font: 13px var(--font-body);
-    cursor: pointer;
-}
-.hm-marquee-pause:hover { border-color: var(--color-text); }
 .hm-marquee-row { overflow: hidden; }
 .hm-marquee-track {
     list-style: none;
@@ -474,14 +469,13 @@
     padding: 0 var(--hm-gutter);
 }
 .hm-marquee-track .hm-dup { display: none; }
-/* Défilement seulement avec JS (bouton pause disponible) ; sinon liste statique. */
+/* Défilement seulement avec JS ; sinon liste statique. */
 .js .hm-marquee-track { flex-wrap: nowrap; width: max-content; padding: 0; animation: hm-marquee 70s linear infinite; }
 .js .hm-marquee-track .hm-dup { display: flex; }
 .js .hm-marquee-track a, .js .hm-marquee-track li::after { font-size: clamp(2.4rem, 7.4vw, 7.6rem); }
 .js .hm-marquee-row--rev .hm-marquee-track { animation-direction: reverse; animation-duration: 85s; }
 .hm-marquee:hover .hm-marquee-track,
-.hm-marquee:focus-within .hm-marquee-track,
-.hm-marquee.is-paused .hm-marquee-track { animation-play-state: paused; }
+.hm-marquee:focus-within .hm-marquee-track { animation-play-state: paused; }
 .hm-marquee-track li { display: flex; align-items: center; }
 .hm-marquee-track li::after {
     content: '';

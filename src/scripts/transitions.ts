@@ -90,6 +90,8 @@ document.addEventListener('astro:before-swap', event => {
   const next = event.newDocument.documentElement;
   for (const c of KEEP) if (html.classList.contains(c)) next.classList.add(c);
   if (vtType) next.dataset.vt = vtType;
+  // Transition en cours : les animations d'entrée de la nouvelle page attendent la fin du volet.
+  if (html.hasAttribute('data-vt-running')) next.dataset.vtRunning = '';
 });
 
 document.addEventListener('astro:after-swap', () => {
@@ -113,7 +115,8 @@ const start = document.startViewTransition?.bind(document);
 if (start) {
   document.startViewTransition = ((arg: Parameters<typeof start>[0]) => {
     const t = start(arg);
-    pendingVT = t.finished.catch(() => {});
+    html.dataset.vtRunning = '';
+    pendingVT = t.finished.catch(() => {}).then(() => { delete document.documentElement.dataset.vtRunning; });
     return t;
   }) as typeof document.startViewTransition;
 }

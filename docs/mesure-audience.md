@@ -27,8 +27,7 @@ Les pages vues sont comptées automatiquement, y compris les navigations sans re
 | `carte-evenement` | clic sur une carte d'événement | page d'arrivée, page de départ |
 | `navigation` | clic dans le menu, la barre mobile, le haut de page ou le pied de page | page d'arrivée, zone |
 | `photo-agrandie` | ouverture d'une photo en grand | page |
-| `filtre-agenda` | filtre Festival / Sessions de l'agenda | filtre |
-| `pause-animation` | bouton pause du diaporama ou du bandeau | page |
+| `pause-animation` | bouton pause du diaporama de l'accueil | page |
 | `lecture-75` | page lue aux trois quarts | page |
 | `page-introuvable` | arrivée sur la page 404 | adresse demandée |
 | nom libre | lien portant `data-track="…"` | page, zone |

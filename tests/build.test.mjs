@@ -163,7 +163,7 @@ test('T01 — build au 21/11/2026 16:59 : billetterie Jazz visible, garde-fou da
 test('T12 — pages de détail : nom, dates, lieu, canonical et JSON-LD dans le HTML initial', () => {
   const jazz = A.files.get('sessions/jazz-2026/index.html');
   assert.match(jazz, /<h1 class="page-title"[^>]*>Hoppy Music <span class="session-word"[^>]*>Session<\/span>&nbsp;#4&nbsp;— Jazz<\/h1>/, 'insécables : pas de ligne qui commence par « — » ou « #4 »');
-  assert.ok(text(jazz).includes('Samedi 21 novembre 2026 — 17h → 1h'));
+  assert.ok(text(jazz).includes('le samedi 21 novembre 2026, de 17h à 1h du matin'), 'date et horaires dans la phrase d’intro (la fiche ne la répète plus pour une archive)');
   assert.ok(text(jazz).includes('Espace Culturel Bernard-Dague, 4 rue du 8 Mai 1945, 95380 Louvres'));
   assert.equal(canonical(jazz), `${BASE}/sessions/jazz-2026/`);
   assert.ok(jazz.includes('<title>Hoppy Music Session Jazz 2026 à Louvres – 21 novembre</title>'));
@@ -309,7 +309,7 @@ test('Navigation commune : tab bar 5 onglets, pied de page « Qui sommes-nous »
   for (const p of [...pagesOf(A.files), '404.html']) {
     const page = A.files.get(p);
     const tabbar = /<nav class="tabbar"[\s\S]*?<\/nav>/.exec(page)[0];
-    assert.deepEqual([...tabbar.matchAll(/<span class="tab-label">([^<]+)<\/span>/g)].map(m => m[1]), ['Accueil', 'Agenda', 'Sessions', 'Festival', 'Soutenir'], p);
+    assert.deepEqual([...tabbar.matchAll(/<span class="tab-label">([^<]+)<\/span>/g)].map(m => m[1]), ['Accueil', 'Agenda', 'Sessions', 'Festival', 'Nous'], p);
     assert.match(page, /<footer[\s\S]*href="\/qui-sommes-nous\/"[^>]*>Qui sommes-nous<\/a>/, p);
     assert.ok(!page.includes('href="/association'), `${p} : lien vers l’ancienne URL`);
   }

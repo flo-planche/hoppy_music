@@ -315,8 +315,10 @@
 
 /* --- Édition du festival (hub Festival) ---------------------------------------- */
 .ed + .ed { margin-top: clamp(80px, 10vw, 160px); }
-.ed-photo { position: relative; display: block; overflow: hidden; aspect-ratio: 21 / 9; border-radius: 2px; isolation: isolate; }
-.ed-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.14; z-index: -2; }
+.ed-photo { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; overflow: hidden; aspect-ratio: 21 / 9; border-radius: 2px; isolation: isolate; }
+.ed-cell { position: relative; overflow: hidden; z-index: -2; }
+.ed-photo.is-single { grid-template-columns: 1fr; }
+.ed-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.14; }
 .ed-photo::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(24, 22, 23, 0.85), rgba(24, 22, 23, 0) 55%); }
 .ed-year {
     --fill: 100;
@@ -369,7 +371,8 @@
     .ed-lineup { grid-column: 7 / 13; }
 }
 @media (max-width: 640px) {
-    .ed-photo { aspect-ratio: 4 / 5; }
+    .ed-photo { aspect-ratio: 4 / 5; grid-template-columns: 1fr; }
+    .ed-cell:not(.ed-cell--main) { display: none; }
     .ed-facts, .ed-lineup { grid-column: 1 / -1; }
 }
 
@@ -378,3 +381,11 @@
 
 /* Comptes Instagram publiés tels quels (@nom) : pas de capitales, coupure possible. */
 .page-section .ed-names li.is-handle { font-family: var(--font-body); font-weight: 700; text-transform: none; letter-spacing: 0; font-size: 0.86em; }
+
+/* Mot « Session » tracé au marqueur (list-motion.ts pose .is-marked à l'entrée dans l'écran). */
+@media (prefers-reduced-motion: no-preference) {
+    .js:not(.no-motion) :is(.lh-title, .ss-series) .session-word { clip-path: inset(-10% 100% -10% -5%); rotate: -2deg; }
+    .js:not(.no-motion) :is(.lh-title, .ss-series).is-marked .session-word { animation: lh-marker 0.7s steps(9) var(--marker-delay, 0s) forwards; }
+    .lh-title { --marker-delay: 0.6s; }
+}
+@keyframes lh-marker { to { clip-path: inset(-10% -5% -10% -5%); rotate: 0deg; } }

@@ -110,9 +110,9 @@ const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Infos pratiques', path 
             </figure>
         </header>
 
-        <section class="ip-now" aria-labelledby="organisation">
+        <section class="ip-now" aria-labelledby="prochain-titre">
             <div class="ip-now-next">
-                <h2 class="ip-kicker">Prochain rendez-vous</h2>
+                <h2 class="ip-kicker" id="prochain-titre">Prochain rendez-vous</h2>
                 {next ? (
                     <p class="ip-next">
                         <a href={c.path(next)} class="ip-next-title" set:html={c.titleHtml(next)} />
@@ -121,16 +121,9 @@ const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Infos pratiques', path 
                 ) : (
                     <p class="ip-next">
                         <span class="ip-next-title">Pas de date confirmée pour l'instant.</span>
-                        <span class="ip-next-meta">{nextFestival ? nextFestival.description : 'Les dates sont publiées sur l\'agenda dès qu\'elles sont confirmées.'} <a href="/agenda/">Voir l'agenda</a></span>
+                        <span class="ip-next-meta">{nextFestival ? `${nextFestival.description} ` : ''}<a href="/agenda/">Voir l'agenda</a></span>
                     </p>
                 )}
-            </div>
-            <div class="ip-now-org">
-                <h2 class="ip-kicker" id="organisation">Organisation</h2>
-                <p>
-                    Les événements Hoppy Music sont organisés par l'association <a href="/qui-sommes-nous/">{o.name}</a>,
-                    basée à {o.city} ({o.postalCode}, {o.department}), et tenus par des bénévoles.
-                </p>
             </div>
         </section>
 
@@ -214,12 +207,12 @@ const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Infos pratiques', path 
                     ))}
                     <p>Pour les autres lieux, et notamment ceux de {o.city}, les transports et le stationnement ne sont pas encore publiés. <a href={contact} class="email-link">Écrivez-nous</a>, on vous répondra.</p>
                 </div>
-                <div class="ip-access-block">
-                    <h3>Accessibilité (PMR)</h3>
-                    {accessibility.length > 0
-                        ? accessibility.map(e => <p>Pour <a href={c.path(e)} set:html={c.titleHtml(e)} /> : {info(e, 'accessibility')}</p>)
-                        : <p>Nous n'avons pas encore publié d'informations vérifiées sur l'accès en fauteuil roulant ou les aménagements des lieux. Si vous en avez besoin, <a href={contact} class="email-link">écrivez-nous avant l'événement</a> : on vérifie avec le lieu et on vous répond.</p>}
-                </div>
+                {accessibility.length > 0 && (
+                    <div class="ip-access-block">
+                        <h3>Accessibilité (PMR)</h3>
+                        {accessibility.map(e => <p>Pour <a href={c.path(e)} set:html={c.titleHtml(e)} /> : {info(e, 'accessibility')}</p>)}
+                    </div>
+                )}
             </div>
         </section>
 

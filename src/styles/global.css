@@ -308,9 +308,27 @@ h1, h2, h3, h4, h5, h6 {
 .nav-cta:hover,
 .nav-cta:focus-visible { background-color: var(--color-text); color: var(--color-bg); border-color: var(--color-text); }
 
-/* Desktop : la barre se retire quand on descend, revient dès qu'on remonte (site.ts). */
+/* Desktop : la barre se retire quand on descend, revient dès qu'on remonte (site.ts).
+   Le houblon pend depuis le haut de l'écran : sa tige est coupée à -10 px du bord, il se
+   balance depuis la tige au survol. Le décalage suit le padding haut de la barre. */
 @media (min-width: 1025px) {
     .nav.is-away:not(:focus-within) { transform: translateY(-100%); }
+    .nav { --nav-pt: 22px; }
+    .nav.scrolled { --nav-pt: 12px; }
+    .nav-center { padding-left: 100px; }
+    .nav-center img.nav-logo,
+    .nav.scrolled img.nav-logo {
+        position: absolute;
+        left: 0;
+        top: calc(-1 * var(--nav-pt) - 10px);
+        width: 92px;
+        height: 92px;
+        transform-origin: 50% 0;
+        transition: transform 0.9s var(--ease-attack), top 0.5s var(--ease-attack), width 0.5s var(--ease-attack), height 0.5s var(--ease-attack);
+    }
+    .nav.scrolled img.nav-logo { width: 70px; height: 70px; }
+    .nav.scrolled .nav-center { padding-left: 80px; }
+    .nav-center:hover img.nav-logo { transform: rotate(7deg); }
 }
 @media (min-width: 1025px) and (max-width: 1240px) {
     .nav { padding-inline: var(--space-xl); column-gap: var(--space-lg); }

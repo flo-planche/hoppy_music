@@ -37,11 +37,10 @@ onPage('[data-list-page]', root => {
     }
 
     // Le mot « Session » se trace au marqueur (recette 4), une fois par écran.
-    $('.lh-title .session-word, .ss-series .session-word').forEach(el => {
-      const tween = gsap.fromTo(el,
-        { clipPath: 'inset(-10% 100% -10% -5%)', rotate: -2 },
-        { clipPath: 'inset(-10% -5% -10% -5%)', rotate: 0, duration: 0.7, ease: 'steps(9)', delay: el.closest('.lh') ? 0.6 : 0, paused: true });
-      onceInView(el, () => tween.play());
+    // Le titre est découpé en lignes (data-reveal), ce qui recrée le mot : le tracé est une
+    // animation CSS (lists.css) lancée par une classe sur le conteneur, qui reste en place.
+    $('.lh-title, .ss-series').forEach(box => {
+      if (box.querySelector('.session-word')) onceInView(box, () => box.classList.add('is-marked'));
     });
 
     // Dates qui tombent sèches derrière leur masque, avant le reste de la ligne (recette 6).
@@ -70,9 +69,9 @@ onPage('[data-list-page]', root => {
 
     // Éditions du festival : photo en parallax dans son cadre, l'année se remplit au scroll.
     $('[data-ed-photo]').forEach(frame => {
-      const img = frame.querySelector('img');
-      if (img) {
-        gsap.fromTo(img, { yPercent: -6 }, {
+      const imgs = frame.querySelectorAll('img');
+      if (imgs.length) {
+        gsap.fromTo(imgs, { yPercent: -6 }, {
           yPercent: 6, ease: 'none',
           scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true },
         });

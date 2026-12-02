@@ -1,5 +1,6 @@
 ---
-// Grand bloc d'une édition du festival (hub /festival/) : photo plein cadre avec l'année en
+// Grand bloc d'une édition du festival (hub /festival/) : trois photos côte à côte (la photo
+// de l'édition en grand, deux de la galerie ; une seule sur mobile) avec l'année en
 // très grand, faits (date, lieu, entrée, nombre d'artistes publiés) et programmation résumée.
 // Seuls les chiffres tirés de data/ sont affichés (artistes listés, photos publiées).
 import { performerNames, statusWord } from './lists';
@@ -7,7 +8,7 @@ import { getSite } from '../../lib/data.mjs';
 import { formatHours, hasPage } from '../../lib/events.mjs';
 import { srcset } from '../../lib/images.mjs';
 import { countFem } from '../../lib/text.mjs';
-import type { HoppyEvent } from '../../lib/types';
+import type { HoppyEvent, Photo } from '../../lib/types';
 import './lists.css';
 
 interface Props { event: HoppyEvent; headingLevel?: 2 | 3; transition?: boolean }
@@ -15,6 +16,12 @@ const { event: e, headingLevel = 3, transition = true } = Astro.props;
 const c = getSite();
 const page = hasPage(e) ? c.path(e) : null;
 const photo = c.heroPhoto(e);
+// Deux photos de la galerie en plus (scène ou public d'abord) : une photo unique plein cadre
+// était agrandie au-delà de sa définition sur grand écran.
+const extras = (c.galleryPhotos(e) as Photo[])
+  .filter(p => p.src !== photo.src && p.subject !== 'affiche')
+  .sort((a, b) => Number(b.subject === 'scene' || b.subject === 'public') - Number(a.subject === 'scene' || a.subject === 'public'))
+  .slice(0, 2);
 const vt = transition && page ? `view-transition-name: event-${e.slug}; view-transition-class: event-photo;` : undefined;
 const names = performerNames(e);
 const hours = formatHours(e);
@@ -25,8 +32,9 @@ const status = past && e.status !== 'cancelled' ? null : statusWord(c, e);
 const artists = names.length ? `${names.length} ${names.length > 1 ? 'artistes' : 'artiste'}` : null;
 ---
 <article class="ed" data-vt-card id={`edition-${e.slug}`}>
-    <a class="ed-photo" href={page || undefined} tabindex="-1" aria-hidden="true" data-ed-photo>
-        <img src={photo.src} srcset={srcset(photo)} sizes="100vw" width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" style={vt}>
+    <a class:list={['ed-photo', { 'is-single': !extras.length }]} href={page || undefined} tabindex="-1" aria-hidden="true" data-ed-photo>
+        <span class="ed-cell ed-cell--main"><img src={photo.src} srcset={srcset(photo)} sizes="(max-width: 640px) 100vw, 50vw" width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" style={vt}></span>
+        {extras.map(p => <span class="ed-cell"><img src={p.src800 || p.src} srcset={srcset(p)} sizes="25vw" width={p.width} height={p.height} alt="" loading="lazy" decoding="async"></span>)}
         <span class="ed-year" data-fill={c.year(e)}>{c.year(e)}</span>
     </a>
     <div class="ed-grid">

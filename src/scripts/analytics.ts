@@ -28,12 +28,7 @@ document.addEventListener('click', event => {
   const target = event.target as Element | null;
   if (!target?.closest) return;
 
-  const button = target.closest<HTMLElement>('button[data-filter], [data-hero-pause], [data-ev-marquee-pause]');
-  if (button) {
-    if (button.dataset.filter) track('filtre-agenda', { filtre: button.dataset.filter });
-    else track('pause-animation', { page: page() });
-    return;
-  }
+  if (target.closest('[data-hero-pause]')) { track('pause-animation', { page: page() }); return; }
 
   const a = target.closest<HTMLAnchorElement>('a[href]');
   if (!a) return;

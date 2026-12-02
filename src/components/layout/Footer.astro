@@ -6,8 +6,8 @@ import { getSite } from '../../lib/data.mjs';
 import type { Photo } from '../../lib/types';
 import '../../styles/footer.css';
 
-interface Props { /** Clés du manifeste photo déjà montrées par la page (pas de doublon dans la rangée). */ exclude?: string[]; /** Porte l'ancre #contact (accueil). */ contactAnchor?: boolean }
-const { exclude = [], contactAnchor = false } = Astro.props;
+interface Props { /** Clés du manifeste photo déjà montrées par la page (pas de doublon dans la rangée). */ exclude?: string[]; /** Porte l'ancre #contact (accueil). */ contactAnchor?: boolean; /** Bloc « Soutenir » (masqué quand la page a le sien). */ support?: boolean }
+const { exclude = [], contactAnchor = false, support = true } = Astro.props;
 const c = getSite();
 const { site } = c;
 const org = site.organization;
@@ -69,11 +69,11 @@ const word = 'HOPPY MUSIC';
             <p class="ft-address">{org.postalCode} {org.city}<br>{org.department}</p>
         </div>
 
-        <div class="ft-support">
+        {support && <div class="ft-support">
             <h2 class="ft-kicker">Soutenir</h2>
             <p>Hoppy Music tient grâce aux bénévoles et aux dons.</p>
             <a href={org.helloasso} target="_blank" rel="noopener" class="ft-btn ft-btn--solid" data-track="don-footer">Faire un don sur HelloAsso<span class="visually-hidden"> (nouvel onglet)</span></a>
-        </div>
+        </div>}
 
         <nav class="ft-nav" aria-labelledby="ft-nav-title">
             <h2 class="ft-kicker" id="ft-nav-title">Le site</h2>

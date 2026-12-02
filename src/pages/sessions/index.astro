@@ -9,9 +9,9 @@ import SessionSpread from '../../components/lists/SessionSpread.astro';
 import SocialLinks from '../../components/SocialLinks.astro';
 import Reveal from '../../components/Reveal.astro';
 import { getSite } from '../../lib/data.mjs';
-import { formatDateLong, startInstant, TIME_ZONE } from '../../lib/events.mjs';
-import { countFem, listFr, lcfirst, ucfirst } from '../../lib/text.mjs';
-import { collectionLd, firstWidePhoto, secondaryPhoto } from '../../components/lists/lists';
+import { startInstant, TIME_ZONE } from '../../lib/events.mjs';
+import { countFem, listFr, ucfirst } from '../../lib/text.mjs';
+import { collectionLd, mosaicPhotos } from '../../components/lists/lists';
 import { srcset } from '../../lib/images.mjs';
 import type { HoppyEvent } from '../../lib/types';
 import '../../styles/pages/sessions-hub.css';
@@ -29,7 +29,9 @@ const heldSentence = held.length > 1
   : held.length === 1 ? `Une première Session a eu lieu en ${monthYear(held[0])} à ${cities[0]}.` : '';
 const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Sessions', path: '/sessions/' }];
 const latest = archives.find(e => e.status !== 'cancelled' && c.galleryPhotos(e).length);
-const heroPhoto = firstWidePhoto(c, archives) || (latest ? secondaryPhoto(c, latest, 'landscape') : c.site.defaultImage);
+// En-tête : trois photos de trois Sessions (les plus récentes), comme l'agenda. Une seule photo
+// plein cadre était agrandie au-delà de sa définition sur grand écran.
+const mosaic = mosaicPhotos(c, archives);
 const description = `Les Hoppy Music Sessions : soirées concerts à thème à ${listFr(cities)} (95). Programmations, lieux, tarifs pratiqués et photos des ${held.length} Sessions.`;
 const lead = `Les Hoppy Music Sessions sont des soirées de concerts organisées par l'association Culture Louvres et Alentours entre deux éditions du festival. ${heldSentence}`;
 ---
@@ -42,14 +44,14 @@ const lead = `Les Hoppy Music Sessions sont des soirées de concerts organisées
     breadcrumbs={crumbs}
     jsonld={[collectionLd(c, '/sessions/', 'Hoppy Music Sessions', description, [...upcoming, ...notHappening, ...archives])]}
     navTransparent
-    preloadImage={{ src: heroPhoto.src, srcset: srcset(heroPhoto), sizes: '100vw' }}
+    preloadImage={mosaic[0] ? { src: mosaic[0].photo.src, srcset: srcset(mosaic[0].photo), sizes: '(max-width: 640px) 100vw, 34vw' } : undefined}
 >
     <div data-list-page="sessions">
         <ListHero
             crumbs={crumbs}
-            layout="full"
+            layout="mosaic"
             titleHtml={'Hoppy Music <span class="session-word">Sessions</span> : concerts à Louvres et alentours'}
-            photos={[{ photo: heroPhoto }]}
+            photos={mosaic}
             lead={lead}
         />
 
@@ -92,29 +94,6 @@ const lead = `Les Hoppy Music Sessions sont des soirées de concerts organisées
             </div>
         </section>
 
-        {held.length > 0 && (
-            <section class="page-section sh-brief" aria-labelledby="h-bref">
-                <div class="sh-inner">
-                    <h2 id="h-bref" class="sh-h2">Les Sessions en bref</h2>
-                    <div class="sh-table-wrap" tabindex="0" role="region" aria-label="Tableau des Sessions (défilement horizontal)">
-                        <table class="sh-table">
-                            <thead><tr><th scope="col">Session</th><th scope="col">Date</th><th scope="col">Lieu</th><th scope="col">Musique</th><th scope="col">Entrée</th></tr></thead>
-                            <tbody>
-                                {held.map(e => (
-                                    <tr>
-                                        <th scope="row"><a href={c.path(e)}><span class="sh-n">#{e.edition}</span> {c.theme(e)}</a></th>
-                                        <td>{ucfirst(formatDateLong(e))}</td>
-                                        <td>{c.placeShort(e)}</td>
-                                        <td>{(e.genres || []).map((g, i) => (i ? lcfirst(g) : g)).join(', ')}</td>
-                                        <td>{e.priceText || 'Non communiqué'}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-        )}
     </div>
 </BaseLayout>
 

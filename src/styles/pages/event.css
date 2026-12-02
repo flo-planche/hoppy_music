@@ -322,49 +322,6 @@
 }
 .ev .ev-pointer img { width: 100%; height: 100%; object-fit: cover; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55); }
 
-/* ============ Bandeau d'artistes ============ */
-
-.ev-marquee {
-    position: relative;
-    margin-top: clamp(64px, 9vw, 144px);
-    padding-block: clamp(16px, 2vw, 28px);
-    overflow: hidden;
-    border-block: 1px solid var(--ev-rule);
-}
-.ev-marquee-track {
-    display: flex;
-    width: max-content;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-family: var(--font-heading);
-    font-size: clamp(40px, 7vw, 112px);
-    line-height: 1;
-    text-transform: uppercase;
-    white-space: nowrap;
-    animation: ev-marquee 48s linear infinite;
-}
-.ev-marquee-track li { display: inline-flex; align-items: center; gap: 0.35em; padding-right: 0.35em; }
-.ev-marquee-track img { width: 0.42em; height: 0.42em; opacity: 0.9; }
-.ev-marquee.is-paused .ev-marquee-track { animation-play-state: paused; }
-@keyframes ev-marquee { to { transform: translateX(-50%); } }
-
-.ev-marquee-pause {
-    position: absolute;
-    right: var(--ev-pad);
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 1;
-    min-height: 44px;
-    padding: 0 16px;
-    font: 700 13px/1 var(--font-body);
-    color: var(--color-text);
-    background: var(--color-bg);
-    border: 1px solid var(--color-text);
-    border-radius: var(--radius-full);
-    cursor: pointer;
-}
-
 /* ============ Galerie ============ */
 
 .ev-gallery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
@@ -504,7 +461,6 @@
 }
 .ev-end-line { font-size: 18px; line-height: 1.6; color: var(--color-text-secondary); max-width: 40em; }
 .ev-end-line a { color: var(--color-text); font-weight: 700; }
-.ev-end-social { margin-top: 8px; font-size: 16px; }
 .ev-end-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; margin-top: 28px; }
 .ev-end-actions a { display: inline-flex; align-items: center; padding: 16px 32px; }
 .ev .ev-btn-big { font-size: 16px; padding: 18px 40px; }
@@ -581,9 +537,6 @@
     .ev-act .ev-act-name { font-size: clamp(26px, 8vw, 40px); }
     .ev-act-meta { padding-top: 6px; font-size: 16px; }
 
-    .ev-marquee-pause { top: auto; bottom: -1px; transform: translateY(100%); right: var(--ev-pad); border-radius: 0 0 8px 8px; border-top: 0; min-height: 36px; }
-    .ev-marquee { margin-bottom: 36px; overflow-x: clip; overflow-y: visible; }
-    .ev-marquee-track { overflow: visible; }
 
     .ev-sheet, .ev-sheet.is-solo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ev-sheet > .is-tall:nth-child(even) { margin-top: 24px; }
@@ -594,9 +547,6 @@
 
 @media (prefers-reduced-motion: reduce) {
     .ev-hero-cue { animation: none; display: none; }
-    .ev-marquee-track { animation: none; flex-wrap: wrap; width: auto; white-space: normal; font-size: clamp(28px, 4vw, 56px); padding-inline: var(--ev-pad); }
-    .ev-marquee-track [aria-hidden='true'] { display: none; }
-    .ev-marquee-pause { display: none; }
     .ev-ticketbar { transition: opacity 0.15s linear, visibility 0.15s; }
     .ev-ticketbar.is-hidden { transform: translateX(-50%); opacity: 0; }
     .ev .ev-shot img, .ev-poster img { transition: none; }

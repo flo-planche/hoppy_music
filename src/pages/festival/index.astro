@@ -10,7 +10,7 @@ import Reveal from '../../components/Reveal.astro';
 import { getSite } from '../../lib/data.mjs';
 import { formatDateShort } from '../../lib/events.mjs';
 import { countFem, listFr, lcfirst, ucfirst } from '../../lib/text.mjs';
-import { collectionLd, secondaryPhoto } from '../../components/lists/lists';
+import { collectionLd, mosaicPhotos } from '../../components/lists/lists';
 import { srcset } from '../../lib/images.mjs';
 import type { HoppyEvent } from '../../lib/types';
 import '../../styles/pages/festival-hub.css';
@@ -31,7 +31,8 @@ const genresSentence = chrono.filter(e => e.genres?.length).map(e => `${e.genres
 const description = `Le Hoppy Music Festival à Louvres (Val-d'Oise) : concerts d'artistes locaux, bières artisanales, foodtrucks. Éditions ${listFr(heldYears.map(String))}${nextAnnounced?.announcedYear ? ` ; prochaine édition annoncée pour ${nextAnnounced.announcedYear}` : ''}.`;
 const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Festival', path: '/festival/' }];
 const latest = held[0];
-const heroPhoto = latest ? secondaryPhoto(c, latest, 'landscape') : c.site.defaultImage;
+// En-tête : trois photos des éditions passées (mosaïque, comme l'agenda).
+const mosaic = mosaicPhotos(c, held);
 ---
 <BaseLayout
     title="Hoppy Music Festival – Festival de musique à Louvres (95)"
@@ -42,14 +43,14 @@ const heroPhoto = latest ? secondaryPhoto(c, latest, 'landscape') : c.site.defau
     breadcrumbs={crumbs}
     jsonld={[collectionLd(c, '/festival/', 'Hoppy Music Festival', description, [...upcoming, ...announced.filter(e => e.startDate), ...shown])]}
     navTransparent
-    preloadImage={{ src: heroPhoto.src, srcset: srcset(heroPhoto), sizes: '100vw' }}
+    preloadImage={mosaic[0] ? { src: mosaic[0].photo.src, srcset: srcset(mosaic[0].photo), sizes: '(max-width: 640px) 100vw, 34vw' } : undefined}
 >
     <div data-list-page="festival">
         <ListHero
             crumbs={crumbs}
-            layout="full"
+            layout="mosaic"
             title="Hoppy Music Festival à Louvres (Val-d'Oise)"
-            photos={[{ photo: heroPhoto }]}
+            photos={mosaic}
             lead={`Le Hoppy Music Festival est le grand rendez-vous de Hoppy Music à Louvres, dans le Val-d'Oise, organisé par l'association Culture Louvres et Alentours. ${heldSentence}`}
         />
 

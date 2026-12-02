@@ -22,13 +22,13 @@ function setup(root: HTMLElement, mm: gsap.MatchMedia) {
   // Recette 2 : photo du hero en parallax lent, le titre se retire en premier.
   mm.add(MOTION, () => {
     root.querySelectorAll<HTMLElement>('[data-parallax]').forEach(hero => {
-      const img = hero.querySelector('img');
+      const img = hero.querySelectorAll('img');
       const title = hero.querySelector('[data-parallax-title]');
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
       });
-      if (img) tl.fromTo(img, { yPercent: 0, scale: 1.02 }, { yPercent: 8, scale: 1.1 }, 0);
+      if (img.length) tl.fromTo(img, { yPercent: 0, scale: 1.02 }, { yPercent: 8, scale: 1.1 }, 0);
       if (title) tl.to(title, { yPercent: -30, opacity: 0.2 }, 0);
     });
   });

@@ -124,10 +124,9 @@
 
     onPage('#hmLogo', wrap => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        if (!('WebGLRenderingContext' in window)) return;
         const canvas = wrap.querySelector<HTMLCanvasElement>('.hm-logo-canvas');
         const img = wrap.querySelector<HTMLImageElement>('.hm-logo-img');
-        if (!canvas || !img) return;
+        if (!('WebGLRenderingContext' in window) || !canvas || !img) { wrap.classList.add('is-static'); return; }
         const hero = wrap.closest<HTMLElement>('[data-hero]') ?? wrap;
 
         let disposed = false;
@@ -135,20 +134,16 @@
         const ac = new AbortController();
         let teardown = () => {};
 
-        // Le SVG reste masqué tant que les particules arrivent : pas de logo qui disparaît
-        // pour se reformer. S'il n'y a rien au bout de 3,5 s, le SVG revient en fondu.
+        // Le SVG est masqué dès le premier rendu (home.css, classe .js posée dans <head>) :
+        // les particules le forment sans qu'on l'ait vu avant. S'il n'y a rien au bout de
+        // 3,5 s, le SVG revient en fondu (.is-static ; home.css a aussi un repli à 4 s).
         wrap.classList.add('is-pending');
-        const giveUp = () => wrap.classList.remove('is-pending');
+        const giveUp = () => { wrap.classList.remove('is-pending'); wrap.classList.add('is-static'); };
         const pendingTimer = window.setTimeout(giveUp, 3500);
         const bornAt = performance.now();
 
         (async () => {
             try {
-                await new Promise<void>(resolve => {
-                    if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 1200 });
-                    else setTimeout(resolve, 300);
-                });
-                if (disposed) return;
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 // three@0.160.0 (npm) dans son propre fichier, chargé seulement ici ; seules les classes
                 // utilisées sont gardées au build.

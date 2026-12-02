@@ -48,6 +48,30 @@ export function secondaryPhoto(c: Site, e: HoppyEvent, orientation: 'landscape' 
   return list.find(p => fits(p) && (p.subject === 'scene' || p.subject === 'public')) || list.find(fits) || hero;
 }
 
+/**
+ * Trois photos pour l'en-tête en mosaïque (ListHero layout="mosaic") : une par événement en
+ * tournant sur la liste, jamais la photo de héros ni l'affiche, sans doublon. Formats en
+ * portrait / libre / portrait pour le décalage de la mosaïque. Légende = nom de l'événement.
+ */
+export function mosaicPhotos(c: Site, events: HoppyEvent[], n = 3): Array<{ photo: Photo; label: string }> {
+  const pool = events.filter(e => e.status !== 'cancelled' && (c.galleryPhotos(e) as Photo[]).length);
+  const want: Array<'portrait' | 'any'> = ['portrait', 'any', 'portrait'];
+  const used = new Set<string>();
+  const out: Array<{ photo: Photo; label: string }> = [];
+  for (let i = 0; out.length < n && i < n * Math.max(pool.length, 1) + n && pool.length; i++) {
+    const e = pool[i % pool.length];
+    const hero = c.heroPhoto(e) as Photo;
+    const list = (c.galleryPhotos(e) as Photo[]).filter(p => p.src !== hero.src && p.subject !== 'affiche' && !used.has(p.src));
+    const o = want[out.length % want.length];
+    const fits = (p: Photo) => o === 'any' || !p.width || !p.height || p.height > p.width;
+    const p = list.find(x => fits(x) && (x.subject === 'scene' || x.subject === 'public')) || list.find(fits) || list[0];
+    if (!p) continue;
+    used.add(p.src);
+    out.push({ photo: p, label: c.plainName(e) });
+  }
+  return out;
+}
+
 /** Première photo de scène ou de public, horizontale et non héros, parmi une liste d'événements. */
 export function firstWidePhoto(c: Site, events: HoppyEvent[]): Photo | null {
   for (const e of events) {
