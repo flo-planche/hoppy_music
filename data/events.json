@@ -599,7 +599,11 @@
         "url": "https://www.helloasso.com/associations/culture-louvres-et-alentours/evenements/hoppy-music-session-jazz",
         "state": "closed"
       },
-      "updatedAt": "2026-12-02"
+      "updatedAt": "2026-12-02",
+      "openagenda": {
+        "agenda": 3504934,
+        "uid": 64179174
+      }
     }
   ]
 }

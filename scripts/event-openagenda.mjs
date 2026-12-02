@@ -195,14 +195,16 @@ async function main() {
 
   const path = known ? `/agendas/${agenda}/events/${known}` : `/agendas/${agenda}/events/ext/${EXT_KEY}/${encodeURIComponent(event.id)}`;
   const r = await call(known ? 'POST' : 'PUT', path, token, data);
-  const uid = r.event?.uid;
+  // La réponse d'un PUT par clé externe ne contient pas toujours l'événement : relecture si besoin.
+  const uid = r.event?.uid ?? r.uid ?? (await call('GET', path, token)).event?.uid;
   if (!uid) fail('OpenAgenda : événement enregistré sans uid dans la réponse.');
 
   if (event.openagenda?.uid !== uid || String(event.openagenda?.agenda) !== agenda) {
     event.openagenda = { agenda: Number(agenda), uid };
     writeJson('events.json', db);
   }
-  const state = { 2: 'publié', 1: 'prêt à publier', 0: 'à modérer', '-1': 'refusé' }[r.event.state] ?? `état ${r.event.state}`;
+  const saved = r.event ?? (await call('GET', `/agendas/${agenda}/events/${uid}`, token)).event;
+  const state = { 2: 'publié', 1: 'prêt à publier', 0: 'à modérer', '-1': 'refusé' }[saved?.state] ?? `état ${saved?.state}`;
   console.log(`OpenAgenda : ${event.title} → uid ${uid} (lieu ${locationUid}), ${state}.`);
 }
 
