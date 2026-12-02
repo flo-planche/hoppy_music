@@ -5,6 +5,7 @@
 import { getSite } from '../../lib/data.mjs';
 import { formatHours } from '../../lib/events.mjs';
 import { venueAnchor } from '../../lib/venue.mjs';
+import { posterThumb } from '../../lib/images.mjs';
 import type { HoppyEvent } from '../../lib/types';
 
 interface Props { event: HoppyEvent }
@@ -76,7 +77,7 @@ if (e.genres?.length) facts.push({ label: 'Genres', value: e.genres.join(', ') }
     </dl>
     {poster && (
         <a class="ev-poster" href={poster.src} data-lightbox={`affiche-${e.slug}`} data-astro-prefetch="false" data-alt={poster.alt}>
-            <img src={poster.src} alt={poster.alt} width={poster.width} height={poster.height} loading="lazy" decoding="async">
+            <img src={posterThumb(poster.src)} alt={poster.alt} width={poster.width} height={poster.height} loading="lazy" decoding="async">
             <span>Voir l'affiche</span>
         </a>
     )}

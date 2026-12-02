@@ -13,7 +13,6 @@
 <script>
     import { onPage } from '../../scripts/lifecycle';
 
-    const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
     const PALETTE = ['#F0A830', '#F04854', '#CC3F7E', '#8454A0', '#3C90A8'];
 
     // Toutes les positions sont dans le repère du logo : x de -1 à 1 sur sa largeur,
@@ -151,7 +150,10 @@
                 });
                 if (disposed) return;
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                const THREE: any = await import(/* @vite-ignore */ THREE_URL);
+                // three@0.160.0 (npm) dans son propre fichier, chargé seulement ici ; seules les classes
+                // utilisées sont gardées au build.
+                const { AdditiveBlending, BufferAttribute, BufferGeometry, Color, OrthographicCamera, Points, Scene, ShaderMaterial, Vector2, Vector4, WebGLRenderer } = await import('three');
+                const THREE = { AdditiveBlending, BufferAttribute, BufferGeometry, Color, OrthographicCamera, Points, Scene, ShaderMaterial, Vector2, Vector4, WebGLRenderer };
                 await new Promise<void>((resolve, reject) => {
                     if (img.complete && img.naturalWidth) return resolve();
                     img.addEventListener('load', () => resolve(), { once: true });

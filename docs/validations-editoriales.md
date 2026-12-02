@@ -14,6 +14,9 @@ Aucune de ces informations n'a été inventée ; les champs inconnus restent vid
 | V13 | Artistes du festival 2026 : on garde les pseudos Instagram, rien de plus | Clos |
 | V12 | Mesure d'audience souhaitée (pages vues et clics) | Umami (sans cookie) branché, activé dès que l'identifiant du site est fourni (voir `docs/mesure-audience.md`) |
 
+| V11 | Page `/mentions-legales/` créée avec les seuls faits connus (association, ville, hébergeur Vercel, crédits, données) | Fournir le siège, la forme juridique et le nom du responsable de la publication pour la compléter |
+| V6 | Le JSON-LD `performer` n'est émis que si le type (groupe ou personne) est connu : seule La Malle l'a | Indiquer pour chaque artiste s'il s'agit d'un groupe ou d'une personne |
+
 ## Points ouverts
 
 | # | Priorité | Sujet | État actuel des données | Action |

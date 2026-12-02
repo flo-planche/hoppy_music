@@ -489,7 +489,7 @@
     height: 0.42em;
     margin: 0 0.5em;
     font-size: clamp(1.6rem, 4vw, 3rem);
-    background: url('/assets/images/symbole_hoppy_music.png') center / contain no-repeat;
+    background: url('/assets/images/symbole-hop-160.webp') center / contain no-repeat;
 }
 .hm-marquee-track a {
     display: inline-flex;
