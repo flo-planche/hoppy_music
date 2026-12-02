@@ -64,10 +64,10 @@ function fixtureData() {
   const { site, events, photos } = snapshotData();
   const dir = join(TMP, 'data-fixture');
   const extra = [
-    { id: 't', slug: 'test-2027', kind: 'session', publication: 'published', status: 'scheduled', edition: 9, title: 'Hoppy Music Session #9 — Test', theme: 'Test', startDate: '2027-07-10T20:00:00+02:00', endDate: '2027-07-11T00:30:00+02:00', venue: { name: 'Salle', street: '1 rue X', postalCode: '95380', city: 'Louvres', country: 'FR' }, offers: [{ label: 'Adulte', price: 8, currency: 'EUR' }], ticketing: { state: 'sold-out', url: 'https://example.org/complet' }, updatedAt: '2027-02-01' },
-    { id: 'c', slug: 'annule-2027', kind: 'session', publication: 'published', status: 'cancelled', edition: 10, title: 'Hoppy Music Session #10 — Annulée', theme: 'Annulée', startDate: '2027-03-06T19:00:00+01:00', endDate: '2027-03-06T23:00:00+01:00', venue: { name: null, street: null, postalCode: '95380', city: 'Louvres', country: 'FR' }, ticketing: { state: 'open', url: 'https://example.org/annule' }, updatedAt: '2027-02-01' },
+    { id: 't', slug: 'test-2027', kind: 'session', publication: 'published', status: 'scheduled', edition: 9, title: 'Hoppy Music Session #9 : Test', theme: 'Test', startDate: '2027-07-10T20:00:00+02:00', endDate: '2027-07-11T00:30:00+02:00', venue: { name: 'Salle', street: '1 rue X', postalCode: '95380', city: 'Louvres', country: 'FR' }, offers: [{ label: 'Adulte', price: 8, currency: 'EUR' }], ticketing: { state: 'sold-out', url: 'https://example.org/complet' }, updatedAt: '2027-02-01' },
+    { id: 'c', slug: 'annule-2027', kind: 'session', publication: 'published', status: 'cancelled', edition: 10, title: 'Hoppy Music Session #10 : Annulée', theme: 'Annulée', startDate: '2027-03-06T19:00:00+01:00', endDate: '2027-03-06T23:00:00+01:00', venue: { name: null, street: null, postalCode: '95380', city: 'Louvres', country: 'FR' }, ticketing: { state: 'open', url: 'https://example.org/annule' }, updatedAt: '2027-02-01' },
     { id: 'd', slug: 'brouillon-2027', kind: 'session', publication: 'draft', status: 'scheduled', edition: 11, title: 'Brouillon', startDate: '2027-03-06', ticketing: { state: 'not-announced' }, updatedAt: '2027-02-01' },
-    { id: 'p', slug: 'reportee-2027', kind: 'session', publication: 'published', status: 'postponed', edition: 12, title: 'Hoppy Music Session #12 — Reportée', theme: 'Reportée', startDate: '2027-03-06', venue: { name: null, street: null, postalCode: null, city: 'Louvres', country: 'FR' }, ticketing: { state: 'closed' }, updatedAt: '2027-02-01' },
+    { id: 'p', slug: 'reportee-2027', kind: 'session', publication: 'published', status: 'postponed', edition: 12, title: 'Hoppy Music Session #12 : Reportée', theme: 'Reportée', startDate: '2027-03-06', venue: { name: null, street: null, postalCode: null, city: 'Louvres', country: 'FR' }, ticketing: { state: 'closed' }, updatedAt: '2027-02-01' },
     { id: 'm', slug: '2027', kind: 'festival', publication: 'published', status: 'scheduled', edition: 3, title: 'Hoppy Music Festival 2027', shortTitle: '3ᵉ édition', startDate: '2027-09-11', endDate: '2027-09-12', venue: { name: null, street: null, postalCode: '95380', city: 'Louvres', country: 'FR' }, ticketing: { state: 'not-announced' }, updatedAt: '2027-02-01' },
   ];
   const all = [...events.filter(e => e.id !== 'festival-2027').map(e => (e.id === 'session-2026-jazz' ? { ...e, status: 'cancelled' } : e)), ...extra];
@@ -137,7 +137,7 @@ test('HM-01 / T04 — accueil au 01/12/2026 : aucun CTA ni libellé futur pour J
   const home = A.files.get('index.html');
   assert.ok(!home.includes('helloasso.com/associations/culture-louvres-et-alentours/evenements/hoppy-music-session-jazz'), 'lien de réservation Jazz encore présent');
   assert.ok(!/Prochain rendez-vous[^<]*<\/span><br>\s*<span class="hero-next-title">[^<]*Jazz/.test(home));
-  assert.ok(!home.includes('À venir — Session #4'));
+  assert.ok(!home.includes('À venir · Session #4'));
   assert.ok(text(home).includes('Agenda 2027 à venir'), 'agenda de la saison suivante annoncé sans date inventée');
   assert.ok(!text(home).includes('Festival 2027'), 'pas de festival 2027 annoncé');
   assert.ok(!home.includes('"MusicEvent"'), 'pas d’Event sur une page générale');
@@ -145,7 +145,7 @@ test('HM-01 / T04 — accueil au 01/12/2026 : aucun CTA ni libellé futur pour J
 
 test('T01 — build au 21/11/2026 16:59 : billetterie Jazz visible, garde-fou data-hide-after, offres InStock', () => {
   const home = B.files.get('index.html');
-  assert.ok(text(home).includes('Hoppy Music Session Jazz — 21 novembre 2026'));
+  assert.ok(text(home).includes('Hoppy Music Session Jazz, 21 novembre 2026'));
   assert.ok(home.includes('hoppy-music-session-jazz'));
   assert.ok(home.includes('data-hide-after="2026-11-22T00:00:00.000Z"'));
   const jazz = B.files.get('sessions/jazz-2026/index.html');
@@ -155,16 +155,16 @@ test('T01 — build au 21/11/2026 16:59 : billetterie Jazz visible, garde-fou da
   assert.equal(ld.offers.length, 2);
   assert.equal(ld.offers[0].availability, 'https://schema.org/InStock');
   assert.equal(ld.offers[0].price, 5);
-  assert.ok(B.files.get('llms.txt').includes('## Prochains rendez-vous\n\n- [Hoppy Music Session #4 — Jazz]'));
+  assert.ok(B.files.get('llms.txt').includes('## Prochains rendez-vous\n\n- [Hoppy Music Session #4 : Jazz]'));
 });
 
 test('T12 — pages de détail : nom, dates, lieu, canonical et JSON-LD dans le HTML initial', () => {
   const jazz = A.files.get('sessions/jazz-2026/index.html');
-  assert.match(jazz, /<h1 class="page-title"[^>]*>Hoppy Music <span class="session-word"[^>]*>Session<\/span>&nbsp;#4&nbsp;— Jazz<\/h1>/, 'insécables : pas de ligne qui commence par « — » ou « #4 »');
+  assert.match(jazz, /<h1 class="page-title"[^>]*>Hoppy Music <span class="session-word"[^>]*>Session<\/span>&nbsp;#4&nbsp;: Jazz<\/h1>/, 'insécables : pas de ligne qui commence par « — » ou « #4 »');
   assert.ok(text(jazz).includes('le samedi 21 novembre 2026, de 17h à 1h du matin'), 'date et horaires dans la phrase d’intro (la fiche ne la répète plus pour une archive)');
   assert.ok(text(jazz).includes('Espace Culturel Bernard-Dague, 4 rue du 8 Mai 1945, 95380 Louvres'));
   assert.equal(canonical(jazz), `${BASE}/sessions/jazz-2026/`);
-  assert.ok(jazz.includes('<title>Hoppy Music Session Jazz 2026 à Louvres – 21 novembre</title>'));
+  assert.ok(jazz.includes('<title>Hoppy Music Session Jazz 2026 à Louvres, 21 novembre</title>'));
   const ev = ldNodes(jazz).find(n => n['@type'] === 'MusicEvent');
   assert.equal(ev.startDate, '2026-11-21T17:00:00+01:00');
   assert.equal(ev.endDate, '2026-11-22T01:00:00+01:00');
@@ -193,12 +193,12 @@ test('T17 — futur événement complet : JSON-LD SoldOut, « Complet », pas de
 
 test('T07 — événement annulé : statut visible, pas de lien de vente, JSON-LD EventCancelled', () => {
   const page = C.files.get('sessions/annule-2027/index.html');
-  assert.ok(text(page).includes('Annulée — Session #10'));
+  assert.ok(text(page).includes('Annulée · Session #10'));
   assert.ok(!page.includes('https://example.org/annule'));
   const ev = ldNodes(page).find(n => n['@type'] === 'MusicEvent');
   assert.equal(ev.eventStatus, 'https://schema.org/EventCancelled');
   assert.equal(ev.offers, undefined);
-  assert.ok(!text(C.files.get('index.html')).includes('Session Annulée —'), 'pas présenté comme prochain rendez-vous');
+  assert.ok(!text(C.files.get('index.html')).includes('Session Annulée,'), 'pas présenté comme prochain rendez-vous');
 });
 
 test('T11 — brouillon absent des pages, listes et sitemap', () => {
@@ -391,7 +391,7 @@ test('T02 / T03 — Jazz à 17h00 puis à 00h30 : en cours partout, pas d’arch
   for (const [label, X] of [['17h00', E], ['00h30', F]]) {
     const home = text(X.files.get('index.html'));
     assert.ok(home.includes('En ce moment'), `${label} : accueil sans « En ce moment »`);
-    assert.ok(home.includes('Hoppy Music Session Jazz — 21 novembre 2026'), label);
+    assert.ok(home.includes('Hoppy Music Session Jazz, 21 novembre 2026'), label);
     const jazz = X.files.get('sessions/jazz-2026/index.html');
     assert.ok(text(jazz).includes('En cours'), `${label} : page Jazz sans « En cours »`);
     assert.ok(!/s(’|'|&#39;)est tenue/.test(jazz), `${label} : Jazz déjà présentée au passé`);
@@ -399,7 +399,7 @@ test('T02 / T03 — Jazz à 17h00 puis à 00h30 : en cours partout, pas d’arch
     assert.match(jazz, /<a href="[^"]*hoppy-music-session-jazz[^"]*"[^>]*data-hide-after="2026-11-22T00:00:00.000Z"/);
     const ev = ldNodes(jazz).find(n => n['@type'] === 'MusicEvent');
     assert.equal(ev.eventStatus, 'https://schema.org/EventScheduled');
-    assert.ok(X.files.get('llms.txt').includes('## Prochains rendez-vous\n\n- [Hoppy Music Session #4 — Jazz]'), label);
+    assert.ok(X.files.get('llms.txt').includes('## Prochains rendez-vous\n\n- [Hoppy Music Session #4 : Jazz]'), label);
     assert.ok(!archivesOf(X.files.get('agenda/index.html')).includes('/sessions/jazz-2026/'), `${label} : Jazz déjà dans les archives`);
   }
 });

@@ -472,20 +472,11 @@
 /* Défilement seulement avec JS ; sinon liste statique. */
 .js .hm-marquee-track { flex-wrap: nowrap; width: max-content; padding: 0; animation: hm-marquee 70s linear infinite; }
 .js .hm-marquee-track .hm-dup { display: flex; }
-.js .hm-marquee-track a, .js .hm-marquee-track li::after { font-size: clamp(2.4rem, 7.4vw, 7.6rem); }
+.js .hm-marquee-track :is(a, span) { font-size: clamp(2.4rem, 7.4vw, 7.6rem); }
 .js .hm-marquee-row--rev .hm-marquee-track { animation-direction: reverse; animation-duration: 85s; }
-.hm-marquee:hover .hm-marquee-track,
-.hm-marquee:focus-within .hm-marquee-track { animation-play-state: paused; }
-.hm-marquee-track li { display: flex; align-items: center; }
-.hm-marquee-track li::after {
-    content: '';
-    width: 0.42em;
-    height: 0.42em;
-    margin: 0 0.5em;
-    font-size: clamp(1.6rem, 4vw, 3rem);
-    background: url('/assets/images/symbole-hop-160.webp') center / contain no-repeat;
-}
-.hm-marquee-track a {
+.hm-marquee-track li { display: flex; align-items: center; padding-right: 1em; font-size: clamp(1.6rem, 4vw, 3rem); }
+.js .hm-marquee-track li { font-size: clamp(2.4rem, 7.4vw, 7.6rem); }
+.hm-marquee-track :is(a, span) {
     display: inline-flex;
     align-items: baseline;
     gap: 0.5em;
@@ -500,16 +491,8 @@
     letter-spacing: -0.01em;
     transition: color 0.3s ease;
 }
-.hm-marquee-row--rev .hm-marquee-track a { color: var(--color-text-secondary); }
-.hm-marquee-track a:hover { color: var(--color-text); }
-.hm-marquee-track small {
-    font-family: var(--font-body);
-    font-weight: 400;
-    font-size: 14px;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--color-text-secondary);
-}
+.hm-marquee-row--rev .hm-marquee-track :is(a, span) { color: var(--color-text-secondary); }
+.hm-marquee-track a:hover { color: var(--color-accent, var(--color-text)); }
 @keyframes hm-marquee { to { transform: translateX(-50%); } }
 
 /* --- Visages -------------------------------------------------------------- */
@@ -703,7 +686,7 @@
 @media (prefers-reduced-motion: reduce) {
     .js .hm-marquee-track { animation: none; flex-wrap: wrap; width: auto; padding: 0 var(--hm-gutter); }
     .js .hm-marquee-track .hm-dup { display: none; }
-    .js .hm-marquee-track a, .js .hm-marquee-track li::after { font-size: clamp(1.6rem, 4vw, 3rem); }
+    .js .hm-marquee-track li, .js .hm-marquee-track :is(a, span) { font-size: clamp(1.6rem, 4vw, 3rem); }
     .hm-roll > span, .hm-btn, .hm-btn::before, .hm-face img { transition: none; }
 }
 
@@ -772,8 +755,8 @@
     .hm-contact { min-height: 80svh; }
 }
 
-/* Clavier : le bandeau s'arrête à sa position de départ, et la rangée défile jusqu'au lien
-   qui a le focus (les copies aria-hidden ne sont jamais atteintes). */
-.js .hm-marquee:focus-within .hm-marquee-track { animation: none; }
+/* Clavier seulement (:focus-visible, pas le clic souris) : le bandeau s'arrête à sa position de
+   départ et la rangée défile jusqu'au lien qui a le focus (les copies aria-hidden ne sont jamais atteintes). */
+.js .hm-marquee:has(:focus-visible) .hm-marquee-track { animation: none; }
 .hm-marquee-row { scrollbar-width: none; }
 .hm-marquee-row::-webkit-scrollbar { display: none; }

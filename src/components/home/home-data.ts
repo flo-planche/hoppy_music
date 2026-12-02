@@ -56,17 +56,21 @@ export function homeData() {
   const dated = c.lists.published().filter((e: HoppyEvent) => e.startDate);
   const firstYear: number | undefined = dated.length ? c.year(dated[0]) : undefined;
 
-  // --- Bandeau des artistes passés (noms en clair seulement, pas les comptes Instagram) ---
+  // --- Bandeau des artistes passés : nom de scène, lien vers son Instagram s'il est connu ---
+  // (un @compte sans nom n'est pas affiché ; le compte peut venir d'une autre édition).
   const artists = (() => {
-    const seen = new Set<string>();
-    const out: Array<{ name: string; where: string; href: string }> = [];
+    const seen = new Map<string, { name: string; instagram: string | null }>();
+    const out: Array<{ name: string; instagram: string | null }> = [];
     for (const e of c.lists.past() as HoppyEvent[]) {
       if (e.status === 'cancelled') continue;
       for (const p of e.performers || []) {
         const key = p.name.trim().toLowerCase();
-        if (p.name.startsWith('@') || seen.has(key)) continue;
-        seen.add(key);
-        out.push({ name: p.name, where: shortName(e), href: c.path(e) });
+        if (p.name.startsWith('@')) continue;
+        const known = seen.get(key);
+        if (known) { known.instagram ||= p.instagram || null; continue; }
+        const a = { name: p.name, instagram: p.instagram || null };
+        seen.set(key, a);
+        out.push(a);
       }
     }
     return out;

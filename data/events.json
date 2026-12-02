@@ -122,8 +122,8 @@
       "publication": "published",
       "status": "scheduled",
       "edition": 1,
-      "title": "Hoppy Music Session #1 — La Malle + Ariel Weiss",
-      "seoTitle": "Session La Malle + Ariel Weiss à Écouen (2025) – Hoppy Music",
+      "title": "Hoppy Music Session #1 : La Malle + Ariel Weiss",
+      "seoTitle": "Session La Malle + Ariel Weiss à Écouen (2025) | Hoppy Music",
       "shortTitle": "La Malle + Ariel Weiss",
       "theme": "La Malle + Ariel Weiss",
       "anchor": "session-1",
@@ -202,8 +202,8 @@
       "publication": "published",
       "status": "scheduled",
       "edition": 2,
-      "title": "Hoppy Music Session #2 — Warm up & nuit électronique",
-      "seoTitle": "Session électro à la Brasserie d'Orville, Louvres – Hoppy Music",
+      "title": "Hoppy Music Session #2 : Warm up & nuit électronique",
+      "seoTitle": "Session électro à la Brasserie d'Orville, Louvres | Hoppy Music",
       "shortTitle": "Warm up & nuit électronique",
       "theme": "Nuit électronique",
       "anchor": "session-2",
@@ -278,7 +278,7 @@
       "publication": "published",
       "status": "scheduled",
       "edition": 3,
-      "title": "Hoppy Music Session #3 — Édition Roller",
+      "title": "Hoppy Music Session #3 : Édition Roller",
       "shortTitle": "Édition Roller",
       "theme": "Roller",
       "anchor": "session-3",
@@ -302,24 +302,24 @@
         {
           "name": "Jayp",
           "style": "Pop",
-          "slot": "17h–20h"
+          "slot": "17h-20h"
         },
         {
           "name": "Novy Collectif",
           "style": "Afrobeat",
-          "slot": "20h–22h",
+          "slot": "20h-22h",
           "type": "MusicGroup"
         },
         {
           "name": "Meloww",
           "style": "Électro",
-          "slot": "22h–23h30",
+          "slot": "22h-23h30",
           "type": "Person"
         },
         {
           "name": "Isocells",
           "style": "UK garage / breaks",
-          "slot": "23h30–1h",
+          "slot": "23h30-1h",
           "type": "Person"
         }
       ],
@@ -410,7 +410,7 @@
       "status": "scheduled",
       "edition": 2,
       "title": "Hoppy Music Festival 2026",
-      "seoTitle": "Hoppy Music Festival 2026 à Louvres – 12 septembre",
+      "seoTitle": "Hoppy Music Festival 2026 à Louvres, 12 septembre",
       "shortTitle": "2ᵉ édition",
       "startDate": "2026-09-12T15:00:00+02:00",
       "venue": {
@@ -468,6 +468,7 @@
         }
       ],
       "description": "Une journée de musique à Louvres avec des artistes locaux, des bières artisanales, des foodtrucks, un village d'artisans et d'associations, et des animations pour toute la famille.",
+      "cardText": "7 artistes : A Lady, Marcelle Julien, AJIL, KOMLILY, Ember Drive, Benjamin Landry, Randomprogression. Bières de la Brasserie d'Orville, foodtrucks, village d'artisans et d'associations, son et lumière par Photonkaustic.",
       "priceText": "Entrée gratuite jusqu'à 18h, puis 5 €",
       "pastNote": "Merci à toutes celles et ceux qui ont fait vivre cette 2ᵉ édition : artistes, artisans, bénévoles et public.",
       "onsite": [
@@ -521,12 +522,12 @@
       "publication": "published",
       "status": "scheduled",
       "edition": 4,
-      "title": "Hoppy Music Session #4 — Jazz",
+      "title": "Hoppy Music Session #4 : Jazz",
       "shortTitle": "Session Jazz",
       "theme": "Jazz",
       "cardText": "Quatre concerts, un DJ entre les sets, un foodtruck et des bières artisanales.",
       "description": "Une soirée jazz à l'Espace Culturel Bernard-Dague de Louvres, avec Guillaume Viollet, Platband, Tony Bird & Friends et Yepa Quartet, et Random DJ Crew aux platines entre les concerts. Entrée et sortie libres toute la soirée, entre les concerts, le foodtruck et les bières artisanales.",
-      "seoTitle": "Hoppy Music Session Jazz 2026 à Louvres – 21 novembre",
+      "seoTitle": "Hoppy Music Session Jazz 2026 à Louvres, 21 novembre",
       "anchor": "jazz",
       "startDate": "2026-11-21T17:00:00+01:00",
       "endDate": "2026-11-22T01:00:00+01:00",

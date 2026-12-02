@@ -44,7 +44,7 @@ if (kind === 'session') {
   if (!theme || theme === true) fail('Une Session a besoin d\'un thème : --theme "Électro".');
   id = `session-${year}-${slugify(theme)}`;
   slug = args.slug || `${slugify(theme)}-${year}`;
-  title = `Hoppy Music Session #${edition} — ${theme}`;
+  title = `Hoppy Music Session #${edition} : ${theme}`;
   shortTitle = `Session ${theme}`;
 } else {
   id = `festival-${year}`;

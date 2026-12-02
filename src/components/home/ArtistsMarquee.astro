@@ -1,7 +1,7 @@
 ---
 // Bandeau des artistes passés (data/events.json, éditions tenues). Deux lignes à contre-sens,
-// vitesse liée au défilement (src/components/home/home-motion.ts), arrêt au survol
-// et au focus ; liste statique avec « réduire les animations ».
+// vitesse liée au défilement et ralentie au survol (src/components/home/home-motion.ts) ;
+// le nom mène à l'Instagram de l'artiste quand il est connu. Liste statique avec « réduire les animations ».
 import type { HomeData } from './home-data';
 
 interface Props { d: HomeData }
@@ -17,8 +17,12 @@ const rows = artists.length > 8 ? [artists.slice(0, half), artists.slice(half)] 
         {rows.map((row, r) => (
             <div class:list={['hm-marquee-row', { 'hm-marquee-row--rev': r % 2 === 1 }]}>
                 <ul class="hm-marquee-track">
-                    {row.map(a => <li><a href={a.href}>{a.name}<small>{a.where}</small></a></li>)}
-                    {row.map(a => <li aria-hidden="true" class="hm-dup"><a href={a.href} tabindex="-1">{a.name}<small>{a.where}</small></a></li>)}
+                    {row.map(a => <li>{a.instagram
+                        ? <a href={a.instagram} target="_blank" rel="noopener" aria-label={`${a.name} sur Instagram (nouvel onglet)`}>{a.name}</a>
+                        : <span>{a.name}</span>}</li>)}
+                    {row.map(a => <li aria-hidden="true" class="hm-dup">{a.instagram
+                        ? <a href={a.instagram} target="_blank" rel="noopener" tabindex="-1">{a.name}</a>
+                        : <span>{a.name}</span>}</li>)}
                 </ul>
             </div>
         ))}

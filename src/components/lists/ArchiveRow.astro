@@ -32,7 +32,7 @@ const cancelled = e.status === 'cancelled' || e.status === 'postponed';
     <div class="ar-body">
         <p class="ar-kicker"><span class:list={['badge', { 'badge--muted': !cancelled }]}>{statusWord(c, e)}</span> <span>{seriesLabel(e)}</span></p>
         <H class="ar-title">{page ? <a href={page} set:html={c.titleHtml(e)} /> : <span set:html={c.titleHtml(e)} />}</H>
-        <p class="ar-meta">{c.dateText(e)}{hours && ` — ${hours}`}</p>
+        <p class="ar-meta">{c.dateText(e)}{hours && `, ${hours}`}</p>
         {e.venue && <p class="ar-meta ar-place">{c.placeShort(e)}</p>}
     </div>
 </li>

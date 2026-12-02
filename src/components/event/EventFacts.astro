@@ -23,7 +23,7 @@ const text = (k: string) => (typeof info[k] === 'string' ? (info[k] as string) :
 
 type Fact = { label: string; value: string; link?: { href: string; text: string; sr?: string; external?: boolean; hideAfter?: string } };
 const facts: Fact[] = [];
-if (!past) facts.push({ label: 'Date', value: `${c.dateText(e)}${hours ? ' — ' + hours : ''}${c.nightEnd(e) ? ' (fin dans la nuit)' : ''}` });
+if (!past) facts.push({ label: 'Date', value: `${c.dateText(e)}${hours ? ', ' + hours : ''}${c.nightEnd(e) ? ' (fin dans la nuit)' : ''}` });
 if (e.venue) {
   const v = e.venue;
   const query = [v.name, v.street, v.postalCode, v.city].filter(Boolean).join(', ');
