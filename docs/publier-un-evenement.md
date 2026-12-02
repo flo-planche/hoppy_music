@@ -118,6 +118,8 @@ OPENAGENDA_SECRET_KEY=oa_sk_… OPENAGENDA_AGENDA_UID=12345678 npm run event:ope
 ```
 Sous PowerShell : `$env:OPENAGENDA_SECRET_KEY='oa_sk_…'; $env:OPENAGENDA_AGENDA_UID='12345678'; npm run event:openagenda -- session-2027-electro --send`.
 
+Festival 2026 : ne pas l'envoyer, la fiche « Hoppy Music Festival » créée à la main sur OpenAgenda est conservée (décision du 02/12/2026).
+
 Plus simple : un fichier `.env.local` à la racine du projet (exclu de Git, jamais publié) contenant les deux lignes `OPENAGENDA_SECRET_KEY=oa_sk_…` et `OPENAGENDA_AGENDA_UID=12345678`. Le script le lit seul : `npm run event:openagenda -- session-2027-electro --send`.
 
 Le script crée ou met à jour le lieu puis l'événement (identifiant externe `hoppymusic/<id>` : relancer après une modification met à jour la fiche, sans doublon) et note l'uid obtenu dans `data/events.json` (`"openagenda": { "agenda": …, "uid": … }`) : à commiter. Textes repris d'`events.json` (titre, `cardText`, description, programmation, tarifs, infos pratiques), photo de hero en URL absolue, lien vers la page du site (`canonicalUrl`), lien HelloAsso quand la billetterie est ouverte. Un report, une annulation ou un « complet » se propage en relançant la commande après la mise à jour d'`events.json`.
