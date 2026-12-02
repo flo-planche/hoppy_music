@@ -1,5 +1,5 @@
 {
-  "$comment": "Source de vérité unique des événements Hoppy Music. Après toute modification : node scripts/generate.mjs puis node --test. Voir docs/publier-un-evenement.md. Ne jamais saisir une donnée non validée par l'association (voir docs/validations-editoriales.md).",
+  "$comment": "Source de vérité unique des événements Hoppy Music. Ajouter un événement : npm run event:new, puis npm run event:photos et npm run event:check. Voir docs/publier-un-evenement.md. Ne jamais saisir une donnée non validée par l'association (voir docs/validations-editoriales.md).",
   "events": [
     {
       "id": "festival-2024",
@@ -450,7 +450,7 @@
       ],
       "description": "Une journée de musique à Louvres avec des artistes locaux, des bières artisanales, des foodtrucks, un village d'artisans et d'associations, et des animations pour toute la famille.",
       "priceText": "Entrée gratuite jusqu'à 18h, puis 5 €",
-      "pastNote": "Merci à toutes celles et ceux qui ont fait vivre cette 2ᵉ édition : artistes, artisans, bénévoles et public. Rendez-vous en 2027 pour la 3ᵉ !",
+      "pastNote": "Merci à toutes celles et ceux qui ont fait vivre cette 2ᵉ édition : artistes, artisans, bénévoles et public.",
       "onsite": [
         {
           "label": "Foodtrucks",

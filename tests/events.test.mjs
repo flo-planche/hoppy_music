@@ -6,8 +6,10 @@ import {
   formatHours, parisOffsetMinutes, upcomingEvents, pastEvents, unannouncedEvents, hasPage,
 } from '../src/lib/events.mjs';
 import { loadData } from '../src/lib/data.mjs';
+import { snapshotData } from './snapshot.mjs';
 
-const { events } = loadData();
+// Données figées au 01/12/2026 (événements ajoutés ensuite exclus, voir tests/snapshot.mjs).
+const { events } = snapshotData();
 const jazz = events.find(e => e.id === 'session-2026-jazz');
 const at = iso => Date.parse(iso);
 
@@ -67,7 +69,7 @@ test('T06 — aucun événement futur confirmé au 01/12/2026 ; rien d’annonc�
 
 test('Saison attendue : année en cours jusqu’en août, suivante dès septembre (Paris)', async () => {
   const { ctx } = await import('../src/lib/context.mjs');
-  const { site, photos } = loadData();
+  const { site, photos } = snapshotData();
   const season = iso => ctx(site, events, at(iso), photos).season;
   assert.equal(season('2026-12-01T12:00:00+01:00'), 2027);
   assert.equal(season('2027-03-01T12:00:00+01:00'), 2027);
@@ -113,7 +115,7 @@ test('T11 — brouillon : exclu des listes publiques', () => {
 });
 
 test('Données réelles valides', () => {
-  assert.deepEqual(validateEvents(events), []);
+  assert.deepEqual(validateEvents(loadData().events), []);
 });
 
 test('Empreinte des états (scripts/state-hash.mjs) : change quand Jazz se termine, stable sinon', async () => {

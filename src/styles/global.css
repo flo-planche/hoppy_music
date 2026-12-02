@@ -177,7 +177,7 @@ h1, h2, h3, h4, h5, h6 {
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     column-gap: var(--space-xl);
-    padding: 22px var(--space-2xl);
+    padding: 18px var(--space-2xl);
     background: transparent;
     transition:
         padding 0.5s var(--ease-attack),
@@ -197,7 +197,6 @@ h1, h2, h3, h4, h5, h6 {
     transition: opacity 0.35s ease;
 }
 .nav.scrolled {
-    padding-block: 12px;
     background-color: var(--color-bg);
     border-bottom-color: var(--color-border);
 }
@@ -232,8 +231,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 /* Accueil, en haut : le grand logo du hero suffit ; celui de la barre arrive au défilement. */
 .nav[data-transparent]:not(.scrolled) .nav-center[aria-current='page'] .nav-word { opacity: 0; transform: translateX(-8px); }
-.nav.scrolled .nav-word { height: 30px; }
-.nav.scrolled img.nav-logo { width: 38px; height: 38px; }
+/* Même hauteur et mêmes tailles en haut de page et après défilement : les pages sans photo
+   plein écran démarrent « défilées », la barre ne doit pas changer de taille d'une page à l'autre. */
 
 /* Rubriques. */
 .nav-left {
@@ -313,21 +312,18 @@ h1, h2, h3, h4, h5, h6 {
    balance depuis la tige au survol. Le décalage suit le padding haut de la barre. */
 @media (min-width: 1025px) {
     .nav.is-away:not(:focus-within) { transform: translateY(-100%); }
-    .nav { --nav-pt: 22px; }
-    .nav.scrolled { --nav-pt: 12px; }
-    .nav-center { padding-left: 100px; }
+    .nav { --nav-pt: 18px; }
+    .nav-center { padding-left: 96px; }
     .nav-center img.nav-logo,
     .nav.scrolled img.nav-logo {
         position: absolute;
         left: 0;
         top: calc(-1 * var(--nav-pt) - 10px);
-        width: 92px;
-        height: 92px;
+        width: 86px;
+        height: 86px;
         transform-origin: 50% 0;
-        transition: transform 0.9s var(--ease-attack), top 0.5s var(--ease-attack), width 0.5s var(--ease-attack), height 0.5s var(--ease-attack);
+        transition: transform 0.9s var(--ease-attack);
     }
-    .nav.scrolled img.nav-logo { width: 70px; height: 70px; }
-    .nav.scrolled .nav-center { padding-left: 80px; }
     .nav-center:hover img.nav-logo { transform: rotate(7deg); }
 }
 @media (min-width: 1025px) and (max-width: 1240px) {

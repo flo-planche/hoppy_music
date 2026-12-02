@@ -3,6 +3,32 @@
 Toutes les informations d'événement vivent dans **un seul fichier** : `data/events.json` (photos : `data/photos.json`, images dans `public/assets/images/events/<dossier>/`).
 L'accueil, les pages `/sessions/…` et `/festival/…`, l'agenda, la FAQ, le JSON-LD, le sitemap et `llms.txt` sont **construits** depuis ces fichiers par Astro (`npm run build`). Ne jamais recopier une date, un tarif ou un horaire à la main dans une page (`src/pages/`).
 
+## Ajouter un événement (procédure complète)
+
+Trois commandes font le travail mécanique ; le contrôle final liste tout ce qui manque.
+
+1. **Créer le brouillon** :
+   ```
+   npm run event:new -- --kind session --theme "Électro" --date 2027-03-06 --start 19:00 --end 01:00 --venue "Gymnase Jean Colignon"
+   npm run event:new -- --kind festival --date 2027-09-11 --start 15:00 --end 02:00 --venue "…" --city Louvres
+   npm run event:new -- --kind festival --year 2027        (festival annoncé, sans date ni page)
+   ```
+   Calcule l'id, l'adresse de la page, le numéro d'édition, le titre et le décalage horaire de Paris (été/hiver). Une heure de fin plus petite que l'heure de début tombe le lendemain. Un lieu déjà utilisé est recopié avec son adresse ; un nouveau lieu demande `--city` (et si possible `--street`, `--postal`). L'événement est créé en `draft` : invisible sur le site. `--dry` affiche sans rien écrire.
+2. **Compléter `data/events.json`** : `description`, `cardText`, `performers` (avec `style`), `genres`, `priceText` et `offers`, `practicalInfo`, `onsite`, `ticketing`. Rien qui ne vienne d'une source validée par l'association.
+3. **Photos et affiche** :
+   ```
+   npm run event:photos -- session-2027-electro "C:/chemin/photos de la soirée" --poster "C:/chemin/affiche.jpg"
+   ```
+   Redimensionne (1600 px et 800 px, vignette 400 px pour l'affiche), range les fichiers et les déclare dans `data/photos.json`. Reste à écrire pour chaque photo `alt`, `subject`, `performer` si un artiste est dessus, choisir **une** `heroCandidate` horizontale, et retirer le champ `source`.
+4. **Contrôler** : `npm run event:check -- session-2027-electro`. Les ✖ bloquent le build ; les – sont des oublis possibles (billetterie, adresse, photo de hero, texte au futur sur une archive…). Puis passer `"publication": "published"`.
+5. **Publier** : `npm run build && npm test`, commit, push (ou PR). Rien d'autre à modifier : accueil, agenda, page Sessions/Festival, page de l'événement, Infos pratiques (lieux, FAQ, tarifs), Qui sommes-nous (frise), sitemap, `llms.txt` et JSON-LD se mettent à jour seuls. Quand une date est publiée, « Agenda 2027 à venir » laisse automatiquement place au prochain rendez-vous.
+
+**Après la soirée** : ajouter les photos (étape 3), réécrire `description` et `cardText` au passé, ajouter `pastNote` si souhaité (sans promettre de date non annoncée), passer `ticketing.state` à `closed`. `npm run event:check` signale les formules au futur restées sur une archive.
+
+**Photos choisies à la main** (diaporama de l'accueil, mur « Ceux qui font Hoppy Music », bande du pied de page) : dans `data/site.json`, rubrique `curation`. `npm run event:check` vérifie que chaque photo citée existe et rappelle quand la dernière soirée n'y figure pas.
+
+**Tests** : ils décrivent le site à des dates figées de 2026 et travaillent sur les données telles qu'au 01/12/2026 (`tests/snapshot.mjs`). Ajouter un événement ne les casse pas.
+
 ## Cycle de publication
 
 1. Modifier `data/events.json` (voir les champs ci-dessous) et, si besoin, `data/photos.json`.
