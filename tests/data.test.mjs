@@ -25,7 +25,7 @@ test('Faits sourcés fusionnés (seo-geo-strategy §5)', () => {
   assert.equal(s1.isAccessibleForFree, true);
   assert.equal(byId('session-2026-roller').endDate, '2026-05-24T02:00:00+02:00');
   assert.equal(byId('session-2026-roller').practicalInfo.rules.length, 4);
-  assert.deepEqual(byId('session-2026-jazz').performers.map(p => p.name), ['Guillaume & Jonathan', 'Plat Band', 'Random DJ Crew', 'Tony Bird & Friends', 'Yep4']);
+  assert.deepEqual(byId('session-2026-jazz').performers.map(p => p.name), ['Guillaume Viollet', 'Platband', 'Tony Bird & Friends', 'Yepa Quartet', 'Random DJ Crew']);
   const fest = byId('festival-2026');
   assert.ok(fest.performers.every(p => p.instagram && !p.name.startsWith('@')), 'festival 2026 : noms de scène + lien Instagram (validé le 02/12/2026)');
   assert.ok(!fest.isAccessibleForFree, 'gratuité partielle : jamais isAccessibleForFree');
