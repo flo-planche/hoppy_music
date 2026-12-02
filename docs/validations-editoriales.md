@@ -13,7 +13,6 @@ Aucune de ces informations n'a été inventée ; les champs inconnus restent vid
 | V4 | Le 4 et le 6 rue du 8 Mai 1945 sont **deux lieux différents** | Données déjà séparées (Espace Culturel Bernard-Dague au 4, Gymnase Jean Colignon au 6). Le nom du lieu du festival 2026 reste à fournir |
 | V13 | Artistes du festival 2026 : on garde les pseudos Instagram, rien de plus | Clos |
 | V12 | Mesure d'audience souhaitée (pages vues et clics) | Umami (sans cookie) branché, activé dès que l'identifiant du site est fourni (voir `docs/mesure-audience.md`) |
-
 | V11 | Page `/mentions-legales/` créée avec les seuls faits connus (association, ville, hébergeur Vercel, crédits, données) | Fournir le siège, la forme juridique et le nom du responsable de la publication pour la compléter |
 | V6 | Le JSON-LD `performer` n'est émis que si le type (groupe ou personne) est connu : seule La Malle l'a | Indiquer pour chaque artiste s'il s'agit d'un groupe ou d'une personne |
 
