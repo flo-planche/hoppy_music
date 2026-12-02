@@ -14,7 +14,8 @@
     "state-hash": "node scripts/state-hash.mjs",
     "event:new": "node scripts/event-new.mjs",
     "event:photos": "node scripts/event-photos.mjs",
-    "event:check": "node scripts/event-check.mjs"
+    "event:check": "node scripts/event-check.mjs",
+    "event:openagenda": "node scripts/event-openagenda.mjs"
   },
   "dependencies": {
     "@fontsource/permanent-marker": "5.3.0",

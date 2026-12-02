@@ -1,6 +1,6 @@
 # Fiche de diffusion d'un événement (modèle)
 
-À remplir depuis `data/events.json` et à transmettre aux relais : Ville de Louvres, agendas du territoire (Agenda Culturel 95, OpenAgenda Île-de-France), Grand Roissy Tourisme si pertinent, HelloAsso, presse locale, partenaires. Ne rien publier à leur place sans accès ni accord.
+À remplir depuis `data/events.json` et à transmettre aux relais : Ville de Louvres, agendas du territoire, Grand Roissy Tourisme si pertinent, HelloAsso, presse locale, partenaires. Ne rien publier à leur place sans accès ni accord. Les agendas sur OpenAgenda (Louvres, Roissy Pays de France, communes voisines, Île-de-France) se remplissent avec `npm run event:openagenda` : liste et méthode dans `docs/publier-un-evenement.md`, « Agendas extérieurs ».
 
 - **Nom** : Hoppy Music Session #N — Thème / Hoppy Music Festival AAAA
 - **Organisateur** : association Culture Louvres et Alentours (Louvres, 95380)
