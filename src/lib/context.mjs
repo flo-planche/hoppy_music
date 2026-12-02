@@ -21,7 +21,7 @@ export function ctx(site, events, now, photoManifest = {}) {
     ? `Hoppy Music <span class="session-word">Session</span> ${esc(theme(e))}`
     : `Hoppy Music Festival ${esc(year(e))}`);
   // Insécable avant le tiret et dans « #3 » : jamais de ligne qui commence par « — » ni de numéro orphelin.
-  const titleHtml = e => esc(e.title).replace(' — ', '&nbsp;— ').replace(/ #(\d)/g, '&nbsp;#$1').replace('Hoppy Music Session', 'Hoppy Music <span class="session-word">Session</span>');
+  const titleHtml = e => esc(e.title).replace(' : ', '&nbsp;: ').replace(/ #(\d)/g, '&nbsp;#$1').replace('Hoppy Music Session', 'Hoppy Music <span class="session-word">Session</span>');
   const linkLabel = e => (e.kind === 'session' ? `Découvrir la Session ${theme(e)} ${year(e)}` : `Découvrir l'édition ${year(e)}`);
 
   // --- Photos ----------------------------------------------------------------
@@ -78,7 +78,7 @@ export function ctx(site, events, now, photoManifest = {}) {
   const nightEnd = e => Boolean(e.endDate && hasTime(e.endDate) && endsNextDay(e) && parisParts(toInstant(e.endDate)).h < 6);
   const dateLine = e => {
     const hours = formatHours(e);
-    return dateText(e) + (hours ? ` — ${hours}` : '');
+    return dateText(e) + (hours ? `, ${hours}` : '');
   };
 
   // --- États ---------------------------------------------------------------------
@@ -93,11 +93,11 @@ export function ctx(site, events, now, photoManifest = {}) {
 
   const statusLabel = e => {
     const base = e.kind === 'session'
-      ? `Session #${e.edition}${e.badge ? ' — ' + e.badge : ''}`
-      : `Festival — ${e.shortTitle}`;
+      ? `Session #${e.edition}${e.badge ? ' · ' + e.badge : ''}`
+      : `Festival · ${e.shortTitle}`;
     const prefix = statusPrefix(e);
     const fixed = e.kind === 'festival' && prefix === 'Annulée' ? 'Annulé' : e.kind === 'festival' && prefix === 'Reportée' ? 'Reporté' : prefix;
-    return fixed ? `${fixed} — ${base}` : base;
+    return fixed ? `${fixed} · ${base}` : base;
   };
 
   const leadParagraph = e => {
@@ -131,7 +131,7 @@ export function ctx(site, events, now, photoManifest = {}) {
       case 'sold-out': return 'Complet';
       case 'closed': return 'Billetterie fermée';
       case 'cancelled': return e.ticketing?.cancellationInfo || 'Événement annulé';
-      case 'postponed': return e.ticketing?.postponementInfo || 'Événement reporté — billetterie suspendue';
+      case 'postponed': return e.ticketing?.postponementInfo || 'Événement reporté, billetterie suspendue';
       case 'none': return 'Événement terminé';
       default: return 'Billetterie non ouverte pour le moment';
     }

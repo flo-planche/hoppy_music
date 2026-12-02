@@ -30,7 +30,7 @@ export function heroDate(e: HoppyEvent) {
   const start = startInstant(e) as number;
   const multi = e.endDate && !hasTime(e.endDate) && e.endDate !== e.startDate;
   const end = multi ? (toInstant(e.endDate) as number) : null;
-  const day = fmt({ day: 'numeric' }, start) + (end ? `–${fmt({ day: 'numeric' }, end)}` : '');
+  const day = fmt({ day: 'numeric' }, start) + (end ? `-${fmt({ day: 'numeric' }, end)}` : '');
   const month = fmt({ month: 'long' }, end ?? start);
   return {
     iso: e.startDate.slice(0, 10),

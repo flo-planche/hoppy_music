@@ -31,7 +31,7 @@ const year = announced ? String(c.year(announced)) : '';
                 <p class="hm-next-big" aria-hidden="true" data-reveal="pop">
                     <span>{nb.day}</span><span class="hm-next-month">{nb.month}</span>
                 </p>
-                <p class="hm-next-title">{c.plainName(next)} — {formatDateShort(next)}</p>
+                <p class="hm-next-title">{c.plainName(next)}, {formatDateShort(next)}</p>
                 <ul class="hm-facts">
                     <li>{c.dateLine(next)}</li>
                     {next.venue && <li>{c.venueLine(next)}</li>}
@@ -53,7 +53,7 @@ const year = announced ? String(c.year(announced)) : '';
                 {announced ? (
                     <Fragment>
                         <p class="hm-next-big hm-next-big--year" aria-hidden="true"><span data-roll={year}>{year}</span></p>
-                        <p class="hm-next-title">{announced.title} — date à venir</p>
+                        <p class="hm-next-title">{announced.title}, date à venir</p>
                         {announced.description && <p class="hm-next-desc">{announced.description}</p>}
                     </Fragment>
                 ) : (

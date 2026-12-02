@@ -190,21 +190,30 @@ onPage('.home-main', root => {
       ac.signal.addEventListener('abort', () => { el.textContent = value; el.classList.remove('is-rolled'); });
     });
 
-    // Bandeau d'artistes : vitesse et sens suivent le défilement.
+    // Bandeau d'artistes : vitesse et sens suivent le défilement ; le survol ralentit
+    // progressivement (sans arrêt net), la sortie rend la vitesse normale.
     const marquee = root.querySelector<HTMLElement>('[data-marquee]');
     if (marquee) {
       const anims = Array.from(marquee.querySelectorAll<HTMLElement>('.hm-marquee-track'))
         .flatMap(t => t.getAnimations());
+      const scroll = { rate: 1 };
+      const hover = { rate: 1 };
+      const apply = () => anims.forEach(a => { a.playbackRate = scroll.rate * hover.rate; });
       ScrollTrigger.create({
         trigger: marquee, start: 'top bottom', end: 'bottom top',
         onUpdate(self) {
           const boost = Math.min(Math.abs(self.getVelocity()) / 400, 5);
-          anims.forEach(a => {
-            a.playbackRate = self.direction * (1 + boost);
-            gsap.to(a, { playbackRate: self.direction, duration: 1, ease: 'power2.out', overwrite: true });
-          });
+          scroll.rate = self.direction * (1 + boost);
+          apply();
+          gsap.to(scroll, { rate: self.direction, duration: 1, ease: 'power2.out', overwrite: true, onUpdate: apply });
         },
       });
+      marquee.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'mouse') gsap.to(hover, { rate: 0.2, duration: 0.8, ease: 'power2.out', overwrite: true, onUpdate: apply });
+      }, { signal: ac.signal });
+      marquee.addEventListener('pointerleave', () => {
+        gsap.to(hover, { rate: 1, duration: 0.8, ease: 'power2.inOut', overwrite: true, onUpdate: apply });
+      }, { signal: ac.signal });
       ac.signal.addEventListener('abort', () => {
         anims.forEach(a => { a.playbackRate = 1; });
       });

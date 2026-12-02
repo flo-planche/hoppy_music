@@ -19,7 +19,7 @@ const info = (e.practicalInfo || {}) as Record<string, string | string[] | undef
 const text = (k: string) => (typeof info[k] === 'string' ? (info[k] as string) : undefined);
 
 const facts: Array<[string, string]> = [];
-facts.push(['Date', `${c.dateText(e)}${hours ? ' — ' + hours : ''}${c.nightEnd(e) ? ' (fin dans la nuit)' : ''}`]);
+facts.push(['Date', `${c.dateText(e)}${hours ? ', ' + hours : ''}${c.nightEnd(e) ? ' (fin dans la nuit)' : ''}`]);
 if (e.venue) facts.push(['Lieu', c.venueLine(e) + (e.venue.note ? ` (${e.venue.note})` : '')]);
 if (e.priceText || e.offers?.length) {
   const price = e.priceText || e.offers!.map(o => `${o.label} : ${o.price === 0 ? 'gratuit' : o.price + ' €'}`).join(' · ');

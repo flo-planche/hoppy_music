@@ -35,10 +35,10 @@ const ticket = c.ticketLink(e);
 const hours = e.startDate ? formatHours(e) : '';
 const meta = e.startDate
   ? (variant === 'card'
-    ? `${formatDateShort(e)}${hours ? ', ' + hours : ''}${e.venue ? ' — ' + c.placeShort(e) : ''}`
-    : `${c.dateText(e)}${hours ? ' — ' + hours : ''}${e.venue ? ' · ' + c.placeShort(e) : ''}`)
-  : `${e.announcedYear ? `Annoncé pour ${e.announcedYear} — ` : ''}date à venir`;
-const label = page ? c.statusLabel(e) : (e.kind === 'festival' ? `Festival — ${e.shortTitle}` : 'Session');
+    ? `${formatDateShort(e)}${hours ? ', ' + hours : ''}${e.venue ? ' · ' + c.placeShort(e) : ''}`
+    : `${c.dateText(e)}${hours ? ', ' + hours : ''}${e.venue ? ' · ' + c.placeShort(e) : ''}`)
+  : `${e.announcedYear ? `Annoncé pour ${e.announcedYear}, ` : ''}date à venir`;
+const label = page ? c.statusLabel(e) : (e.kind === 'festival' ? `Festival · ${e.shortTitle}` : 'Session');
 const text = `${e.cardText || e.description || ''}${e.priceText ? ' ' + e.priceText + '.' : ''}`;
 const title = variant === 'card' && e.kind === 'session' ? (e.shortTitle || e.title) : e.title;
 ---
