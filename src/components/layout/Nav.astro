@@ -1,35 +1,38 @@
 ---
-// Navigation principale (desktop) : même barre sur toutes les pages.
+// Navigation principale. Desktop : la marque à gauche (houblon + logo), les rubriques au
+// centre, « Soutenir » en bouton à droite ; la barre se retire quand on descend et revient
+// quand on remonte (site.ts). Mobile/tablette (≤ 1024 px) : seul le houblon reste, la tab bar
+// prend le relais (global.css).
 import type { Section } from '../../lib/types';
 
 interface Props {
   section?: Section;
-  /** Transparente en haut de page (accueil), opaque après défilement. */
+  /** Transparente en haut de page (photo plein écran), opaque après défilement. */
   transparent?: boolean;
 }
 const { section, transparent = false } = Astro.props;
 const cur = (s: Section) => (section === s ? 'page' : undefined);
+const links: Array<{ href: string; label: string; s: Section; session?: boolean }> = [
+  { href: '/agenda/', label: 'Agenda', s: 'agenda' },
+  { href: '/sessions/', label: 'Sessions', s: 'sessions', session: true },
+  { href: '/festival/', label: 'Festival', s: 'festival' },
+  { href: '/infos-pratiques/', label: 'Infos pratiques', s: 'infos' },
+  { href: '/qui-sommes-nous/', label: 'Qui sommes-nous', s: 'about' },
+];
 ---
 <nav class:list={['nav', { scrolled: !transparent }]} id="nav" aria-label="Navigation principale" data-transparent={transparent ? '' : undefined}>
-    <div class="nav-left">
-        <a href="/agenda/" class="nav-link" aria-current={cur('agenda')}>Agenda</a>
-        <a href="/sessions/" class="nav-link" aria-current={cur('sessions')}>Sessions</a>
-        <a href="/festival/" class="nav-link" aria-current={cur('festival')}>Festival</a>
-    </div>
     <a class="nav-center" href="/" aria-label="Hoppy Music, retour à l'accueil" aria-current={cur('home')}>
         <img src="/assets/images/symbole-hop-160.webp" alt="" class="nav-logo" width="58" height="58">
+        <img src="/assets/images/hoppy-music-logo.svg" alt="" class="nav-word" width="549" height="275">
     </a>
+    <div class="nav-left">
+        {links.map(l => (
+            <a href={l.href} class:list={['nav-link', { 'nav-link--session': l.session }]} aria-current={cur(l.s)}>
+                {l.session ? <span class="session-word">{l.label}</span> : l.label}
+            </a>
+        ))}
+    </div>
     <div class="nav-right">
-        <a href="/infos-pratiques/" class="nav-link" aria-current={cur('infos')}>Infos pratiques</a>
-        <a href="/qui-sommes-nous/" class="nav-link" aria-current={cur('about')}>Qui sommes-nous</a>
-        <a href="/qui-sommes-nous/#soutenir" class="nav-link">Soutenir</a>
+        <a href="/qui-sommes-nous/#soutenir" class="nav-cta" data-track="soutenir-menu">Soutenir</a>
     </div>
 </nav>
-
-<style>
-    .nav-link[aria-current='page'] {
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 6px;
-    }
-</style>
