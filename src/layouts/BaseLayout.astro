@@ -61,6 +61,8 @@ const {
 } = Astro.props;
 
 const c = getSite();
+// Codes de vérification Search Console / Bing Webmaster (data/site.json → verification).
+const verify: { google?: string; bing?: string } = c.site.verification || {};
 const { site, abs } = c;
 const share = image || site.defaultImage;
 const canonical = path && !noindex ? abs(path) : null;
@@ -77,6 +79,8 @@ const ogTitleText = ogTitle || title;
     <title>{title}</title>
     <meta name="description" content={description}>
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}>
+    {verify.google && <meta name="google-site-verification" content={verify.google}>}
+    {verify.bing && <meta name="msvalidate.01" content={verify.bing}>}
     {canonical && <link rel="canonical" href={canonical}>}
     <meta property="og:type" content={ogType}>
     <meta property="og:site_name" content={site.name}>
