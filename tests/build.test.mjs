@@ -162,7 +162,7 @@ test('T01 — build au 21/11/2026 16:59 : billetterie Jazz visible, garde-fou da
 
 test('T12 — pages de détail : nom, dates, lieu, canonical et JSON-LD dans le HTML initial', () => {
   const jazz = A.files.get('sessions/jazz-2026/index.html');
-  assert.match(jazz, /<h1 class="page-title"[^>]*>Hoppy Music <span class="session-word"[^>]*>Session<\/span> #4 — Jazz<\/h1>/);
+  assert.match(jazz, /<h1 class="page-title"[^>]*>Hoppy Music <span class="session-word"[^>]*>Session<\/span>&nbsp;#4&nbsp;— Jazz<\/h1>/, 'insécables : pas de ligne qui commence par « — » ou « #4 »');
   assert.ok(text(jazz).includes('Samedi 21 novembre 2026 — 17h → 1h'));
   assert.ok(text(jazz).includes('Espace Culturel Bernard-Dague, 4 rue du 8 Mai 1945, 95380 Louvres'));
   assert.equal(canonical(jazz), `${BASE}/sessions/jazz-2026/`);

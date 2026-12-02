@@ -44,7 +44,7 @@ const links = [
                     <p>Le prochain concert, lui, existe bien : <a href={c.path(next)} set:html={c.titleHtml(next)} />, {lcfirst(c.dateText(next))}.</p>
                 ) : announced ? (
                     <p>En attendant la prochaine date : {announced.description}</p>
-                ) : <p>L'agenda {c.season} est en préparation : les dates seront publiées dans l'<a href="/agenda/">agenda</a>.</p>}
+                ) : <p>Les dates {c.season} ne sont pas encore fixées. Elles seront publiées dans l'<a href="/agenda/">agenda</a>.</p>}
             </div>
 
             <nav class="nf-links" aria-label="Pages du site">

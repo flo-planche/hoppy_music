@@ -20,7 +20,8 @@ export function ctx(site, events, now, photoManifest = {}) {
   const headingHtml = e => (e.kind === 'session'
     ? `Hoppy Music <span class="session-word">Session</span> ${esc(theme(e))}`
     : `Hoppy Music Festival ${esc(year(e))}`);
-  const titleHtml = e => esc(e.title).replace('Hoppy Music Session', 'Hoppy Music <span class="session-word">Session</span>');
+  // Insécable avant le tiret et dans « #3 » : jamais de ligne qui commence par « — » ni de numéro orphelin.
+  const titleHtml = e => esc(e.title).replace(' — ', '&nbsp;— ').replace(/ #(\d)/g, '&nbsp;#$1').replace('Hoppy Music Session', 'Hoppy Music <span class="session-word">Session</span>');
   const linkLabel = e => (e.kind === 'session' ? `Découvrir la Session ${theme(e)} ${year(e)}` : `Découvrir l'édition ${year(e)}`);
 
   // --- Photos ----------------------------------------------------------------

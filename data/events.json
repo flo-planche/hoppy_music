@@ -173,7 +173,7 @@
       "practicalInfo": {
         "venueAccess": "Entrée sous le porche à droite de l'Hôtel de Ville",
         "parking": "Place de l'Église ou rue Jean Bullant (indications d'avril 2025)",
-        "transport": "Gare d'Écouen-Ezanville. Bus 269 direction Garges-Sarcelles (arrêt Mairie-Château) ou direction Hôtel de ville d'Attainville (arrêt route d'Ezanville). Indications d'avril 2025.",
+        "transport": "Gare d'Écouen-Ézanville. Bus 269 direction Garges-Sarcelles (arrêt Mairie-Château) ou direction Hôtel de ville d'Attainville (arrêt route d'Ézanville). Indications d'avril 2025.",
         "food": "Bar et petite restauration, bières artisanales de la Brasserie d'Orville"
       },
       "externalLinks": [
@@ -268,7 +268,6 @@
       "title": "Hoppy Music Session #3 — Édition Roller",
       "shortTitle": "Édition Roller",
       "theme": "Roller",
-      "badge": "Spéciale Roller",
       "anchor": "session-3",
       "startDate": "2026-05-23T17:00:00+02:00",
       "venue": {
@@ -487,7 +486,7 @@
       "partners": "Avec le soutien de la Ville de Louvres.",
       "poster": {
         "src": "/assets/images/events/festival-2026/affiche.jpg",
-        "alt": "Affiche du Hoppy Music Festival 2026 — samedi 12 septembre 2026 à Louvres"
+        "alt": "Affiche du Hoppy Music Festival 2026, samedi 12 septembre 2026 à Louvres"
       },
       "images": [],
       "endDate": "2026-09-13T02:00:00+02:00",
@@ -568,7 +567,7 @@
       },
       "poster": {
         "src": "/assets/images/events/session-2026-jazz/affiche.jpg",
-        "alt": "Affiche de la Hoppy Music Session Jazz — samedi 21 novembre 2026 à Louvres"
+        "alt": "Affiche de la Hoppy Music Session Jazz, samedi 21 novembre 2026 à Louvres"
       },
       "gallery": "jazz2026",
       "images": [],

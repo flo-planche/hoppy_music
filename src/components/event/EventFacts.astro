@@ -44,7 +44,9 @@ const extra: Array<[string, string]> = [
   ['access', 'Accès'], ['venueAccess', 'Entrée du lieu'], ['agePolicy', 'Âge'], ['accessibility', 'Accessibilité'],
   ['parking', 'Stationnement'], ['transport', 'Transports'], ['food', 'Restauration'],
 ];
-for (const [k, label] of extra) if (text(k)) facts.push({ label, value: text(k)! });
+// Âge déjà dit dans le tarif (« gratuit pour les moins de 18 ans ») : pas de ligne en double.
+const inPrice = (v: string) => (e.priceText || '').toLowerCase().includes(v.toLowerCase().replace(/\.$/, ''));
+for (const [k, label] of extra) if (text(k) && !(k === 'agePolicy' && inPrice(text(k)!))) facts.push({ label, value: text(k)! });
 if (e.genres?.length) facts.push({ label: 'Genres', value: e.genres.join(', ') });
 ---
 <div class="ev-facts">

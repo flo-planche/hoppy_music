@@ -6,6 +6,8 @@ import { getSite } from '../../lib/data.mjs';
 import type { Photo } from '../../lib/types';
 import '../../styles/footer.css';
 
+interface Props { /** Clés du manifeste photo déjà montrées par la page (pas de doublon dans la rangée). */ exclude?: string[]; /** Porte l'ancre #contact (accueil). */ contactAnchor?: boolean }
+const { exclude = [], contactAnchor = false } = Astro.props;
 const c = getSite();
 const { site } = c;
 const org = site.organization;
@@ -23,8 +25,11 @@ const picks: Array<[string, string]> = [
   ['festival-2026', 'photo-07-800.jpg'],
   ['festival-2024', '1-800.jpg'],
   ['session-2026-roller', '4-800.jpg'],
+  ['session-2025-ecouen', 'photo-01-800.jpg'],
 ];
 const strip = picks
+  .filter(([key]) => !exclude.includes(key))
+  .slice(0, 6)
   .map(([key, file]) => (c.manifest(key) as Photo[]).find(p => p.src800?.endsWith('/' + file)))
   .filter((p): p is Photo => Boolean(p && p.src800));
 
@@ -42,7 +47,7 @@ const word = 'HOPPY MUSIC';
     {instagram && strip.length > 0 && (
         <a class="ft-insta" href={instagram.url} target="_blank" rel="noopener" data-track="instagram-footer" aria-labelledby="ft-insta-label">
             <span class="ft-insta-head" id="ft-insta-label">
-                <span class="ft-kicker">Sur Instagram</span>
+                <span class="ft-kicker">Plus de photos sur Instagram</span>
                 <span class="ft-insta-handle">{handle}</span>
                 <span class="ft-insta-go">Voir le compte<span class="visually-hidden"> (nouvel onglet)</span> <span aria-hidden="true">↗</span></span>
             </span>
@@ -57,7 +62,7 @@ const word = 'HOPPY MUSIC';
     )}
 
     <div class="ft-grid">
-        <div class="ft-contact">
+        <div class="ft-contact" id={contactAnchor ? 'contact' : undefined}>
             <h2 class="ft-kicker">Contact</h2>
             <p class="ft-lead">Une question, un artiste à nous conseiller&nbsp;?</p>
             <a href="/qui-sommes-nous/#contact" class="ft-btn email-link">Nous écrire</a>

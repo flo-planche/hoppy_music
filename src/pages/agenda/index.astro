@@ -71,7 +71,7 @@ const allKinds = kinds([...upcoming, ...announced, ...cancelled, ...archives]);
                     ? <ul class="ag-upcoming">{upcoming.map(e => <AgendaFeature event={e} />)}</ul>
                     : (
                         <div class="ag-empty">
-                            <p class="ag-empty-big">Agenda {c.season} à venir.</p>
+                            <p class="ag-empty-big">Agenda {c.season} à venir</p>
                             <div class="ag-empty-text">
                                 <p>{announcedFestival
                                     ? `La ${announcedFestival.shortTitle} du Hoppy Music Festival est annoncée pour ${announcedFestival.announcedYear} : sa date et sa programmation seront publiées sur cette page dès leur confirmation.`

@@ -28,7 +28,7 @@ const photoWord = (n: number) => (n > 1 ? `Voir les ${n} photos` : 'Voir la phot
                     const g = groupOf(p.name);
                     const thumb = g?.photos[0];
                     return (
-                        <li class:list={['ev-act', { 'is-handle': p.name.startsWith('@') }]} data-photo={thumb ? (thumb.src800 || thumb.src) : undefined}>
+                        <li class:list={['ev-act', { 'is-handle': p.name.startsWith('@'), 'is-long': p.name.split(" ").some(w => w.length > 12) }]} data-photo={thumb ? (thumb.src800 || thumb.src) : undefined}>
                             <h3 class="ev-act-name">
                                 {p.instagram
                                     ? <a href={p.instagram} target="_blank" rel="noopener" aria-label={`${p.name} sur Instagram (nouvel onglet)`}>{p.name}</a>

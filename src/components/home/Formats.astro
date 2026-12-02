@@ -6,6 +6,7 @@
 import Shot from './Shot.astro';
 import type { HoppyEvent } from '../../lib/types';
 import type { HomeData } from './home-data';
+import { countFem, ucfirst } from '../../lib/text.mjs';
 
 interface Props { d: HomeData }
 const { d } = Astro.props;
@@ -13,7 +14,7 @@ const { c, festivals, pastFestivals, announcedFestival, sessions, hasActiveSessi
 
 const village = festivals.find(e => e.onsite?.some(o => /village/i.test(o.label)));
 const editionsLine = pastFestivals.length
-  ? `${pastFestivals.length > 1 ? `${pastFestivals.length} éditions ont eu lieu` : 'Une édition a eu lieu'}, en ${[...pastFestivals].reverse().map(monthYear).join(' et en ')}.`
+  ? `${ucfirst(countFem(pastFestivals.length, 'édition'))} ${pastFestivals.length > 1 ? 'ont' : 'a'} eu lieu, en ${[...pastFestivals].reverse().map(monthYear).join(' et en ')}.`
   : '';
 const flag = (e: HoppyEvent) => {
   if (e.status === 'cancelled') return e.kind === 'session' ? 'Annulée' : 'Annulé';

@@ -48,7 +48,7 @@ const count = (n: number) => (n > 1 ? `${n} photos` : n === 1 ? '1 photo' : '');
                     <section class:list={['ev-chapter', { 'is-empty': !g.photos.length }]} id={g.id} aria-label={g.name || undefined}>
                         {g.name && (
                             <div class="ev-chapter-head">
-                                <h3 class:list={['ev-chapter-title', { 'is-handle': g.name.startsWith('@') }]}>
+                                <h3 class:list={['ev-chapter-title', { 'is-handle': g.name.startsWith('@'), 'is-long': g.name.split(" ").some(w => w.length > 12) }]}>
                                     {lineup && p?.instagram
                                         ? <a href={p.instagram} target="_blank" rel="noopener" aria-label={`${g.name} sur Instagram (nouvel onglet)`}>{g.name}</a>
                                         : g.name}

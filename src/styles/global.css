@@ -1213,3 +1213,6 @@ a.concept-meta:hover { opacity: 0.8; }
 
 .page-main img { height: auto; }
 .page-main .session-photos img { height: 100%; }
+
+/* Fil d'Ariane : zone tactile de 44 px de haut sans changer la mise en page. */
+.breadcrumb a { display: inline-block; padding-block: 15px; margin-block: -15px; }
