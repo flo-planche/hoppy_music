@@ -13,6 +13,7 @@
 // L'uid OpenAgenda obtenu est noté dans events.json : "openagenda": { "agenda": …, "uid": … }.
 // Doc API : https://developers.openagenda.com/evenements/creation
 import { pathToFileURL } from 'node:url';
+import { existsSync } from 'node:fs';
 import { readJson, writeJson, parseArgs, slugify, fail } from './event-lib.mjs';
 import { eventPath, hasTime } from '../src/lib/events.mjs';
 import { lcfirst } from '../src/lib/text.mjs';
@@ -166,6 +167,8 @@ async function main() {
   if (Date.parse(event.endDate) < Date.now()) console.log(`Attention : ${id} est terminé. OpenAgenda l'acceptera, mais il ne sert plus qu'en archive.
 `);
 
+  // Clé et agenda : variables d'environnement, ou fichier .env.local à la racine (exclu de Git).
+  if (existsSync('.env.local')) process.loadEnvFile('.env.local');
   const secret = process.env.OPENAGENDA_SECRET_KEY;
   const agenda = String(args.agenda || process.env.OPENAGENDA_AGENDA_UID || '');
   const send = args.send && !args.dry;

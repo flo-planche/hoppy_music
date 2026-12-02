@@ -6,3 +6,5 @@ dist/
 .vercel
 *.log
 dist-*/
+.env
+.env.*
