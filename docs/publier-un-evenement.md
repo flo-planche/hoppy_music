@@ -93,6 +93,11 @@ Une information non sourcée ne s'écrit pas : la laisser vide et l'ajouter au r
 - **Annulation** : `status = "cancelled"` (+ `ticketing.cancellationInfo` validé). L'URL reste en ligne avec le statut visible.
 - **Après l'événement** : rien à faire. Il bascule en archive. Ajouter ensuite les photos (`images`) et, si souhaité, un bilan (`pastNote`).
 
+## Moteurs de recherche
+
+- **Bing (et Copilot, DuckDuckGo, la recherche de ChatGPT)** : automatique. Après chaque mise en ligne, `.github/workflows/indexnow.yml` lance `scripts/indexnow.mjs`, qui envoie à IndexNow les pages dont le contenu a changé. Suivi dans Bing Webmaster Tools → IndexNow. Envoi manuel : onglet Actions de GitHub → « IndexNow » → Run workflow.
+- **Google** : n'utilise pas IndexNow et n'a plus de « ping » de sitemap. Le sitemap déclaré dans Search Console suffit en temps normal (Google repasse au bout de quelques jours). Pour une annonce qui compte (nouvelle date, billetterie ouverte, report, annulation) : Search Console → « Inspection de l'URL » → coller l'adresse de la page → « Demander une indexation ». Une minute, à faire une fois par page.
+
 ## Rollback
 
 Toute modification est un commit Git : `git revert <commit>` puis push ; Vercel reconstruit la version précédente.
