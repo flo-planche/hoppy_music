@@ -2,7 +2,7 @@
 // Tout passe par gsap.matchMedia : « réduire les animations » coupe les déplacements,
 // et le nettoyage de onPage annule tout avant le changement de page.
 import { onPage } from '../../scripts/lifecycle';
-import { gsap, ScrollTrigger, SplitText, onceInView, onceBatch, splitAria } from '../../scripts/motion';
+import { gsap, ScrollTrigger, SplitText, onceInView, onceBatch, splitAria, arrivalLag, arrivalInstant } from '../../scripts/motion';
 
 const MOTION = '(prefers-reduced-motion: no-preference)';
 const FINE = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
@@ -35,8 +35,15 @@ onPage('[data-hero]', hero => {
     let disposed = false;
 
     // 1. Entrée : la photo se pose, le titre monte ligne par ligne derrière un masque.
+    // Depuis une autre page, l'entrée attend que la page soit découverte ; au retour par
+    // l'historique, elle est déjà jouée (motion.ts, arrivée).
+    const lag = arrivalLag();
+    const instant = arrivalInstant();
     const firstImg = slides[0]?.querySelector('img');
-    if (firstImg) gsap.fromTo(firstImg, { scale: 1.14 }, { scale: 1.04, duration: 2.6, ease: 'expo.out' });
+    if (firstImg) {
+      const zoom = gsap.fromTo(firstImg, { scale: 1.14 }, { scale: 1.04, duration: 2.6, ease: 'expo.out', delay: lag });
+      if (instant) zoom.progress(1);
+    }
     let split: SplitText | null = null;
     if (title) {
       split = SplitText.create(title, {
@@ -47,11 +54,12 @@ onPage('[data-hero]', hero => {
         autoSplit: true,
         onSplit(self) {
           title.classList.add('is-split');
-          return gsap.from(self.lines, { yPercent: 115, duration: 1.15, stagger: 0.09, delay: 0.25, ease: 'expo.out' });
+          const tween = gsap.fromTo(self.lines, { yPercent: 115 }, { yPercent: 0, duration: 1.15, stagger: 0.09, delay: 0.25 + lag, ease: 'expo.out' });
+          return instant ? tween.progress(1) : tween;
         },
       });
     }
-    const showRest = window.setTimeout(() => hero.classList.add('is-in'), 750);
+    const showRest = window.setTimeout(() => hero.classList.add('is-in'), instant ? 0 : 750 + lag * 1000);
 
     // 2. Séquence de photos : fondu lent + dézoom continu, légende qui change derrière un masque.
     const go = async (n: number) => {
@@ -144,7 +152,9 @@ onPage('.home-main', root => {
         aria: splitAria(el),
         autoSplit: true,
         onSplit: self => {
-          tween = gsap.from(self.lines, { yPercent: 115, duration: 1, stagger: 0.08, paused: !played });
+          // Masqué en CSS (home.css) jusqu'au découpage : les lignes partent cachées dans le même rendu.
+          el.classList.add('is-split');
+          tween = gsap.fromTo(self.lines, { yPercent: 115 }, { yPercent: 0, duration: 1, stagger: 0.08, paused: !played });
           return tween;
         },
       }));
@@ -243,18 +253,26 @@ onPage('.home-main', root => {
     root.querySelectorAll<HTMLElement>('.hm-scard-photo, .hm-edition-photo, .hm-last-photo, .hm-next-photo').forEach(frame => {
       const img = frame.querySelector('img');
       if (!img) return;
-      // Propriété CSS « scale » indépendante : ne gêne pas le dézoom de la révélation (transform).
-      img.style.scale = '1.08';
-      ac.signal.addEventListener('abort', () => { img.style.scale = ''; gsap.set(img, { xPercent: 0, yPercent: 0 }); });
+      // Léger zoom (propriété CSS « scale », indépendante du dézoom de la révélation) le temps du
+      // survol seulement : au repos la photo est à sa taille, comme dans la transition de page
+      // qui la fait passer en hero (ou l'y ramène), sans saut d'échelle au chargement.
+      const z = { v: 1, to: 1 };
+      ac.signal.addEventListener('abort', () => { gsap.killTweensOf(z); img.style.scale = ''; gsap.set(img, { xPercent: 0, yPercent: 0 }); });
+      const zoom = (to: number) => {
+        if (z.to === to) return;
+        z.to = to;
+        gsap.to(z, { v: to, duration: 0.6, ease: 'power3', overwrite: true, onUpdate: () => { img.style.scale = String(z.v); } });
+      };
       const xTo = gsap.quickTo(img, 'xPercent', { duration: 0.6, ease: 'power3' });
       const yTo = gsap.quickTo(img, 'yPercent', { duration: 0.6, ease: 'power3' });
       const card = frame.closest<HTMLElement>('[data-vt-card]') || frame;
       card.addEventListener('pointermove', e => {
         const r = frame.getBoundingClientRect();
+        zoom(1.08);
         xTo(((e.clientX - r.left) / r.width - 0.5) * -4);
         yTo(((e.clientY - r.top) / r.height - 0.5) * -4);
       }, { signal: ac.signal });
-      card.addEventListener('pointerleave', () => { xTo(0); yTo(0); }, { signal: ac.signal });
+      card.addEventListener('pointerleave', () => { zoom(1); xTo(0); yTo(0); }, { signal: ac.signal });
     });
     return () => ac.abort();
   });

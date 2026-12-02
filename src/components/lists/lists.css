@@ -421,5 +421,15 @@
     .js:not(.no-motion) :is(.lh-title, .ss-series) .session-word { clip-path: inset(-10% 100% -10% -5%); rotate: -2deg; }
     .js:not(.no-motion) :is(.lh-title, .ss-series).is-marked .session-word { animation: lh-marker 0.7s steps(9) var(--marker-delay, 0s) forwards; }
     .lh-title { --marker-delay: 0.6s; }
+
+    /* États de départ des animations de list-motion.ts, posés ici pour être là dès le premier
+       rendu (chargement direct ou transition de page) : le JS anime seulement vers l'état
+       visible. Sans le socle motion, le garde-fou .no-motion les lève. */
+    .js:not(.no-motion) .lh--mosaic .lh-crop { clip-path: inset(100% 0% 0% 0%); }
+    .js:not(.no-motion) .lh--mosaic .lh-crop img { transform: scale(1.18); }
+    .js:not(.no-motion) [data-drop] .ds-mask > span { transform: translateY(105%); }
+    .js:not(.no-motion) :is(.ar, .af):has(> [data-drop]) > :is(.ar-body, .af-body) { opacity: 0; transform: translateX(-14px); }
+    .js:not(.no-motion) [data-year] { opacity: 0; transform: translateY(40%); }
+    .js:not(.no-motion) [data-names] > * { opacity: 0; transform: translateY(12px); }
 }
 @keyframes lh-marker { to { clip-path: inset(-10% -5% -10% -5%); rotate: 0deg; } }

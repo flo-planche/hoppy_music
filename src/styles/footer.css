@@ -194,6 +194,11 @@
 .ft-word-w { display: inline-block; }
 .ft-word-w + .ft-word-w { margin-left: 0.22em; }
 .ft-word-c { display: inline-block; will-change: transform; }
+/* Lettres du grand mot : parties de sous leur masque dès le premier rendu (footer-motion.ts les fait
+   monter au rythme du défilement), sans apparaître puis disparaître au chargement. */
+@media (prefers-reduced-motion: no-preference) {
+    .js:not(.no-motion) .ft-word-c { transform: translateY(105%); }
+}
 
 .ft-bottom {
     display: flex;

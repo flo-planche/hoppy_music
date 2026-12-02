@@ -1,6 +1,7 @@
 // Motion des pages Qui sommes-nous, Infos pratiques et 404 (docs/veille/motion-recettes.md).
-// Tout part d'un contenu visible : sans JS, sans GSAP ou avec « réduire les animations »,
-// rien n'est caché. Chaque effet est déclaré dans un gsap.matchMedia() annulé au départ de la page.
+// Sans JS ou avec « réduire les animations », rien n'est caché ; avec JS, les états de départ
+// viennent de motion.css (avant le premier rendu). Chaque effet est déclaré dans un
+// gsap.matchMedia() annulé au départ de la page.
 import { gsap, ScrollTrigger, SplitText } from '../../scripts/motion';
 import { onPage } from '../../scripts/lifecycle';
 
@@ -65,8 +66,9 @@ function setup(root: HTMLElement, mm: gsap.MatchMedia) {
         const num = year.querySelector('[data-timeline-num]');
         const items = year.querySelectorAll('[data-timeline-item]');
         const tl = gsap.timeline({ scrollTrigger: { trigger: year, start: 'top 82%', toggleActions: 'play none none none' } });
-        if (num) tl.from(num, { yPercent: 105, duration: 0.4, ease: 'power4.out' });
-        if (items.length) tl.from(items, { opacity: 0, x: -14, duration: 0.5, stagger: 0.07 }, '<0.12');
+        // États de départ posés par motion.css (avant le premier rendu) : on anime vers le visible.
+        if (num) tl.fromTo(num, { y: 0, yPercent: 105 }, { yPercent: 0, duration: 0.4, ease: 'power4.out' });
+        if (items.length) tl.fromTo(items, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.5, stagger: 0.07 }, '<0.12');
       });
     });
   });
@@ -101,7 +103,8 @@ function setup(root: HTMLElement, mm: gsap.MatchMedia) {
     const first = (els: Element[]) => els.map(r => r.querySelector('[data-dry-first]')).filter(Boolean) as Element[];
     const rest = (els: Element[]) => els.flatMap(r => Array.from(r.querySelectorAll('[data-dry-rest]')));
     const all = Array.from(rows);
-    gsap.set(first(all), { yPercent: 100 });
+    // Même état que motion.css (posé avant le premier rendu) : rien ne bouge à l'écran ici.
+    gsap.set(first(all), { y: 0, yPercent: 100 });
     gsap.set(rest(all), { opacity: 0, x: -10 });
     const triggers = ScrollTrigger.batch(rows, {
       start: 'top 92%',

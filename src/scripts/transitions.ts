@@ -1,11 +1,16 @@
 // Transitions de page avec <ClientRouter /> :
-// - type de transition (data-vt sur <html>) : "to-detail" quand on clique une carte d'événement ;
+// - type de transition (data-vt sur <html>), décidé juste avant l'échange du DOM :
+//   « to-detail » vers une page d'événement, « to-list » en la quittant, sinon rideau par défaut ;
+// - mode d'arrivée (data-arrive) lu par motion.ts : « lag » (les révélations des éléments déjà
+//   à l'écran attendent que la nouvelle page soit découverte) ou « instant » (retour ou avance
+//   dans l'historique : la page revient telle qu'on l'a laissée, sans rejouer son entrée) ;
 // - rideau houblon de repli quand le navigateur ne gère pas les View Transitions ;
 // - classes d'état de <html> conservées d'une page à l'autre (Astro remplace ses attributs) ;
 // - focus placé sur le <h1> de la nouvelle page (le router annonce déjà le titre) ;
 // - photo partagée carte ↔ hero : seule la carte cliquée (ou, au retour, la carte de
-//   l'événement qu'on quitte) porte son view-transition-name. Les autres cartes n'en ont pas,
-//   sinon toutes les photos de la liste « partent » pendant la transition.
+//   l'événement qu'on quitte) porte son view-transition-name, et seulement si elle est à
+//   l'écran après l'échange. Les autres cartes n'en ont pas, sinon toutes les photos de la
+//   liste « partent » pendant la transition (ou la photo du hero file hors de l'écran).
 import { supportsViewTransitions } from 'astro:transitions/client';
 
 const html = document.documentElement;
@@ -13,7 +18,9 @@ const KEEP = ['js', 'motion-ready', 'no-motion', 'lenis', 'lenis-smooth'];
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let vtType: string | null = null;
+let arrive: 'lag' | 'instant' = 'lag';
 let navigating = false;
+const isEventPage = (root: ParentNode) => !!root.querySelector('[data-event-page]');
 
 // --- Photos partagées -----------------------------------------------------------
 // Une photo de carte (dans [data-vt-card] ou un lien) déclare son nom dans data-vt-name
@@ -64,9 +71,11 @@ document.addEventListener('astro:before-preparation', event => {
   const card = source?.closest(CARD);
   const photo = card ? (cardPhotos(card)[0] || cardPhotos(card.closest('[data-vt-card]') || card)[0]) : undefined;
   sharePhotos(document, photo?.dataset.vtName ?? null);
-  vtType = source?.closest('[data-vt-card]') || photo ? 'to-detail' : null;
-  if (vtType) html.dataset.vt = vtType;
-  else delete html.dataset.vt;
+  // La photo part de son cadre tel qu'il est au repos : sans le zoom ni le glissement du
+  // survol (sinon, hors du cadre qui la rognait, elle déborderait au départ du trajet).
+  photo?.setAttribute('data-vt-leaving', '');
+  // Retour ou avance dans l'historique : la page revient en l'état, sans rejouer son entrée.
+  arrive = event.navigationType === 'traverse' ? 'instant' : 'lag';
 
   if (supportsViewTransitions || reduced()) return;
   // Repli : le rideau descend pendant le chargement de la page suivante.
@@ -89,12 +98,32 @@ document.addEventListener('astro:before-swap', event => {
   sharePhotos(event.newDocument, activeName(document));
   const next = event.newDocument.documentElement;
   for (const c of KEEP) if (html.classList.contains(c)) next.classList.add(c);
+  // Le type est posé sur le <html> entrant : les pseudo-éléments de la transition sont
+  // stylés après l'échange, d'après ce document.
+  vtType = isEventPage(event.newDocument) ? 'to-detail' : isEventPage(document) ? 'to-list' : null;
   if (vtType) next.dataset.vt = vtType;
-  // Transition en cours : les animations d'entrée de la nouvelle page attendent la fin du volet.
-  if (html.hasAttribute('data-vt-running')) next.dataset.vtRunning = '';
+  // Transition en cours : les états cachés (CSS) sont posés dès le premier rendu de la
+  // nouvelle page, et les révélations des éléments à l'écran attendent ou se terminent d'emblée.
+  if (html.hasAttribute('data-vt-running')) {
+    next.dataset.vtRunning = '';
+    next.dataset.arrive = arrive;
+  }
 });
 
+// Après l'échange (et la restauration du défilement), avant le premier rendu de la nouvelle
+// page : une photo partagée hors de l'écran perd son nom (sinon la photo du hero file hors
+// champ), et le bloc révélé qui contient la photo d'arrivée s'affiche d'emblée (sinon la photo
+// se poserait puis disparaîtrait pour rejouer sa révélation).
 document.addEventListener('astro:after-swap', () => {
+  if (html.hasAttribute('data-vt-running')) {
+    for (const el of cardPhotos(document)) {
+      if (!el.style.getPropertyValue('view-transition-name')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= innerHeight || r.width === 0) setName(el, false);
+      else el.closest<HTMLElement>('[data-reveal]')?.setAttribute('data-vt-landed', '');
+    }
+  }
+
   const curtain = document.querySelector<HTMLElement>('.vt-curtain');
   if (!curtain || curtain.style.visibility !== 'visible') return;
   const anim = curtain.animate(
@@ -116,7 +145,11 @@ if (start) {
   document.startViewTransition = ((arg: Parameters<typeof start>[0]) => {
     const t = start(arg);
     html.dataset.vtRunning = '';
-    pendingVT = t.finished.catch(() => {}).then(() => { delete document.documentElement.dataset.vtRunning; });
+    pendingVT = t.finished.catch(() => {}).then(() => {
+      const root = document.documentElement;
+      delete root.dataset.vtRunning;
+      delete root.dataset.arrive;
+    });
     return t;
   }) as typeof document.startViewTransition;
 }
@@ -124,7 +157,7 @@ if (start) {
 function clearType() {
   const done = pendingVT;
   pendingVT = null;
-  const clear = () => { if (!navigating) { delete html.dataset.vt; vtType = null; } };
+  const clear = () => { if (!navigating) { delete document.documentElement.dataset.vt; vtType = null; } };
   if (done) done.then(clear);
   else clear();
 }

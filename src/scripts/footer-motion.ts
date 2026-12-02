@@ -25,7 +25,7 @@ onPage('[data-footer]', footer => {
   const chars = footer.querySelectorAll<HTMLElement>('.ft-word-c');
   if (word && chars.length) {
     tweens.push(gsap.fromTo(chars,
-      { yPercent: 105 },
+      { y: 0, yPercent: 105 },
       {
         yPercent: 0,
         ease: 'power3.out',

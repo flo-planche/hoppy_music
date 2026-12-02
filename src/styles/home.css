@@ -175,6 +175,11 @@
 @media (prefers-reduced-motion: no-preference) {
     .js:not(.no-motion) .hm-logo:not(.is-static):not(.is-live) .hm-logo-img { opacity: 0; animation: hm-show-o 0.6s ease 4s forwards; }
     .js:not(.no-motion) .hm-slide:first-child img { transform: scale(1.14); }
+    /* États de départ des révélations de home-motion.ts, posés avant le premier rendu (le JS
+       anime seulement vers l'état visible) : titres de section cachés jusqu'au découpage,
+       mot « Sessions » pas encore tracé. */
+    .js:not(.no-motion) [data-split]:not(.is-split) { opacity: 0; }
+    .js:not(.no-motion) [data-draw] { clip-path: inset(-20% 100% -20% -5%); transform: rotate(-3deg); }
 }
 .hm-logo.is-live .hm-logo-img { visibility: hidden; }
 .hm-logo.is-live .hm-logo-canvas { display: block; }
@@ -532,10 +537,13 @@
 .hm-face:hover img { transform: scale(1.05); }
 @media (hover: none) { .hm-face figcaption { opacity: 1; } }
 
-.hm-motion .hm-face a { transition: clip-path 1.1s var(--ease-attack) var(--d, 0s); }
-.hm-motion .hm-face:not(.is-in) a { clip-path: inset(100% 0 0 0); }
-.hm-motion .hm-face:not(.is-in) img { transform: scale(1.18); }
-.hm-motion .hm-face img { transition: transform 1.4s var(--ease-attack) var(--d, 0s); }
+/* Mur de visages : état de départ posé avant le premier rendu (home-motion.ts pose .is-in). */
+@media (prefers-reduced-motion: no-preference) {
+    .js:not(.no-motion) .hm-face a { transition: clip-path 1.1s var(--ease-attack) var(--d, 0s); }
+    .js:not(.no-motion) .hm-face:not(.is-in) a { clip-path: inset(100% 0 0 0); }
+    .js:not(.no-motion) .hm-face:not(.is-in) img { transform: scale(1.18); }
+    .js:not(.no-motion) .hm-face img { transition: transform 1.4s var(--ease-attack) var(--d, 0s); }
+}
 
 /* Phrase de la bannière */
 .hm-slogan {
