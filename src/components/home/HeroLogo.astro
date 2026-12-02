@@ -314,11 +314,15 @@
                 wrap.classList.add('is-live');
 
                 // Arrivé après le repli SVG : on saute l'assemblage pour ne pas défaire le logo.
-                const t0 = performance.now() - (late ? 4000 : 0);
+                let t0 = performance.now() - (late ? 4000 : 0);
                 let last = performance.now();
                 let visible = true;
+                // Le bouton Pause du hero arrête aussi les particules (WCAG 2.2.2).
+                const pauseBtn = hero.querySelector<HTMLElement>('[data-hero-pause]');
+                let paused = pauseBtn?.hasAttribute('data-paused') ?? false;
+                let pausedAt = 0;
                 const frame = (now: number) => {
-                    if (!visible || document.hidden || disposed) { rafId = null; return; }
+                    if (!visible || document.hidden || disposed || paused) { rafId = null; return; }
                     rafId = requestAnimationFrame(frame);
                     const dt = Math.min((now - last) / 1000, 0.05);
                     last = now;
@@ -345,11 +349,22 @@
                     renderer.render(scene, camera);
                 };
                 const startLoop = () => {
-                    if (rafId === null && visible && !document.hidden && !disposed) {
+                    if (rafId === null && visible && !document.hidden && !disposed && !paused) {
                         last = performance.now();
                         rafId = requestAnimationFrame(frame);
                     }
                 };
+                if (pauseBtn) {
+                    const mo = new MutationObserver(() => {
+                        const next = pauseBtn.hasAttribute('data-paused');
+                        if (next === paused) return;
+                        paused = next;
+                        if (paused) pausedAt = performance.now();
+                        else { t0 += performance.now() - pausedAt; startLoop(); }
+                    });
+                    mo.observe(pauseBtn, { attributes: true, attributeFilter: ['data-paused'] });
+                    ac.signal.addEventListener('abort', () => mo.disconnect());
+                }
                 const io = new IntersectionObserver(entries => { entries.forEach(en => { visible = en.isIntersecting; }); startLoop(); });
                 io.observe(hero);
                 document.addEventListener('visibilitychange', startLoop, { signal: ac.signal });

@@ -24,7 +24,7 @@ onPage('[data-event-page]', root => {
   if (marquee && pause) {
     on(pause, 'click', () => {
       const paused = marquee.classList.toggle('is-paused');
-      pause.setAttribute('aria-pressed', String(paused));
+      pause.toggleAttribute('data-paused', paused);
       pause.textContent = paused ? 'Lecture' : 'Pause';
     });
   }
@@ -64,7 +64,7 @@ onPage('[data-event-page]', root => {
     // 1. Hero : titre ligne par ligne derrière un masque, puis le mot « Session » au feutre.
     const title = root.querySelector<HTMLElement>('[data-ev-title]');
     if (title) {
-      gsap.set(title, { visibility: 'visible', animation: 'none' });
+      gsap.set(title, { opacity: 1, animation: 'none' });
       splits.push(SplitText.create(title, {
         type: 'lines',
         mask: 'lines',
@@ -82,7 +82,8 @@ onPage('[data-event-page]', root => {
     }
     gsap.from(root.querySelectorAll('.ev-hero .breadcrumb'), { opacity: 0, y: -8, duration: 0.6, ease: 'power2.out', delay: 0.05 + lag });
     gsap.from(root.querySelectorAll('.ev-tag'), { opacity: 0, duration: 0.4, stagger: 0.08, ease: 'power1.out', delay: 0.2 + lag });
-    gsap.from(root.querySelectorAll('.ev-hero-cta, .ev-hero-credit'), { opacity: 0, y: 10, duration: 0.6, stagger: 0.1, ease: 'power2.out', delay: 0.7 + lag });
+    const heroExtras = root.querySelectorAll('.ev-hero-cta, .ev-hero-credit');
+    if (heroExtras.length) gsap.from(heroExtras, { opacity: 0, y: 10, duration: 0.6, stagger: 0.1, ease: 'power2.out', delay: 0.7 + lag });
     // Date : apparition sèche, le jour tombe derrière son masque.
     const day = root.querySelector('.ev-hero-day');
     if (day) gsap.from(day, { yPercent: 105, duration: 0.45, ease: 'power4.out', delay: 0.35 + lag });
@@ -138,7 +139,8 @@ onPage('[data-event-page]', root => {
     onceBatch(root.querySelectorAll('.ev-act'), rows => {
         gsap.fromTo(rows, { '--rule': 0 }, { '--rule': 1, duration: 0.9, stagger: 0.08, ease: 'expo.out' });
         gsap.from(rows.map(r => r.querySelector('.ev-act-name > *')), { yPercent: 100, duration: 0.8, stagger: 0.08, delay: 0.05 });
-        gsap.from(rows.map(r => r.querySelectorAll('.ev-act-meta, .ev-act-desc, .ev-act-links')), { opacity: 0, duration: 0.6, stagger: 0.08, delay: 0.25, ease: 'power1.out' });
+        const details = rows.flatMap(r => Array.from(r.querySelectorAll('.ev-act-meta, .ev-act-desc, .ev-act-links')));
+        if (details.length) gsap.from(details, { opacity: 0, duration: 0.6, stagger: 0.08, delay: 0.25, ease: 'power1.out' });
     });
 
     // 3. Galerie : chaque photo s'ouvre de bas en haut et se pose (1.15 → 1).

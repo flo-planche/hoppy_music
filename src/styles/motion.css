@@ -68,8 +68,8 @@ html[data-vt="to-detail"]::view-transition-new(root) { animation: 300ms ease-out
    jamais si le script motion n'a pas démarré (classe .no-motion posée par le garde-fou). */
 @media (prefers-reduced-motion: no-preference) {
     .js:not(.no-motion) [data-reveal]:not(.is-revealed) { opacity: 0; }
-    .js:not(.no-motion) [data-reveal="lines"]:not(.is-revealed),
-    .js:not(.no-motion) [data-reveal="chars"]:not(.is-revealed) { opacity: 1; visibility: hidden; }
+    /* Titres découpés : opacity seulement (pas visibility), pour qu'ils restent focusables et
+       présents dans l'arbre d'accessibilité avant leur révélation. */
 }
 
 /* Masques de lignes (SplitText, Reveal « lines » / « chars ») : l'interlignage serré des titres

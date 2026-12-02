@@ -1216,3 +1216,10 @@ a.concept-meta:hover { opacity: 0.8; }
 
 /* Fil d'Ariane : zone tactile de 44 px de haut sans changer la mise en page. */
 .breadcrumb a { display: inline-block; padding-block: 15px; margin-block: -15px; }
+
+/* Un élément qui reçoit le focus au clavier ne doit jamais rester sous la nav ou la tab bar
+   (WCAG 2.4.11). */
+html { scroll-padding-top: 110px; }
+@media (max-width: 1024px) {
+    html { scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom) + 16px); }
+}

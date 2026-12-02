@@ -246,7 +246,7 @@
 }
 .hm-hero-pause:hover { border-color: var(--color-text); }
 .hm-pause-ico { width: 8px; height: 10px; border-inline: 3px solid currentColor; box-sizing: border-box; }
-.hm-hero-pause[aria-pressed='true'] .hm-pause-ico {
+.hm-hero-pause[data-paused] .hm-pause-ico {
     border: 0;
     width: 0;
     height: 0;
@@ -256,7 +256,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .js:not(.no-motion) [data-hero-split]:not(.is-split) { visibility: hidden; animation: hm-show 0s linear 3s forwards; }
+    .js:not(.no-motion) [data-hero-split]:not(.is-split) { opacity: 0; animation: hm-show-o 0s linear 3s forwards; }
     [data-hero-fade] { transition: opacity 0.9s var(--ease-attack), transform 0.9s var(--ease-attack); }
     .js:not(.no-motion) .hm-hero:not(.is-in) [data-hero-fade] { opacity: 0; transform: translateY(14px); animation: hm-show-o 0s linear 3s forwards; }
 }
@@ -777,3 +777,9 @@
     .hm-tl-year { grid-template-columns: 4.2rem 1fr; }
     .hm-contact { min-height: 80svh; }
 }
+
+/* Clavier : le bandeau s'arrête à sa position de départ, et la rangée défile jusqu'au lien
+   qui a le focus (les copies aria-hidden ne sont jamais atteintes). */
+.js .hm-marquee:focus-within .hm-marquee-track { animation: none; }
+.hm-marquee-row { scrollbar-width: none; }
+.hm-marquee-row::-webkit-scrollbar { display: none; }

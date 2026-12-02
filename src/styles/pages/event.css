@@ -162,9 +162,9 @@
 
 /* Titre masqué jusqu'au découpage (JS) ; garde-fou CSS s'il ne démarre pas. */
 @media (prefers-reduced-motion: no-preference) {
-    .js:not(.no-motion) .ev-hero .page-title { visibility: hidden; animation: ev-failsafe 0s linear 1.6s forwards; }
+    .js:not(.no-motion) .ev-hero .page-title { opacity: 0; animation: ev-failsafe 0s linear 1.6s forwards; }
 }
-@keyframes ev-failsafe { to { visibility: visible; } }
+@keyframes ev-failsafe { to { opacity: 1; } }
 
 /* ============ Alerte (annulé / reporté) ============ */
 

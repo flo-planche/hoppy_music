@@ -11,7 +11,7 @@ const loop = names.length < 6 ? [...names, ...names] : names;
 ---
 {names.length >= 4 && (
     <div class="ev-marquee" role="region" aria-label={label} data-ev-marquee>
-        <button class="ev-marquee-pause" type="button" aria-pressed="false" data-ev-marquee-pause>Pause</button>
+        <button class="ev-marquee-pause" type="button" data-ev-marquee-pause>Pause</button>
         <ul class="ev-marquee-track">
             {loop.map((n, i) => <li aria-hidden={i >= names.length ? 'true' : undefined}>{n}<img src="/assets/images/symbole_hoppy_music.png" alt="" width="40" height="40" loading="lazy"></li>)}
             {loop.map(n => <li aria-hidden="true">{n}<img src="/assets/images/symbole_hoppy_music.png" alt="" width="40" height="40" loading="lazy"></li>)}

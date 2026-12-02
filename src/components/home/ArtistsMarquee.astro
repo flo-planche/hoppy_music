@@ -13,7 +13,7 @@ const rows = artists.length > 8 ? [artists.slice(0, half), artists.slice(half)] 
     <section class="hm-marquee" aria-labelledby="hm-artists-h" data-marquee>
         <div class="hm-marquee-head">
             <h2 class="hm-kicker" id="hm-artists-h">Ils sont passés sur nos scènes</h2>
-            <button type="button" class="hm-marquee-pause" data-marquee-pause aria-pressed="false" hidden>Pause</button>
+            <button type="button" class="hm-marquee-pause" data-marquee-pause hidden>Pause</button>
         </div>
         {rows.map((row, r) => (
             <div class:list={['hm-marquee-row', { 'hm-marquee-row--rev': r % 2 === 1 }]}>

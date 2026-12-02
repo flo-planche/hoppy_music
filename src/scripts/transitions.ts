@@ -136,5 +136,12 @@ document.addEventListener('astro:page-load', () => {
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
     target.dataset.focusTarget = '';
     target.focus({ preventScroll: true });
+    // Titre pas encore focusable (révélation en cours) : on réessaie à l'image suivante, puis <main>.
+    if (document.activeElement !== target) {
+      requestAnimationFrame(() => {
+        target.focus({ preventScroll: true });
+        if (document.activeElement !== target) document.querySelector<HTMLElement>('main')?.focus({ preventScroll: true });
+      });
+    }
   }
 });
