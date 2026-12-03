@@ -421,3 +421,9 @@ a.ip-next-title:hover { text-decoration: underline; }
 /* Reem Kufi a une espace très étroite : on l'ouvre sur les grands titres en capitales. */
 .ip-title, .ip-h2, .ip-place-title, .ip-next-title { word-spacing: 0.14em; }
 .ip-spot { scroll-margin-top: 110px; }
+
+/* Lieu principal de « Venir sur place » */
+.ip-access-spots { display: grid; gap: var(--space-sm); margin-block: var(--space-md); padding: 0; list-style: none; }
+.ip-access-spots li { padding-block: var(--space-sm); border-top: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 15px; }
+.ip-access-spots strong { color: var(--color-text); }
+.ip-access-main .ip-map { display: inline-block; margin-top: var(--space-md); }
