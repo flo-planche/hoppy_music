@@ -57,11 +57,17 @@ for (const e of published) {
 }
 const placeList = [...places.values()];
 
+// Lieu principal de « Venir sur place » : la rue du 8 Mai 1945 à Louvres (festival sur le parking
+// et dans la rue, Sessions dans les salles voisines).
+const mainPlace = places.get('rue|Louvres|rue du 8 mai 1945');
+const mainLine = mainPlace ? `Rue du 8 Mai 1945, 95380 ${mainPlace.city}` : undefined;
+
 // --- Accès publiés (par événement), sinon rien.
 const accessFacts = published
   .map(e => ({ e, items: ([['venueAccess', 'Entrée'], ['transport', 'Transports'], ['parking', 'Stationnement'], ['accessibility', 'Accessibilité']] as const).map(([k, label]) => [label, info(e, k)] as const).filter(([, v]) => v) }))
   .filter(x => x.items.length);
 const transportEvents = accessFacts.filter(x => x.items.some(([l]) => l !== 'Accessibilité'));
+const otherAccess = transportEvents.filter(x => !mainPlace?.spots.some(s => s.events.includes(x.e)));
 const accessibility = published.filter(e => info(e, 'accessibility'));
 
 // --- FAQ alimentée par les données.
@@ -197,18 +203,30 @@ const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Infos pratiques', path 
         <section class="ip-access" id="venir" aria-labelledby="venir-titre">
             <Reveal as="h2" variant="lines" id="venir-titre" class="ip-h2">Venir sur place</Reveal>
             <div class="ip-access-grid">
-                <div class="ip-access-block">
-                    <h3>Transports et stationnement</h3>
-                    {transportEvents.map(({ e, items }) => (
-                        <div class="ip-access-event">
-                            <p class="ip-access-for">Pour <a href={c.path(e)} set:html={c.titleHtml(e)} /> ({c.placeShort(e)}) :</p>
-                            <dl>
-                                {items.filter(([l]) => l !== 'Accessibilité').map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
-                            </dl>
-                        </div>
-                    ))}
-                    <p>Pour les autres lieux, et notamment ceux de {o.city}, les transports et le stationnement ne sont pas encore publiés. <a href={contact} class="email-link">Écrivez-nous</a>, on vous répondra.</p>
-                </div>
+                {mainPlace && (
+                    <div class="ip-access-block ip-access-main">
+                        <h3>{mainPlace.title}</h3>
+                        <p>C'est là que se passent la plupart de nos événements : le festival s'installe sur le parking et dans la rue, les Sessions dans les salles juste à côté.</p>
+                        <ul class="ip-access-spots">
+                            {mainPlace.spots.map(s => <li><strong>{s.name || s.note || s.line}</strong>{s.name && s.events[0].venue?.street && <Fragment>, {s.events[0].venue.street}</Fragment>} : {s.events.map((e, i) => <Fragment>{i > 0 && ', '}<a href={c.path(e)} set:html={c.titleHtml(e)} /></Fragment>)}</li>)}
+                        </ul>
+                        <p>Transports et stationnement ne sont pas encore publiés pour cette adresse. <a href={contact} class="email-link">Écrivez-nous</a>, on vous répondra.</p>
+                        <a class="ip-map" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mainLine!)}`} target="_blank" rel="noopener">Voir sur la carte<span class="visually-hidden"> : {mainLine} (Google Maps, nouvel onglet)</span></a>
+                    </div>
+                )}
+                {otherAccess.length > 0 && (
+                    <div class="ip-access-block">
+                        <h3>Autres lieux</h3>
+                        {otherAccess.map(({ e, items }) => (
+                            <div class="ip-access-event">
+                                <p class="ip-access-for">Pour <a href={c.path(e)} set:html={c.titleHtml(e)} /> ({c.placeShort(e)}) :</p>
+                                <dl>
+                                    {items.filter(([l]) => l !== 'Accessibilité').map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+                                </dl>
+                            </div>
+                        ))}
+                    </div>
+                )}
                 {accessibility.length > 0 && (
                     <div class="ip-access-block">
                         <h3>Accessibilité (PMR)</h3>
@@ -253,8 +271,9 @@ const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Infos pratiques', path 
                     </FaqItem>
                     {ages.length > 0 && (
                         <FaqItem question="C'est gratuit pour les enfants ?">
-                            <p>Pour certaines éditions, oui. L'âge limite varie :</p>
+                            <p>Oui, à tous nos événements. L'âge limite dépend de l'édition :</p>
                             <ul>{ages.map(e => <li><a href={c.path(e)} set:html={c.titleHtml(e)} /> : {lcfirst(info(e, 'agePolicy')!)}</li>)}</ul>
+                            <p>Pour les autres éditions, l'âge limite n'est pas publié : demandez-nous.</p>
                             <p>Les conditions d'accueil des mineurs non accompagnés ne sont pas publiées : posez-nous la question.</p>
                         </FaqItem>
                     )}
