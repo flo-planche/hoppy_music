@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import faqLd from './src/lib/faq-ld.mjs';
 
 // Recharge complète du serveur de dev quand data/*.json change (lu via fs, hors graphe Vite).
 const watchData = {
@@ -16,6 +17,8 @@ const watchData = {
 export default defineConfig({
   site: 'https://www.hoppymusic.fr',
   output: 'static',
+  // FAQPage ajouté au JSON-LD des pages qui ont une FAQ (lue dans le HTML rendu).
+  integrations: [faqLd()],
   trailingSlash: 'always',
   build: { format: 'directory' },
   // Ancien comportement (true) : espaces conservés entre éléments en ligne (textes éditoriaux).
