@@ -24,7 +24,7 @@ export function organizationLd(c) {
       addressCountry: 'FR',
     },
     brand: { '@id': c.brandId },
-    sameAs: [o.website, o.helloasso].filter(Boolean),
+    sameAs: [o.website, o.helloasso, o.wikidata].filter(Boolean),
   };
 }
 
@@ -37,7 +37,7 @@ export function brandLd(c) {
     name: site.brand?.name || site.name,
     url: abs('/'),
     logo: abs(site.brand?.logo || site.logo),
-    sameAs: site.socials.map(s => s.url),
+    sameAs: [...site.socials.map(s => s.url), site.brand?.wikidata].filter(Boolean),
   };
 }
 
