@@ -453,3 +453,20 @@ test('Accessibilité (HTML statique) : images dimensionnées, hero prioritaire, 
     assert.ok(!/class="footer-social-link"[^>]*aria-label=/.test(page), `${p} : aria-label sur un lien réseau du pied de page`);
   }
 });
+
+test('SEO : FAQPage lue dans le HTML d’Infos pratiques, image de partage horizontale avec dimensions', () => {
+  const raw = A.files.get('infos-pratiques/index.html');
+  const faq = ldNodes(raw).find(n => n['@type'] === 'FAQPage');
+  assert.ok(faq, 'FAQPage présent');
+  assert.equal(faq.mainEntity.length, (raw.match(/<details class="faq-item"/g) || []).length);
+  for (const q of faq.mainEntity) {
+    assert.match(q.name, / \?$/, 'question avec espace avant « ? »');
+    assert.ok(q.acceptedAnswer.text.length > 20 && !/[<>]/.test(q.acceptedAnswer.text));
+  }
+  for (const p of ['index.html', 'mentions-legales/index.html']) {
+    const h = A.files.get(p);
+    const w = Number(/og:image:width" content="(\d+)/.exec(h)?.[1]);
+    const ht = Number(/og:image:height" content="(\d+)/.exec(h)?.[1]);
+    assert.ok(w > ht, `${p} : image de partage horizontale`);
+  }
+});

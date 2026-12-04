@@ -5,8 +5,10 @@
   "locale": "fr_FR",
   "timeZone": "Europe/Paris",
   "defaultImage": {
-    "src": "/assets/images/events/festival-2024/4.jpg",
-    "alt": "Concert du Hoppy Music Festival à Louvres, Val-d'Oise"
+    "src": "/assets/images/events/festival-2024/2.jpg",
+    "alt": "Duo de guitaristes acoustiques chantant en plein air au Hoppy Music Festival 2024 à Louvres",
+    "width": 1600,
+    "height": 1131
   },
   "logo": "/assets/images/HOPPY_MUSIC_Logo.png",
   "organization": {

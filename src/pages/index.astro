@@ -27,7 +27,7 @@ const lcp = d.heroSlides[0]?.photo;
     path="/"
     footerExclude={["benevoles"]}
     footerContactAnchor
-    image={lcp ? { src: lcp.src, alt: lcp.alt } : c.site.defaultImage}
+    image={lcp ? { src: lcp.src, alt: lcp.alt, width: lcp.width, height: lcp.height } : c.site.defaultImage}
     section="home"
     navTransparent
     mainClass="home-main"
