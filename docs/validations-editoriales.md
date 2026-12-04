@@ -32,23 +32,20 @@ Aucune de ces informations n'a été inventée ; les champs inconnus restent vid
 | V6 | Types confirmés : Emile, Jayp, A Lady, AJIL, KOMLILY, Guillaume Viollet en solo ; Marcelle Julien (duo), Platband, Tony Bird & Friends, Yepa Quartet, Random DJ Crew (duo) en groupe | Clos. Tous les artistes ont un `type`, balisage `performer` complet (PR #23) |
 | V2 | Festival 2027 : « normalement le 11 septembre 2027 », pas encore arrêté | Rien de publié tant que la date n'est pas confirmée |
 | V12 | Search Console, Bing Webmaster Tools et Umami en place | Clos |
+| V4 | Adresses déjà fournies : festival 2024 Chemin de Chennevières (Louvres), Brasserie d'Orville 29 rue de Paris (Louvres) | Clos. Toutes les éditions ont une adresse dans `venue` |
+| V11 | Nom et siège repris de l'Annuaire des Entreprises (15 rue de Paris, 95380 Louvres), publiés dans les mentions légales | Clos |
 
 ## Points ouverts
 
 | # | Priorité | Sujet | État actuel des données | Action |
 |---|---|---|---|---|
-| V1 | P0 | **Horaire de la Session Jazz** : 17h–1h (site, HelloAsso, affiche) vs 17h–22h (fiche mairie) | 17h → 1h conservé (l'affiche de l'organisateur confirme 1h) | Confirmer ; demander la correction de la fiche mairie (Q1) |
 | V2 | P0 | Date et lieu du **festival 2027** | « 3ᵉ édition annoncée pour 2027, date à venir », sans page | Publier dès confirmation (Q2) |
 | V3 | P1 | Orthographe **Espace Culturel Bernard-Dague** (site) ou « Bernard Dague » (affiche) ; **Gymnase Jean Colignon** ; casse **Novy Collectif** (texte source : « Novy collectif ») | Valeurs actuelles conservées | Vérifier auprès de la mairie et des artistes (Q5, Q8) |
-| V4 | P1 | Adresses : lieu précis du festival 2024 ; nom du lieu du festival 2026 (6 rue du 8 Mai 1945, même adresse que le Gymnase Jean Colignon) ; adresse de la Brasserie d'Orville | **Partiellement résolu** : Session #1 (95440 Écouen, cour arrière de la Mairie, `venue.note`) et Session Roller (6 rue du 8 Mai 1945) complétées | Compléter `venue` (Q7) |
 | V5 | P1 | **Programmation Jazz** : orthographe de Guillaume & Jonathan, Plat Band, Random DJ Crew, Tony Bird & Friends, Yep4 (le manifeste photo écrit « YEP4 ») ; ordre et horaires de passage ; style de chacun | Les 5 noms sont dans `performers`, sans style, sans créneau, sans type | Valider les noms ; ne pas rapprocher Random DJ Crew de Randomprogression (Q1) |
-| V6 | P1 | Type de chaque artiste (groupe ou personne) pour le balisage `performer` | **La Malle = MusicGroup** (source : « trio parisien »), Session #1 et festival 2024. Aucun autre type renseigné | Ajouter `type` artiste par artiste (Q6) |
 | V7 | P2 | Transports, stationnement, accessibilité PMR, accueil des mineurs, paiement sur place, capacité | Session #1 : accès, stationnement, transports d'avril 2025. Session Roller : règlement. Ailleurs : rien | Réponses validées par lieu/événement |
 | V8 | P2 | Tarifs des autres éditions | **Partiellement résolu** : festival 2024, festival 2026 (gratuit jusqu'à 18h puis 5 €) et Session Roller (5 €, gratuit moins de 18 ans) en `priceText`. Session #2 : tarif inconnu | Compléter Session #2 (Q4) |
 | V9 | P2 | Droits d'utilisation et crédits des photos | Crédit « Emmanuel Bonjour » renseigné pour le festival 2026 uniquement | Confirmer droits, crédits et licence (Q11) |
 | V10 | P2 | Politique vis-à-vis des robots d'entraînement IA (GPTBot, etc.) | Inchangée : tout robot autorisé (`User-agent: *`) | Décision de l'association ; OAI-SearchBot/Googlebot/Bingbot doivent rester autorisés |
-| V11 | P2 | Nom légal exact de l'association, adresse du siège | Seule la ville (Louvres, 95380) est publiée. `alternateName` « Culture Louvres & Alentours » (forme du logo) | Ne rien ajouter sans validation (Q10) |
-| V12 | P2 | Accès Google Search Console, Bing Webmaster Tools, analytics | Aucun outil de mesure installé | Donner les accès, soumettre `https://www.hoppymusic.fr/sitemap.xml` (Q12) |
 | V13 | P1 | **Noms de scène du festival 2026** : la source ne donne que des comptes Instagram (@a_lady_music, @marcelle_julien_off, @ajilinsta, @komlily.off, @emberdriveband, @benjaminbbeennjjaammiinn, @randomprogression) | `name` = pseudo Instagram (« @… »), `instagram` = URL reconstruite depuis le pseudo | Valider chaque nom de scène, l'accord pour lier les comptes et la validité des URL (Q6) |
 | V14 | P1 | Le festival est-il « annuel » ? Pas d'édition en 2025 | Plus aucun « annuel » ni dans les données ni dans les pages (migration Astro) | Formulation retenue : « éditions 2024 et 2026 » |
 | V15 | P1 | « Plusieurs scènes » au festival (accueil) | Aucune source ; Session Roller : « 1 grande scène » | Retirer, ou confirmer |
