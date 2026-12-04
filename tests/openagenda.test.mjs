@@ -64,3 +64,17 @@ test('event:kit : textes de diffusion tirés des données, sans tiret long ni fa
   const bare = buildKit({ ...jazz, venue: null, priceText: undefined }, site);
   assert.match(bare, /À compléter avant diffusion :[\s\S]*lieu \(venue\)[\s\S]*tarifs \(priceText\)/);
 });
+
+test('OpenAgenda automatique : seuls les événements publiés, à venir et modifiés partent', async () => {
+  const { eventsToSync } = await import('../scripts/openagenda-sync.mjs');
+  const now = Date.parse('2026-10-01T12:00:00+02:00');
+  const base = { ...jazz, publication: 'published' };
+  assert.deepEqual(eventsToSync([base], [base], now), [], 'inchangé');
+  assert.deepEqual(eventsToSync([base], [{ ...base, priceText: 'Entrée 6 €' }], now), [jazz.id], 'modifié');
+  assert.deepEqual(eventsToSync([], [base], now), [jazz.id], 'nouveau');
+  assert.deepEqual(eventsToSync([base], [{ ...base, openagenda: { agenda: 1, uid: 2 } }], now), [], 'uid écrit en retour : pas de boucle');
+  assert.deepEqual(eventsToSync([], [{ ...base, openagenda: false }], now), [], 'fiche gérée à la main');
+  assert.deepEqual(eventsToSync([], [{ ...base, publication: 'draft' }], now), [], 'brouillon');
+  assert.deepEqual(eventsToSync([], [base], Date.parse('2026-12-01T12:00:00+01:00')), [], 'terminé');
+  assert.deepEqual(validateEvents([{ ...jazz, openagenda: false }]), []);
+});

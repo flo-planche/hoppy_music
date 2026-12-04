@@ -427,6 +427,7 @@
       "kind": "festival",
       "publication": "published",
       "status": "scheduled",
+      "openagenda": false,
       "edition": 2,
       "title": "Hoppy Music Festival 2026",
       "seoTitle": "Hoppy Music Festival 2026 à Louvres, 12 septembre",

@@ -29,6 +29,8 @@ const cut = (s, max) => (s.length <= max ? s : s.slice(0, max - 1).replace(/\s+\
 export function buildKit(event, site, now = Date.now()) {
   if (!event.startDate || !hasTime(event.startDate)) throw new Error(`${event.id} : date et heure de début requises`);
   const url = site.baseUrl + eventPath(event);
+  // Liens suivis dans Umami (rubrique Campagnes) : d'où viennent les visites. Mairie et presse gardent l'adresse nue.
+  const tag = (source, medium) => `${url}?utm_source=${source}&utm_medium=${medium}&utm_campaign=${event.id}`;
   const start = toInstant(event.startDate);
   const o = site.organization;
   const v = event.venue;
@@ -55,7 +57,7 @@ export function buildKit(event, site, now = Date.now()) {
   const reviews = site.brand?.googleReviews;
   if (!reviews) missing.push('lien des avis Google (site.json, brand.googleReviews)');
 
-  const gbpText = cut([desc, `Au programme : ${lineup}.`, `Tarifs : ${price}.`, ticket ? 'Réservation en ligne sur HelloAsso.' : `Toutes les infos : ${url}`].join('\n\n'), 1500);
+  const gbpText = cut([desc, `Au programme : ${lineup}.`, `Tarifs : ${price}.`, ticket ? 'Réservation en ligne sur HelloAsso.' : `Toutes les infos : ${tag('google', 'fiche')}`].join('\n\n'), 1500);
 
   const md = `# Kit de diffusion : ${title}
 
@@ -87,7 +89,7 @@ ${missing.length ? `**À compléter avant diffusion :**\n${missing.map(m => `- $
 - **Début** : ${fmtNum.format(new Date(start))}${hours ? `, ${hours.split(' à ')[0]}` : ''}
 - **Fin** : ${event.endDate ? `${fmtNum.format(new Date(toInstant(event.endDate)))}${hasTime(event.endDate) ? `, ${hours.split(' à ')[1] || ''}` : ''}` : TODO}
 - **Photo** : la photo de hero de l'événement (pas l'affiche seule)
-- **Bouton** : ${ticket ? `« Réserver » → ${ticket}` : `« En savoir plus » → ${url}`}
+- **Bouton** : ${ticket ? `« Réserver » → ${ticket}` : `« En savoir plus » → ${tag('google', 'fiche')}`}
 - **Description** :
 
 ${gbpText}
@@ -97,7 +99,7 @@ ${gbpText}
 - **Nom** : ${title}
 - **Date et heure** : ${when}
 - **Lieu** : ${place}
-- **Lien billetterie** : ${ticket || url}
+- **Lien billetterie** : ${ticket || tag('facebook', 'evenement')}
 - **Description** :
 
 ${desc}
@@ -105,7 +107,7 @@ ${desc}
 Au programme : ${lineup}.
 Tarifs : ${price}.
 ${short ? `${short}\n` : ''}
-Toutes les infos : ${url}
+Toutes les infos : ${tag('facebook', 'evenement')}
 Organisé par l'association ${o.name}.
 
 ## 3. Mail à la mairie de Louvres
@@ -149,7 +151,7 @@ Photos et infos : ${url}
 
 ## 5. Message aux artistes
 
-Bonjour ! La page de la soirée est en ligne : ${url}
+Bonjour ! La page de la soirée est en ligne : ${tag('instagram', 'artistes')}
 Si vous pouvez la partager (story, post ou lien en bio), ça nous aide beaucoup à être trouvés sur Google. Pensez à nous identifier : @${(site.socials.find(s => s.name === 'Instagram')?.url || '').match(/instagram\.com\/([^/]+)/)?.[1] || 'hoppymusic_festival'}.
 À très vite !
 
@@ -157,7 +159,7 @@ ${insta.length ? `Comptes Instagram connus : ${insta.map(p => `${p.name} ${p.ins
 
 ## 6. Après la soirée : merci et avis
 
-Merci à tous d'être venus ${atThe} ! Les photos arrivent sur le site : ${url}
+Merci à tous d'être venus ${atThe} ! Les photos arrivent sur le site : ${tag('instagram', 'remerciement')}
 Si la soirée vous a plu, un avis Google nous aide énormément : ${reviews || TODO}
 `;
   return md;
