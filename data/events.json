@@ -239,6 +239,7 @@
         },
         {
           "name": "Emile",
+          "type": "Person",
           "style": "House tech",
           "slot": "À partir de 20h"
         },
@@ -314,6 +315,7 @@
       "performers": [
         {
           "name": "Jayp",
+          "type": "Person",
           "style": "Pop",
           "slot": "17h-20h"
         },
@@ -447,21 +449,25 @@
       "performers": [
         {
           "name": "A Lady",
+          "type": "Person",
           "style": "Mélodies envoûtantes",
           "instagram": "https://www.instagram.com/a_lady_music/"
         },
         {
           "name": "Marcelle Julien",
+          "type": "MusicGroup",
           "style": "Pop française",
           "instagram": "https://www.instagram.com/marcelle_julien_off/"
         },
         {
           "name": "AJIL",
+          "type": "Person",
           "style": "Reggae / pop / rap",
           "instagram": "https://www.instagram.com/ajilinsta/"
         },
         {
           "name": "KOMLILY",
+          "type": "Person",
           "style": "Vibes caribéennes",
           "instagram": "https://www.instagram.com/komlily.off/"
         },
@@ -561,21 +567,26 @@
       "performers": [
         {
           "name": "Guillaume Viollet",
+          "type": "Person",
           "instagram": "https://www.instagram.com/guillaume.viollet/"
         },
         {
-          "name": "Platband"
+          "name": "Platband",
+          "type": "MusicGroup"
         },
         {
           "name": "Tony Bird & Friends",
+          "type": "MusicGroup",
           "instagram": "https://www.instagram.com/antoine_tonybird/"
         },
         {
           "name": "Yepa Quartet",
+          "type": "MusicGroup",
           "instagram": "https://www.instagram.com/yepa.quartet/"
         },
         {
           "name": "Random DJ Crew",
+          "type": "MusicGroup",
           "slot": "Entre les concerts et en fin de soirée"
         }
       ],
