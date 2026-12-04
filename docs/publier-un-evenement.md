@@ -22,8 +22,36 @@ Trois commandes font le travail mécanique ; le contrôle final liste tout ce qu
    Redimensionne (1600 px et 800 px, vignette 400 px pour l'affiche), range les fichiers et les déclare dans `data/photos.json`. Reste à écrire pour chaque photo `alt`, `subject`, `performer` si un artiste est dessus, choisir **une** `heroCandidate` horizontale, et retirer le champ `source`.
 4. **Contrôler** : `npm run event:check -- session-2027-electro`. Les ✖ bloquent le build ; les – sont des oublis possibles (billetterie, adresse, photo de hero, texte au futur sur une archive…). Puis passer `"publication": "published"`.
 5. **Publier** : `npm run build && npm test`, commit, push (ou PR). Rien d'autre à modifier : accueil, agenda, page Sessions/Festival, page de l'événement, Infos pratiques (lieux, FAQ, tarifs), Qui sommes-nous (frise), sitemap, `llms.txt` et JSON-LD se mettent à jour seuls. Quand une date est publiée, « Agenda 2027 à venir » laisse automatiquement place au prochain rendez-vous.
+6. **Diffuser** (le même jour) :
+   ```
+   npm run event:openagenda -- session-2027-electro --send
+   npm run event:kit -- session-2027-electro
+   ```
+   Le premier envoie l'événement sur OpenAgenda (agendas de Louvres, Roissy Pays de France, communes voisines). Le second écrit `diffusion/<id>.md` (dossier hors Git) : le calendrier daté de J-28 à J+2 et tous les textes prêts à coller, tirés d'`events.json` (post Google, événement Facebook, mail à la mairie, communiqué de presse, message aux artistes, post de remerciement avec le lien des avis). Ce qui manque (lieu, tarifs, billetterie) est listé en tête du kit. Puis, le même jour : demander l'indexation de la page dans Search Console et publier le post « Événement » sur la fiche Google (voir « Diffusion complète » plus bas).
 
-**Après la soirée** : ajouter les photos (étape 3), réécrire `description` et `cardText` au passé, ajouter `pastNote` si souhaité (sans promettre de date non annoncée), passer `ticketing.state` à `closed`. `npm run event:check` signale les formules au futur restées sur une archive.
+**Après la soirée** : ajouter les photos (étape 3), réécrire `description` et `cardText` au passé, ajouter `pastNote` si souhaité (sans promettre de date non annoncée), passer `ticketing.state` à `closed`. `npm run event:check` signale les formules au futur restées sur une archive. Ajouter aussi 3 à 5 photos sur la fiche Google (aucune où l'on voit des enfants) et publier le post de remerciement du kit, avec le lien des avis.
+
+## Diffusion complète : qui fait quoi, et quand
+
+Tout part de la page du site : chaque relais doit pointer vers son adresse (`https://www.hoppymusic.fr/sessions/<slug>/` ou `/festival/<année>/`). C'est ce qui fait monter le site dans Google. Le kit (`npm run event:kit -- <id>`) contient les textes de chaque ligne.
+
+| Quand | Action | Qui |
+|---|---|---|
+| Date confirmée | Page publiée, envoi OpenAgenda, kit généré | Claude |
+| Date confirmée | Search Console → « Inspection de l'URL » → « Demander une indexation » (Bing : automatique via IndexNow) | Claude |
+| Date confirmée | Fiche Google → « Ajouter une mise à jour » → « Événement » (section 1 du kit) | Claude ou l'asso |
+| Date confirmée | Événement Facebook avec le lien de la page (section 2) | l'asso |
+| Date confirmée | Formulaire Apidae Val d'Oise Tourisme (repris par Grand Roissy et Visit Paris Region) | l'asso |
+| J-28 | Mail à la mairie de Louvres (section 3) | l'asso |
+| J-21 | Communiqué à la presse locale (section 4), message aux artistes pour qu'ils partagent la page (section 5) | l'asso |
+| Billetterie ouverte | `ticketing` à jour, OpenAgenda relancé, kit régénéré, bouton « Réserver » ajouté au post Google, nouvelle demande d'indexation | Claude |
+| J-7 | Rappel Instagram et Facebook avec le lien de la page | l'asso |
+| Jour J | QR code des avis Google (`docs/qr-avis-google.png`, lien dans `site.json` → `brand.googleReviews`) imprimé au bar et à l'accueil | l'asso |
+| J+2 | Photos sur le site et sur la fiche Google, textes au passé | Claude |
+| J+2 | Post de remerciement avec le lien des avis (section 6), réponse à chaque avis | l'asso |
+| Changement (horaire, report, annulation) | `events.json` à jour, OpenAgenda relancé, post Google modifié, mot aux relais déjà contactés | Claude, puis l'asso pour les mails |
+
+La fiche Bing Places est synchronisée avec la fiche Google : rien à faire de ce côté. Chaque mois : point Search Console et Bing Webmaster Tools (requêtes, pages indexées, erreurs).
 
 **Photos choisies à la main** (diaporama de l'accueil, en-têtes des pages Agenda, Sessions, Festival, Infos pratiques et Qui sommes-nous, mur « Ceux qui font Hoppy Music », bande du pied de page) : dans `data/site.json`, rubrique `curation` (`homeSlides`, `intros`, `homeFaces`, `footerStrip`). `npm run event:check` vérifie que chaque photo citée existe, qu'aucune ne sert deux fois entre le diaporama, les en-têtes et le pied de page, et rappelle quand la dernière soirée n'y figure pas.
 

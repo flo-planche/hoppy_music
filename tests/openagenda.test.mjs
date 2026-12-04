@@ -48,3 +48,19 @@ test('OA05 — champ openagenda accepté s\'il est bien formé', () => {
   assert.deepEqual(validateEvents([{ ...jazz, openagenda: { agenda: 1, uid: 2 } }]), []);
   assert.equal(validateEvents([{ ...jazz, openagenda: { uid: '2' } }]).length, 1);
 });
+
+test('event:kit : textes de diffusion tirés des données, sans tiret long ni fait manquant caché', async () => {
+  const { buildKit } = await import('../scripts/event-kit.mjs');
+  const { loadData } = await import('../src/lib/data.mjs');
+  const { site, events } = loadData();
+  const jazz = events.find(e => e.id === 'session-2026-jazz');
+  const kit = buildKit(jazz, site, Date.parse('2026-10-01T12:00:00+02:00'));
+  assert.ok(!/[—–]/.test(kit), 'aucun tiret long');
+  assert.ok(kit.includes('https://www.hoppymusic.fr/sessions/jazz-2026/'));
+  assert.ok(kit.includes('organise la Hoppy Music Session #4 : Jazz'));
+  assert.ok(kit.includes(site.brand.googleReviews));
+  assert.ok(kit.includes('Entrée 5 €'));
+  assert.ok(!kit.includes('date passée'), 'calendrier calculé depuis le 1er octobre');
+  const bare = buildKit({ ...jazz, venue: null, priceText: undefined }, site);
+  assert.match(bare, /À compléter avant diffusion :[\s\S]*lieu \(venue\)[\s\S]*tarifs \(priceText\)/);
+});

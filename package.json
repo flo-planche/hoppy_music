@@ -15,7 +15,8 @@
     "event:new": "node scripts/event-new.mjs",
     "event:photos": "node scripts/event-photos.mjs",
     "event:check": "node scripts/event-check.mjs",
-    "event:openagenda": "node scripts/event-openagenda.mjs"
+    "event:openagenda": "node scripts/event-openagenda.mjs",
+    "event:kit": "node scripts/event-kit.mjs"
   },
   "dependencies": {
     "@fontsource/permanent-marker": "5.3.0",

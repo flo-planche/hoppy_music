@@ -1,5 +1,7 @@
 # Fiche de diffusion d'un événement (modèle)
 
+Plus besoin de remplir ce modèle à la main : `npm run event:kit -- <id>` produit la fiche et tous les textes (post Google, Facebook, mairie, presse, artistes, avis) à partir de `data/events.json`. Calendrier et répartition des rôles : `docs/publier-un-evenement.md`, « Diffusion complète ». Le modèle ci-dessous reste comme liste des informations à réunir.
+
 À remplir depuis `data/events.json` et à transmettre aux relais : Ville de Louvres, agendas du territoire, Grand Roissy Tourisme si pertinent, HelloAsso, presse locale, partenaires. Ne rien publier à leur place sans accès ni accord. Les agendas sur OpenAgenda (Louvres, Roissy Pays de France, communes voisines, Île-de-France) se remplissent avec `npm run event:openagenda` : liste et méthode dans `docs/publier-un-evenement.md`, « Agendas extérieurs ».
 
 - **Nom** : Hoppy Music Session #N — Thème / Hoppy Music Festival AAAA
