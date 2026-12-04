@@ -272,6 +272,8 @@ test('JSON-LD : types valides, organisation et marque, fil d’Ariane', () => {
   assert.equal(home[0].url, `${BASE}/qui-sommes-nous/`);
   assert.equal(home[0].brand['@id'], `${BASE}/#brand`);
   assert.ok(home[1].sameAs.includes('https://www.instagram.com/hoppymusic_festival/'));
+  assert.ok(home[1].sameAs.includes('https://www.wikidata.org/wiki/Q142380414'));
+  assert.ok(home[0].sameAs.includes('https://www.wikidata.org/wiki/Q142380423'));
   const fest = ldNodes(A.files.get('festival/2026/index.html')).find(n => Array.isArray(n['@type']));
   assert.deepEqual(fest['@type'], ['Festival', 'MusicEvent']);
   assert.equal(fest.startDate, '2026-09-12T15:00:00+02:00');

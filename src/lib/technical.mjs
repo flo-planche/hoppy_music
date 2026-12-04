@@ -66,6 +66,7 @@ Ce fichier est généré automatiquement depuis les mêmes données que le site.
 - Organisateur : association ${o.name}, créée en ${o.foundingYear} à ${o.city} (${o.postalCode}, ${o.department})
 - Éditions : ${festivals.length} Hoppy Music Festival, ${c.lists.sessions().length} Hoppy Music Sessions
 - Comptes officiels : ${[...c.site.socials.map(s => s.url), o.helloasso, o.website].filter(Boolean).join(', ')}
+- Wikidata : ${[c.site.brand?.wikidata, o.wikidata].filter(Boolean).join(', ')}
 - Contact : ${c.abs('/qui-sommes-nous/#contact')}
 
 ## Prochains rendez-vous
