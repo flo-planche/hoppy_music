@@ -46,7 +46,7 @@ Tout part de la page du site : chaque relais doit pointer vers son adresse (`htt
 | J-21 | Communiqué à la presse locale (section 4), message aux artistes pour qu'ils partagent la page (section 5) | l'asso |
 | Billetterie ouverte | `ticketing` à jour, OpenAgenda relancé, kit régénéré, bouton « Réserver » ajouté au post Google, nouvelle demande d'indexation | Claude |
 | J-7 | Rappel Instagram et Facebook avec le lien de la page | l'asso |
-| Jour J | QR code des avis Google (`docs/qr-avis-google.png`, lien dans `site.json` → `brand.googleReviews`) imprimé au bar et à l'accueil | l'asso |
+| Jour J | Affiche A4 `docs/affiche-accueil.pdf` (photos de la soirée + QR code des avis Google) imprimée à l'accueil et au bar. QR seul : `docs/qr-avis-google.png`, lien dans `site.json` → `brand.googleReviews` | l'asso |
 | J+2 | Photos sur le site et sur la fiche Google, textes au passé | Claude |
 | J+2 | Post de remerciement avec le lien des avis (section 6), réponse à chaque avis | l'asso |
 | Changement (horaire, report, annulation) | `events.json` à jour, OpenAgenda relancé, post Google modifié, mot aux relais déjà contactés | Claude, puis l'asso pour les mails |
