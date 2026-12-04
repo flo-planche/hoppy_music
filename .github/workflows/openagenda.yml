@@ -1,0 +1,60 @@
+name: OpenAgenda — envoi automatique des événements modifiés
+
+# À chaque push sur main qui touche data/events.json, scripts/openagenda-sync.mjs compare les
+# événements avec la version d'avant le push et envoie sur OpenAgenda ceux qui sont publiés, à
+# venir et nouveaux ou modifiés (report, annulation, billetterie ouverte, complet…). Les uid
+# OpenAgenda obtenus sont recommités dans data/events.json.
+# Un événement marqué "openagenda": false (fiche gérée à la main) n'est jamais envoyé.
+# Secrets du dépôt requis : OPENAGENDA_SECRET_KEY et OPENAGENDA_AGENDA_UID. Sans eux, rien n'est envoyé.
+
+on:
+  push:
+    branches: [main]
+    paths: [data/events.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: openagenda
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Version d'avant le push
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE:data/events.json" 2>/dev/null; then
+            git show "$BEFORE:data/events.json" > "$RUNNER_TEMP/before.json"
+          else
+            git show HEAD^:data/events.json > "$RUNNER_TEMP/before.json" 2>/dev/null || echo '{"events":[]}' > "$RUNNER_TEMP/before.json"
+          fi
+      - name: Envoi
+        env:
+          OPENAGENDA_SECRET_KEY: ${{ secrets.OPENAGENDA_SECRET_KEY }}
+          OPENAGENDA_AGENDA_UID: ${{ secrets.OPENAGENDA_AGENDA_UID }}
+        run: |
+          if [ -z "$OPENAGENDA_SECRET_KEY" ] || [ -z "$OPENAGENDA_AGENDA_UID" ]; then
+            echo "::notice::Secrets OpenAgenda absents : simulation seulement."
+            node scripts/openagenda-sync.mjs "$RUNNER_TEMP/before.json"
+          else
+            node scripts/openagenda-sync.mjs "$RUNNER_TEMP/before.json" --send
+          fi
+      - name: Commit des uid OpenAgenda
+        run: |
+          if git diff --quiet data/events.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "OpenAgenda : uid des événements envoyés" data/events.json
+          git push origin HEAD:main

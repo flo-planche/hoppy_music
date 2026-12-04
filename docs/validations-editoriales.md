@@ -23,6 +23,16 @@ Aucune de ces informations n'a été inventée ; les champs inconnus restent vid
 | — | Comptes Instagram des autres artistes : à relever dans les posts @hoppymusic_festival. Confirmés : Starmonger (Bandcamp officiel), Tony Bird & Friends (@antoine_tonybird, post Jazz). Platband : pas de réseau social | Starmonger ajouté ; Jazz en attente (voir ci-dessous) |
 | V5 (à revoir) | Les posts Instagram de la Session Jazz annoncent : Yepa Quartet (@yepa.quartet), Tony Bird & Friends (@antoine_tonybird), Guillaume Viollet (@guillaume.viollet), Platband. Le site affiche : Guillaume & Jonathan, Plat Band, Random DJ Crew, Tony Bird & Friends, Yep4 | Tranché le 02/12/2026 : noms des posts retenus (Guillaume Viollet, Platband, Tony Bird & Friends, Yepa Quartet, avec leurs Instagram ; Platband sans réseau) ; Random DJ Crew reste, DJ entre les concerts et en fin de soirée. Photos et textes renommés |
 
+## Réponses de l'association (04/12/2026)
+
+| # | Réponse | Effet sur le site |
+|---|---|---|
+| V1 | On ne demande pas de correction à la mairie | Clos. Le site garde 17h → 1h |
+| V4 | Le lieu du festival 2026 est simplement « Rue du 8 Mai 1945 » (Louvres), sans autre nom | Clos. `venue` déjà renseigné ainsi, pas de `name` |
+| V6 | Types confirmés : Emile, Jayp, A Lady, AJIL, KOMLILY, Guillaume Viollet en solo ; Marcelle Julien (duo), Platband, Tony Bird & Friends, Yepa Quartet, Random DJ Crew (duo) en groupe | Clos. Tous les artistes ont un `type`, balisage `performer` complet (PR #23) |
+| V2 | Festival 2027 : « normalement le 11 septembre 2027 », pas encore arrêté | Rien de publié tant que la date n'est pas confirmée |
+| V12 | Search Console, Bing Webmaster Tools et Umami en place | Clos |
+
 ## Points ouverts
 
 | # | Priorité | Sujet | État actuel des données | Action |

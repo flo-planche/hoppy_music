@@ -48,7 +48,7 @@ export interface HoppyEvent {
   images?: Photo[];
   ticketing?: { state: string; url?: string; cancellationInfo?: string; postponementInfo?: string };
   announcedYear?: number;
-  /** Fiche OpenAgenda (scripts/event-openagenda.mjs). */
-  openagenda?: { agenda: number; uid: number };
+  /** Fiche OpenAgenda (scripts/event-openagenda.mjs) ; false = fiche gérée à la main, jamais envoyée. */
+  openagenda?: { agenda: number; uid: number } | false;
   [key: string]: unknown;
 }

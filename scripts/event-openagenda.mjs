@@ -156,6 +156,7 @@ async function main() {
   const event = events.find(e => e.id === id);
   if (!event) fail(`Événement « ${id} » introuvable dans data/events.json`);
   if (event.publication !== 'published') fail(`${id} est en brouillon : publier l'événement sur le site d'abord.`);
+  if (event.openagenda === false) fail(`${id} : fiche OpenAgenda gérée à la main ("openagenda": false), rien n'est envoyé.`);
   const site = readJson('site.json');
   const photos = readJson('photos.json');
 
