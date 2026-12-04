@@ -286,8 +286,11 @@ test('JSON-LD : types valides, organisation et marque, fil d’Ariane', () => {
 test('eventLd n’émet de performer que pour un type confirmé', () => {
   const raw = A.files.get('festival/2026/index.html');
   const fest = ldNodes(raw).find(n => n.startDate === '2026-09-12T15:00:00+02:00');
-  // Types confirmés par l'association le 02/12/2026 : Ember Drive, Benjamin Landry, Randomprogression.
-  assert.deepEqual(fest.performer.map(p => [p['@type'], p.name]), [['MusicGroup', 'Ember Drive'], ['Person', 'Benjamin Landry'], ['Person', 'Randomprogression']]);
+  // Types confirmés par l'association (02/12 et 04/12/2026) ; un duo est un MusicGroup.
+  assert.deepEqual(fest.performer.map(p => [p['@type'], p.name]), [
+    ['Person', 'A Lady'], ['MusicGroup', 'Marcelle Julien'], ['Person', 'AJIL'], ['Person', 'KOMLILY'],
+    ['MusicGroup', 'Ember Drive'], ['Person', 'Benjamin Landry'], ['Person', 'Randomprogression'],
+  ]);
   assert.ok(raw.includes('A Lady'), 'programmation visible en HTML (nom de scène)');
   assert.match(raw, /<a href="https:\/\/www\.instagram\.com\/a_lady_music\/" target="_blank" rel="noopener"/);
   const malle = ldNodes(A.files.get('sessions/la-malle-ariel-weiss-2025/index.html')).find(n => n['@type'] === 'MusicEvent');
