@@ -657,8 +657,8 @@
         "state": "not-announced"
       },
       "updatedAt": "2026-12-21",
-      "description": "La Session Roller revient au gymnase Jean-Colignon, avec la piste et la scène comme en 2026. La programmation, les horaires et le tarif seront publiés ici.",
-      "cardText": "Retour de la piste de roller au gymnase Jean-Colignon.",
+      "description": "En mai 2026, la première Session Roller avait installé une piste et une scène dans le gymnase Jean-Colignon : on venait rider ou simplement écouter, avec quatre artistes de 17h à 1h, un foodtruck et de la bière artisanale. On remet ça le samedi 20 mars 2027, au même endroit, 6 rue du 8 Mai 1945 à Louvres. Côté musique, il y en aura pour toutes les générations, des années 80 aux sons que les ados écoutent aujourd'hui. Pensez à vos rollers : l'an dernier, il n'y avait pas de location sur place. La programmation, les horaires et le tarif seront publiés ici.",
+      "cardText": "Retour de la piste de roller au gymnase Jean-Colignon, en musique des années 80 à aujourd'hui.",
       "images": [
         {
           "src": "/assets/images/events/session-2026-roller/5.jpg",
@@ -667,7 +667,8 @@
           "height": 1200,
           "alt": "DJ aux platines dans la fumée turquoise, Session Roller 2026"
         }
-      ]
+      ],
+      "seoDescription": "Session Roller à Louvres (95) le samedi 20 mars 2027 au gymnase Jean-Colignon : piste de roller et musique de toutes les générations, des années 80 à aujourd'hui."
     },
     {
       "id": "session-2027-guinguette",
@@ -692,7 +693,7 @@
         "state": "not-announced"
       },
       "updatedAt": "2026-12-21",
-      "description": "Une Session en plein air au bois des Marlots, façon guinguette. La programmation, les horaires et le tarif seront publiés ici.",
+      "description": "Jusqu'ici, les Sessions se passaient en salle : à La Grange à Dîmes d'Écouen, à la Brasserie d'Orville, au gymnase Jean-Colignon et à l'espace culturel Bernard-Dague. Pour la Session #6, on sort en plein air, façon guinguette, le samedi 15 mai 2027 au bois des Marlots, rue des Marlots à Louvres. La programmation, les horaires et le tarif seront publiés ici.",
       "cardText": "En plein air, au bois des Marlots.",
       "images": [
         {
@@ -702,7 +703,8 @@
           "height": 1131,
           "alt": "Duo de guitares acoustiques en plein air, Hoppy Music Festival 2024"
         }
-      ]
+      ],
+      "seoDescription": "Guinguette en plein air au bois des Marlots, à Louvres (95), le samedi 15 mai 2027 : la Session #6 de Hoppy Music. Programmation bientôt en ligne."
     },
     {
       "id": "session-2027-afro",
@@ -727,7 +729,7 @@
         "state": "not-announced"
       },
       "updatedAt": "2026-12-21",
-      "description": "Une Session consacrée aux musiques afro, en plein air sur la raquette Malraux. La programmation, les horaires et le tarif seront publiés ici.",
+      "description": "La Session #7 sera consacrée aux musiques afro, le samedi 3 juillet 2027, en plein air sur la raquette Malraux, rue André-Malraux à Louvres, à côté du collège. L'afrobeat a déjà eu sa place aux Sessions : Novy Collectif en avait joué un set à la Session Roller de mai 2026. La programmation, les horaires et le tarif seront publiés ici.",
       "cardText": "Musiques afro en plein air, sur la raquette Malraux.",
       "images": [
         {
@@ -738,7 +740,8 @@
           "credit": "Emmanuel Bonjour",
           "alt": "Une chanteuse et une danseuse sur scène, Hoppy Music Festival 2026"
         }
-      ]
+      ],
+      "seoDescription": "Session Afro en plein air à Louvres (95), le samedi 3 juillet 2027, sur la raquette Malraux : musiques afro, programmation bientôt en ligne."
     },
     {
       "id": "festival-2027",
@@ -760,8 +763,8 @@
         "state": "not-announced"
       },
       "updatedAt": "2026-12-21",
-      "description": "La 3ᵉ édition du Hoppy Music Festival, rue du 8 Mai 1945 à Louvres, au même endroit qu'en 2026. La programmation sera annoncée ici.",
-      "cardText": "3ᵉ édition, rue du 8 Mai 1945. Programmation à venir.",
+      "description": "Le Hoppy Music Festival revient pour sa 3ᵉ édition le samedi 11 septembre 2027, rue du 8 Mai 1945 à Louvres, au même endroit qu'en 2026. La première édition avait eu lieu en 2024, chemin de Chennevières. L'an dernier, sept artistes s'étaient succédé sur scène, avec les bières de la Brasserie d'Orville, des foodtrucks et un village d'artisans et d'associations. Le village sera de retour en 2027, et la programmation restera éclectique, comme les deux premières fois. Elle sera annoncée ici.",
+      "cardText": "3ᵉ édition, rue du 8 Mai 1945 : concerts éclectiques et village d'artisans et d'associations. Programmation à venir.",
       "images": [
         {
           "src": "/assets/images/events/festival-2026/photo-04.jpg",
@@ -771,7 +774,8 @@
           "credit": "Emmanuel Bonjour",
           "alt": "Un batteur en plein soleil, Hoppy Music Festival 2026"
         }
-      ]
+      ],
+      "seoDescription": "Hoppy Music Festival 2027, 3ᵉ édition, le samedi 11 septembre à Louvres (95), rue du 8 Mai 1945 : concerts éclectiques et village d'artisans. Programmation à venir."
     }
   ]
 }
