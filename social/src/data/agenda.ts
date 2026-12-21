@@ -30,6 +30,7 @@ export function agendaFromEvents(year: number) {
         kind: e.kind,
         name: e.kind === 'session' ? e.theme || '' : 'Festival',
         num: e.title?.match(/#\d+/)?.[0],
+        edition: e.kind === 'festival' ? (site.events as Ev[]).filter(f => f.kind === 'festival' && f.startDate && f.startDate <= e.startDate!).length : undefined,
         place: (e.venue?.name || e.venue?.street || e.venue?.city || '').toUpperCase(),
       };
     });

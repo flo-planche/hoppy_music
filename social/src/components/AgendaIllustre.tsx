@@ -14,6 +14,7 @@ const Name: React.FC<{ it: AgendaItem; size: number }> = ({ it, size }) => (
     {it.kind === 'session' && <span style={{ fontFamily: fonts.session, fontWeight: 400, textTransform: 'none', fontSize: size * 0.82, marginRight: size * 0.22 }}>Session</span>}
     {it.num && <span style={{ marginRight: size * 0.3 }}>{it.num}</span>}
     {it.name}
+    {it.edition && <span style={{ fontFamily: fonts.session, fontWeight: 400, textTransform: 'none', fontSize: size * 0.82, marginLeft: size * 0.3 }}>{it.edition}e édition</span>}
   </span>
 );
 
