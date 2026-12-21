@@ -11,6 +11,7 @@ const label = (size: number, extra: React.CSSProperties = {}): React.CSSProperti
 const Name: React.FC<{ it: AgendaItem; size: number }> = ({ it, size }) => (
   <span style={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: size, lineHeight: 1, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
     {it.kind === 'session' && <span style={{ fontFamily: fonts.session, fontWeight: 400, textTransform: 'none', fontSize: size * 0.82, marginRight: size * 0.22 }}>Session</span>}
+    {it.num && <span style={{ marginRight: size * 0.3 }}>{it.num}</span>}
     {it.name}
   </span>
 );
@@ -83,16 +84,17 @@ export const AgendaFilIllustre: React.FC<Props> = ({ items, footer }) => (
 );
 
 /** D. LE HOUBLON DU T-SHIRT : le dessin du t-shirt Hoppy Music en tête, le titre dessous, puis les pistes. */
-export const TSHIRT = { w: 952, h: 1133, height: 740, top: 236 };
+export const TSHIRT = { w: 952, h: 1133, height: 720, top: 236 };
 export const AgendaTshirt: React.FC<Props> = p => {
   const w = TSHIRT.height * TSHIRT.w / TSHIRT.h;
   return (
     <AbsoluteFill style={{ color: colors.text }}>
       <Img src={staticFile('doodles/houblon-tshirt.svg')} style={{ position: 'absolute', top: TSHIRT.top, left: 540 - w / 2, width: w, height: TSHIRT.height }} />
-      <div style={{ position: 'absolute', top: TSHIRT.top + TSHIRT.height + 34, left: 0, width: 1080, textAlign: 'center' }}>
+      <div style={{ position: 'absolute', top: TSHIRT.top + TSHIRT.height + 22, left: 0, width: 1080, textAlign: 'center' }}>
+        <div style={label(24, { letterSpacing: '0.3em', marginBottom: 14 })}>Hoppy Music · Louvres (95)</div>
         <div style={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 104, lineHeight: 1, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>Agenda 2027</div>
       </div>
-      <Pistes {...p} top={TSHIRT.top + TSHIRT.height + 170} pad={24} />
+      <Pistes {...p} top={TSHIRT.top + TSHIRT.height + 196} pad={22} />
     </AbsoluteFill>
   );
 };
