@@ -1,0 +1,30 @@
+// Agenda tiré de data/events.json du site : aucune date recopiée à la main.
+import site from '../../../data/events.json';
+import type { AgendaItem } from '../components/AgendaText';
+
+interface Ev {
+  publication: string;
+  status: string;
+  kind: 'session' | 'festival';
+  theme?: string;
+  startDate?: string;
+  venue?: { name?: string | null; street?: string | null; city: string } | null;
+}
+
+const MONTHS = ['JANV.', 'FÉV.', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUIL.', 'AOÛT', 'SEPT.', 'OCT.', 'NOV.', 'DÉC.'];
+
+export function agendaFromEvents(year: number) {
+  const items: AgendaItem[] = (site.events as Ev[])
+    .filter(e => e.publication === 'published' && e.status === 'scheduled' && e.startDate?.startsWith(String(year)))
+    .sort((a, b) => a.startDate!.localeCompare(b.startDate!))
+    .map(e => {
+      const [, m, d] = e.startDate!.slice(0, 10).split('-').map(Number);
+      return {
+        date: `${d} ${MONTHS[m - 1]}`,
+        kind: e.kind,
+        name: e.kind === 'session' ? e.theme || '' : 'Festival',
+        place: (e.venue?.name || e.venue?.street || e.venue?.city || '').toUpperCase(),
+      };
+    });
+  return { title: `Agenda ${year}`, subtitle: 'LOUVRES (95)', footer: 'Programmation à venir sur hoppymusic.fr', items };
+}

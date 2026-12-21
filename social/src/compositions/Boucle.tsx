@@ -1,0 +1,86 @@
+import React from 'react';
+import { AbsoluteFill, Img, staticFile } from 'remotion';
+import { z } from 'zod';
+import { loadBrandFonts } from '../brand/fonts';
+import { colors, formats, type FormatId } from '../brand/tokens';
+import { Background } from '../components/Background';
+import { BoilDefs } from '../components/Boil';
+import { Doodle } from '../components/Doodle';
+import { DoodleField } from '../components/DoodleField';
+import { AgendaText } from '../components/AgendaText';
+import { Filtre } from '../components/Filtre';
+import { Grain } from '../components/Grain';
+import { SafeZones } from '../components/SafeZones';
+
+loadBrandFonts();
+
+const doodle = z.object({
+  src: z.string(),
+  x: z.number(),
+  y: z.number(),
+  w: z.number(),
+  rotate: z.number().optional(),
+  motion: z.enum(['float', 'sway', 'pulse', 'spin', 'bounce', 'none']).optional(),
+  amp: z.number().optional(),
+  cycles: z.number().int().optional(),
+  offset: z.number().optional(),
+  opacity: z.number().optional(),
+});
+
+export const boucleSchema = z.object({
+  format: z.enum(['story', 'post', 'google', 'facebook']),
+  durationSeconds: z.number().min(2).max(30),
+  background: z.object({
+    type: z.enum(['video', 'photo']),
+    src: z.string(),
+    rate: z.number().optional(),
+    startAt: z.number().optional(),
+    crossfade: z.number().optional(),
+    /** Cadrage horizontal de la vidéo/photo dans le cadre, en % (50 = centré). */
+    focusX: z.number().optional(),
+  }),
+  /** Voile sombre sur le fond, 0..1. */
+  overlay: z.number().min(0).max(1),
+  /** Calque fixe par-dessus (PNG transparent exporté de Figma : textes, logo). */
+  layer: z.string().optional(),
+  doodles: z.array(doodle),
+  /** Remplissage automatique de l'espace libre par les dessins (facultatif). */
+  field: z.object({ seed: z.number().optional(), themes: z.array(z.string()).optional(), big: z.tuple([z.number(), z.number()]).optional(), small: z.tuple([z.number(), z.number()]).optional(), gap: z.number().optional(), themeShare: z.number().optional(), opacity: z.number().optional() }).optional(),
+  /** Textures « filtre » des posts Figma. */
+  filtre: z.boolean(),
+  /** Agenda posé en dur par-dessus (facultatif). */
+  agenda: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    footer: z.string(),
+    items: z.array(z.object({ date: z.string(), kind: z.enum(['session', 'festival']), name: z.string(), place: z.string() })),
+  }).optional(),
+  grain: z.number().min(0).max(0.3),
+  showSafeZones: z.boolean(),
+});
+
+export type BoucleProps = z.infer<typeof boucleSchema>;
+
+/**
+ * Boucle infinie : fond vidéo au ralenti (ou photo), voile, calque fixe, dessins qui bougent.
+ * Aucune apparition de texte : tout ce qui est écrit reste fixe du début à la fin.
+ */
+export const Boucle: React.FC<BoucleProps> = ({ format, background, overlay, filtre, agenda, field, layer, doodles, grain, showSafeZones }) => {
+  const f = formats[format as FormatId];
+  return (
+    <AbsoluteFill style={{ backgroundColor: colors.bg }}>
+      <BoilDefs />
+      <AbsoluteFill style={{ ['--focus-x' as string]: `${background.focusX ?? 50}%` }}>
+        <Background {...background} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ backgroundColor: `rgba(24,22,23,${overlay})` }} />
+      {filtre && <Filtre />}
+      <Grain opacity={grain} />
+      {layer && <Img src={staticFile(layer)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />}
+      {agenda && <AgendaText {...agenda} top={f.safe.top} left={f.safe.left} right={f.safe.right} />}
+      {field && <DoodleField {...field} />}
+      {doodles.map((d, i) => <Doodle key={i} {...d} />)}
+      <SafeZones safe={f.safe} show={showSafeZones} />
+    </AbsoluteFill>
+  );
+};
