@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { colors, fonts } from '../brand/tokens';
 import type { AgendaItem } from './AgendaText';
 
@@ -15,15 +15,14 @@ const Name: React.FC<{ it: AgendaItem; size: number }> = ({ it, size }) => (
   </span>
 );
 
-/** Les quatre pistes : numéro, soirée et lieu, date en grand à droite. */
-const Pistes: React.FC<Props & { top: number; L?: number; R?: number }> = ({ items, footer, top, L = 90, R = 990 }) => (
+/** Les quatre pistes : la soirée, la date en grand à droite (pas d'adresse). */
+const Pistes: React.FC<Props & { top: number; L?: number; R?: number; pad?: number }> = ({ items, footer, top, L = 90, R = 990, pad = 28 }) => (
   <div style={{ position: 'absolute', top, left: L, width: R - L }}>
     <div style={{ height: 4, background: colors.text }} />
     {items.map(it => (
-      <div key={it.dm} style={{ display: 'flex', alignItems: 'center', gap: 26, padding: '28px 0', borderBottom: '2px solid rgba(251,252,251,0.5)' }}>
+      <div key={it.dm} style={{ display: 'flex', alignItems: 'center', gap: 26, padding: `${pad}px 0`, borderBottom: '2px solid rgba(251,252,251,0.5)' }}>
         <div style={{ flex: 1 }}>
-          <Name it={it} size={44} />
-          <div style={label(26, { marginTop: 10, letterSpacing: '0.04em' })}>{it.place}</div>
+          <Name it={it} size={50} />
         </div>
         <span style={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 70, lineHeight: 1 }}>{it.dm}</span>
       </div>
@@ -77,9 +76,23 @@ export const AgendaFilIllustre: React.FC<Props> = ({ items, footer }) => (
       <div key={it.dm} style={{ position: 'absolute', top: FIL2_STOPS[i].y - 36, left: 168 }}>
         <div style={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 76, lineHeight: 0.9, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{it.day} {it.month}</div>
         <div style={{ marginTop: 12 }}><Name it={it} size={40} /></div>
-        <div style={label(26, { marginTop: 9, letterSpacing: '0.04em' })}>{it.place}</div>
       </div>
     ))}
     <div style={{ position: 'absolute', top: 1600, left: 168, ...label(26, { letterSpacing: '0.04em', textTransform: 'none', fontWeight: 400 }) }}>{footer}</div>
   </AbsoluteFill>
 );
+
+/** D. LE HOUBLON DU T-SHIRT : le dessin du t-shirt Hoppy Music en tête, le titre dessous, puis les pistes. */
+export const TSHIRT = { w: 952, h: 1133, height: 740, top: 236 };
+export const AgendaTshirt: React.FC<Props> = p => {
+  const w = TSHIRT.height * TSHIRT.w / TSHIRT.h;
+  return (
+    <AbsoluteFill style={{ color: colors.text }}>
+      <Img src={staticFile('doodles/houblon-tshirt.svg')} style={{ position: 'absolute', top: TSHIRT.top, left: 540 - w / 2, width: w, height: TSHIRT.height }} />
+      <div style={{ position: 'absolute', top: TSHIRT.top + TSHIRT.height + 34, left: 0, width: 1080, textAlign: 'center' }}>
+        <div style={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 104, lineHeight: 1, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>Agenda 2027</div>
+      </div>
+      <Pistes {...p} top={TSHIRT.top + TSHIRT.height + 170} pad={24} />
+    </AbsoluteFill>
+  );
+};
