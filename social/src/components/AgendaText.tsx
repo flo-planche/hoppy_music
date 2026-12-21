@@ -16,6 +16,8 @@ export interface AgendaItem {
   theme?: string;
   /** Numéro de la Session tiré du titre du site (« #5 »). */
   num?: string;
+  /** Numéro d'édition du festival, compté dans data/events.json. */
+  edition?: number;
 }
 
 /**
