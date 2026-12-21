@@ -21,7 +21,10 @@ export const FPS = 30;
  * description et musique en bas. Post 4:5 : la grille du profil recadre en 3:4 (45 px haut et bas).
  */
 export const formats = {
-  story: { width: 1080, height: 1920, safe: { top: 220, bottom: 420, left: 64, right: 150 } },
+  /** Story : Meta conseille 250 px libres en haut (compte, barre de progression) et en bas (réponse). */
+  story: { width: 1080, height: 1920, safe: { top: 250, bottom: 250, left: 64, right: 64 } },
+  /** Reel : description en bas, boutons like/partage à droite. */
+  reel: { width: 1080, height: 1920, safe: { top: 220, bottom: 420, left: 64, right: 150 } },
   post: { width: 1080, height: 1350, safe: { top: 64, bottom: 64, left: 64, right: 64 } },
   google: { width: 1200, height: 900, safe: { top: 48, bottom: 48, left: 48, right: 48 } },
   facebook: { width: 1920, height: 1005, safe: { top: 48, bottom: 48, left: 96, right: 96 } },

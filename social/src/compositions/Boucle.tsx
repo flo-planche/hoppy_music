@@ -9,6 +9,7 @@ import { Doodle } from '../components/Doodle';
 import { DoodleField } from '../components/DoodleField';
 import { AgendaCentre } from '../components/AgendaCentre';
 import { AgendaCalendrier, AgendaFil, AgendaTracklist } from '../components/AgendaConcepts';
+import { AgendaDisque, AgendaFilIllustre, AgendaPochette } from '../components/AgendaIllustre';
 import { DoodleLayout } from '../components/DoodleLayout';
 import { Filtre } from '../components/Filtre';
 import { Grain } from '../components/Grain';
@@ -30,7 +31,7 @@ const doodle = z.object({
 });
 
 export const boucleSchema = z.object({
-  format: z.enum(['story', 'post', 'google', 'facebook']),
+  format: z.enum(['story', 'reel', 'post', 'google', 'facebook']),
   durationSeconds: z.number().min(2).max(30),
   background: z.object({
     type: z.enum(['video', 'photo']),
@@ -60,7 +61,7 @@ export const boucleSchema = z.object({
   /** Composition de dessins calculée par scripts/pack.mjs. */
   layout: z.string().optional(),
   /** Concept de mise en page de l'agenda. */
-  concept: z.enum(['centre', 'calendrier', 'tracklist', 'fil']).optional(),
+  concept: z.enum(['centre', 'calendrier', 'tracklist', 'fil', 'disque', 'pochette', 'filillustre']).optional(),
   /** Haut du bloc agenda, en px. */
   agendaTop: z.number().optional(),
   /** Texte seul sur fond transparent (sert à mesurer les zones de texte). */
@@ -77,7 +78,7 @@ export type BoucleProps = z.infer<typeof boucleSchema>;
  */
 export const Boucle: React.FC<BoucleProps> = ({ format, background, overlay, filtre, agenda, field, layer, doodles, grain, showSafeZones, layout, agendaTop, textOnly, concept }) => {
   const f = formats[format as FormatId];
-  const C = { calendrier: AgendaCalendrier, tracklist: AgendaTracklist, fil: AgendaFil }[concept as string];
+  const C = { calendrier: AgendaCalendrier, tracklist: AgendaTracklist, fil: AgendaFil, disque: AgendaDisque, pochette: AgendaPochette, filillustre: AgendaFilIllustre }[concept as string];
   const text = agenda && (C ? <C {...agenda} /> : <AgendaCentre {...agenda} top={agendaTop ?? f.safe.top + 80} />);
   if (textOnly) return <AbsoluteFill>{text}</AbsoluteFill>;
   return (
