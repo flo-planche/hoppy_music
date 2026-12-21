@@ -633,6 +633,145 @@
         "agenda": 3504934,
         "uid": 64179174
       }
+    },
+    {
+      "id": "session-2027-roller",
+      "slug": "roller-2027",
+      "kind": "session",
+      "publication": "published",
+      "status": "scheduled",
+      "edition": 5,
+      "title": "Hoppy Music Session #5 : Roller",
+      "shortTitle": "Session Roller",
+      "theme": "Roller",
+      "anchor": "session-5",
+      "startDate": "2027-03-20",
+      "venue": {
+        "name": "Gymnase Jean Colignon",
+        "street": "6 rue du 8 Mai 1945",
+        "postalCode": "95380",
+        "city": "Louvres",
+        "country": "FR"
+      },
+      "ticketing": {
+        "state": "not-announced"
+      },
+      "updatedAt": "2026-12-21",
+      "description": "La Session Roller revient au gymnase Jean-Colignon, avec la piste et la scène comme en 2026. La programmation, les horaires et le tarif seront publiés ici.",
+      "cardText": "Retour de la piste de roller au gymnase Jean-Colignon.",
+      "images": [
+        {
+          "src": "/assets/images/events/session-2026-roller/5.jpg",
+          "src800": "/assets/images/events/session-2026-roller/5-800.jpg",
+          "width": 1600,
+          "height": 1200,
+          "alt": "DJ aux platines dans la fumée turquoise, Session Roller 2026"
+        }
+      ]
+    },
+    {
+      "id": "session-2027-guinguette",
+      "slug": "guinguette-2027",
+      "kind": "session",
+      "publication": "published",
+      "status": "scheduled",
+      "edition": 6,
+      "title": "Hoppy Music Session #6 : Guinguette",
+      "shortTitle": "Session Guinguette",
+      "theme": "Guinguette",
+      "anchor": "session-6",
+      "startDate": "2027-05-15",
+      "venue": {
+        "name": "Bois des Marlots",
+        "street": "Rue des Marlots",
+        "postalCode": "95380",
+        "city": "Louvres",
+        "country": "FR"
+      },
+      "ticketing": {
+        "state": "not-announced"
+      },
+      "updatedAt": "2026-12-21",
+      "description": "Une Session en plein air au bois des Marlots, façon guinguette. La programmation, les horaires et le tarif seront publiés ici.",
+      "cardText": "En plein air, au bois des Marlots.",
+      "images": [
+        {
+          "src": "/assets/images/events/festival-2024/2.jpg",
+          "src800": "/assets/images/events/festival-2024/2-800.jpg",
+          "width": 1600,
+          "height": 1131,
+          "alt": "Duo de guitares acoustiques en plein air, Hoppy Music Festival 2024"
+        }
+      ]
+    },
+    {
+      "id": "session-2027-afro",
+      "slug": "afro-2027",
+      "kind": "session",
+      "publication": "published",
+      "status": "scheduled",
+      "edition": 7,
+      "title": "Hoppy Music Session #7 : Afro",
+      "shortTitle": "Session Afro",
+      "theme": "Afro",
+      "anchor": "session-7",
+      "startDate": "2027-07-03",
+      "venue": {
+        "name": "Raquette Malraux",
+        "street": "Rue André Malraux",
+        "postalCode": "95380",
+        "city": "Louvres",
+        "country": "FR"
+      },
+      "ticketing": {
+        "state": "not-announced"
+      },
+      "updatedAt": "2026-12-21",
+      "description": "Une Session consacrée aux musiques afro, en plein air sur la raquette Malraux. La programmation, les horaires et le tarif seront publiés ici.",
+      "cardText": "Musiques afro en plein air, sur la raquette Malraux.",
+      "images": [
+        {
+          "src": "/assets/images/events/festival-2026/photo-03.jpg",
+          "src800": "/assets/images/events/festival-2026/photo-03-800.jpg",
+          "width": 1600,
+          "height": 1282,
+          "credit": "Emmanuel Bonjour",
+          "alt": "Une chanteuse et une danseuse sur scène, Hoppy Music Festival 2026"
+        }
+      ]
+    },
+    {
+      "id": "festival-2027",
+      "slug": "2027",
+      "kind": "festival",
+      "publication": "published",
+      "status": "scheduled",
+      "edition": 3,
+      "title": "Hoppy Music Festival 2027",
+      "shortTitle": "3ᵉ édition",
+      "startDate": "2027-09-11",
+      "venue": {
+        "street": "Rue du 8 Mai 1945",
+        "postalCode": "95380",
+        "city": "Louvres",
+        "country": "FR"
+      },
+      "ticketing": {
+        "state": "not-announced"
+      },
+      "updatedAt": "2026-12-21",
+      "description": "La 3ᵉ édition du Hoppy Music Festival, rue du 8 Mai 1945 à Louvres, au même endroit qu'en 2026. La programmation sera annoncée ici.",
+      "cardText": "3ᵉ édition, rue du 8 Mai 1945. Programmation à venir.",
+      "images": [
+        {
+          "src": "/assets/images/events/festival-2026/photo-04.jpg",
+          "src800": "/assets/images/events/festival-2026/photo-04-800.jpg",
+          "width": 1600,
+          "height": 1067,
+          "credit": "Emmanuel Bonjour",
+          "alt": "Un batteur en plein soleil, Hoppy Music Festival 2026"
+        }
+      ]
     }
   ]
 }
