@@ -7,7 +7,8 @@ import { Background } from '../components/Background';
 import { BoilDefs } from '../components/Boil';
 import { Doodle } from '../components/Doodle';
 import { DoodleField } from '../components/DoodleField';
-import { AgendaText } from '../components/AgendaText';
+import { AgendaCentre } from '../components/AgendaCentre';
+import { DoodleLayout } from '../components/DoodleLayout';
 import { Filtre } from '../components/Filtre';
 import { Grain } from '../components/Grain';
 import { SafeZones } from '../components/SafeZones';
@@ -55,6 +56,12 @@ export const boucleSchema = z.object({
     footer: z.string(),
     items: z.array(z.object({ date: z.string(), kind: z.enum(['session', 'festival']), name: z.string(), place: z.string() })),
   }).optional(),
+  /** Composition de dessins calculée par scripts/pack.mjs. */
+  layout: z.string().optional(),
+  /** Haut du bloc agenda, en px. */
+  agendaTop: z.number().optional(),
+  /** Texte seul sur fond transparent (sert à mesurer les zones de texte). */
+  textOnly: z.boolean().optional(),
   grain: z.number().min(0).max(0.3),
   showSafeZones: z.boolean(),
 });
@@ -65,8 +72,10 @@ export type BoucleProps = z.infer<typeof boucleSchema>;
  * Boucle infinie : fond vidéo au ralenti (ou photo), voile, calque fixe, dessins qui bougent.
  * Aucune apparition de texte : tout ce qui est écrit reste fixe du début à la fin.
  */
-export const Boucle: React.FC<BoucleProps> = ({ format, background, overlay, filtre, agenda, field, layer, doodles, grain, showSafeZones }) => {
+export const Boucle: React.FC<BoucleProps> = ({ format, background, overlay, filtre, agenda, field, layer, doodles, grain, showSafeZones, layout, agendaTop, textOnly }) => {
   const f = formats[format as FormatId];
+  const text = agenda && <AgendaCentre {...agenda} top={agendaTop ?? f.safe.top + 80} />;
+  if (textOnly) return <AbsoluteFill>{text}</AbsoluteFill>;
   return (
     <AbsoluteFill style={{ backgroundColor: colors.bg }}>
       <BoilDefs />
@@ -77,7 +86,8 @@ export const Boucle: React.FC<BoucleProps> = ({ format, background, overlay, fil
       {filtre && <Filtre />}
       <Grain opacity={grain} />
       {layer && <Img src={staticFile(layer)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />}
-      {agenda && <AgendaText {...agenda} top={f.safe.top} left={f.safe.left} right={f.safe.right} />}
+      {text}
+      {layout && <DoodleLayout name={layout} />}
       {field && <DoodleField {...field} />}
       {doodles.map((d, i) => <Doodle key={i} {...d} />)}
       <SafeZones safe={f.safe} show={showSafeZones} />
