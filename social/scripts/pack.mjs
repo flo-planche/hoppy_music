@@ -82,7 +82,7 @@ async function place(id, sizes, rotAmp, gap, kind, tries = 1500, spread = false)
 
 // 1. grands motifs : thèmes demandés d'abord, une seule variante par famille
 const fams = [...new Set(lib.big.map(b => b.fam))];
-const themed = shuffle([...new Set(cfg.themes.flatMap(t => lib.themes[t]))]);
+const themed = shuffle([...new Set(cfg.themes.flatMap(t => lib.themes[t]))].filter(f => !(cfg.excludeFamilies || []).includes(f)));
 const order = [...themed, ...shuffle(fams.filter(f => !themed.includes(f) && !(cfg.excludeFamilies || []).includes(f)))];
 let nBig = 0;
 for (const f of order) {
@@ -100,7 +100,7 @@ let nLinks = 0;
 for (const [a, b] of steps) {
   let fails = 0;
   while (fails < (cfg.links.patience ?? 40) && nLinks < (cfg.links.max ?? 999)) {
-    const pool = lib.small.filter(s => (uses[s.id] || 0) < 2 && (cfg.links.kinds || ['coeur', 'etoile', 'eclat', 'note', 'trait']).includes(s.kind));
+    const pool = lib.small.filter(s => (uses[s.id] || 0) < (cfg.links.maxUses ?? 2) && (cfg.links.kinds || ['coeur', 'etoile', 'eclat', 'note', 'trait']).includes(s.kind));
     if (!pool.length) break;
     const m = pool[Math.floor(r() * pool.length)];
     if (await place(m.id, [a + r() * (b - a)], 25, cfg.links.gap, m.kind, 600)) { uses[m.id] = (uses[m.id] || 0) + 1; nLinks++; fails = 0; } else fails++;
