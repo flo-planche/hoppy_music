@@ -1,10 +1,10 @@
 // Catalogue des dessins : familles (un seul motif par famille dans un visuel) et liaisons.
 import fs from 'fs';
 const fam = {
-  chopes: 'm000 m085 m302', chope: 'm007', guitare: 'm001 m182', houblon: 'm003 m184 m303 m665',
+  chopes: 'm000 m085 m302 m007', guitare: 'm001 m182', houblon: 'm003 m184 m303 m665',
   platines: 'm004 m185 m552', tente: 'm005 m189', foodtruck: 'm006', caravane: 'm086', dj: 'm009 m519 m191',
   enceinte: 'm010', guirlande: 'm011 m301 m590', vinyle: 'm012', live: 'm014 m186', guitariste: 'm016 m190',
-  batteur: 'm017 m187 m553', verre: 'm611', chapiteau: 'm083', chanteur: 'm084', feu: 'm087 m307', micro: 'm089',
+  batteur: 'm017 m187 m553', chapiteau: 'm083', chanteur: 'm084', feu: 'm087 m307', micro: 'm089',
   panneau: 'm090', danseur: 'm183', standjazz: 'm297', saxo: 'm298', trompette: 'm300', portee: 'm299 m305 m308 m311',
   jazzlive: 'm304', bouteilles: 'm306', transat: 'm309 m310', rollercouple: 'm586', rollerdanseur: 'm587 m588',
   rollerfille: 'm592', rollersaut: 'm593', rollerparty: 'm589', boombox: 'm591',
@@ -12,7 +12,7 @@ const fam = {
 const themes = {
   roller: 'rollercouple rollerdanseur rollerfille rollersaut rollerparty boombox',
   jazz: 'standjazz saxo trompette portee jazzlive',
-  biere: 'chopes chope houblon bouteilles verre',
+  biere: 'chopes houblon bouteilles',
   musique: 'guitare platines dj enceinte vinyle live guitariste batteur chanteur micro danseur boombox',
   festival: 'tente foodtruck caravane guirlande chapiteau feu panneau transat houblon',
 };

@@ -1,0 +1,195 @@
+{
+ "name": "filillustre",
+ "W": 1080,
+ "H": 1920,
+ "seed": 6,
+ "linkUses": 4,
+ "keepoutPng": "out/textonly-filillustre.png",
+ "textGap": 30,
+ "groups": [
+  {
+   "name": "roller",
+   "regions": [
+    {
+     "type": "ellipse",
+     "cx": 874,
+     "cy": 656,
+     "rx": 178,
+     "ry": 118
+    }
+   ],
+   "families": [],
+   "stroke": 6,
+   "big": {
+    "max": 2,
+    "size": [
+     95,
+     165
+    ],
+    "gap": 5,
+    "rot": 8
+   },
+   "links": {
+    "sizes": [
+     [
+      28,
+      38
+     ],
+     [
+      20,
+      26
+     ],
+     [
+      14,
+      18
+     ]
+    ],
+    "gap": 5,
+    "patience": 80,
+    "max": 12
+   },
+   "motifs": [
+    "m589",
+    "m587"
+   ]
+  },
+  {
+   "name": "guinguette",
+   "regions": [
+    {
+     "type": "ellipse",
+     "cx": 874,
+     "cy": 916,
+     "rx": 178,
+     "ry": 118
+    }
+   ],
+   "families": [],
+   "stroke": 6,
+   "big": {
+    "max": 2,
+    "size": [
+     95,
+     165
+    ],
+    "gap": 5,
+    "rot": 8
+   },
+   "links": {
+    "sizes": [
+     [
+      28,
+      38
+     ],
+     [
+      20,
+      26
+     ],
+     [
+      14,
+      18
+     ]
+    ],
+    "gap": 5,
+    "patience": 80,
+    "max": 12
+   },
+   "motifs": [
+    "m000",
+    "m011"
+   ]
+  },
+  {
+   "name": "afro",
+   "regions": [
+    {
+     "type": "ellipse",
+     "cx": 874,
+     "cy": 1176,
+     "rx": 178,
+     "ry": 118
+    }
+   ],
+   "families": [],
+   "stroke": 6,
+   "big": {
+    "max": 2,
+    "size": [
+     95,
+     165
+    ],
+    "gap": 5,
+    "rot": 8
+   },
+   "links": {
+    "sizes": [
+     [
+      28,
+      38
+     ],
+     [
+      20,
+      26
+     ],
+     [
+      14,
+      18
+     ]
+    ],
+    "gap": 5,
+    "patience": 80,
+    "max": 12
+   },
+   "motifs": [
+    "m183",
+    "m591"
+   ]
+  },
+  {
+   "name": "festival",
+   "regions": [
+    {
+     "type": "ellipse",
+     "cx": 874,
+     "cy": 1436,
+     "rx": 178,
+     "ry": 118
+    }
+   ],
+   "families": [],
+   "stroke": 6,
+   "big": {
+    "max": 2,
+    "size": [
+     95,
+     165
+    ],
+    "gap": 5,
+    "rot": 8
+   },
+   "links": {
+    "sizes": [
+     [
+      28,
+      38
+     ],
+     [
+      20,
+      26
+     ],
+     [
+      14,
+      18
+     ]
+    ],
+    "gap": 5,
+    "patience": 80,
+    "max": 12
+   },
+   "motifs": [
+    "m665",
+    "m005"
+   ]
+  }
+ ]
+}

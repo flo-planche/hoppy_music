@@ -4,349 +4,407 @@
    "id": "m000",
    "fam": "chopes",
    "w": 358,
-   "h": 233
+   "h": 233,
+   "sw": 0.0368
   },
   {
    "id": "m085",
    "fam": "chopes",
    "w": 334,
-   "h": 220
+   "h": 220,
+   "sw": 0.0409
   },
   {
    "id": "m302",
    "fam": "chopes",
    "w": 608,
-   "h": 403
+   "h": 403,
+   "sw": 0.0477
   },
   {
    "id": "m007",
-   "fam": "chope",
+   "fam": "chopes",
    "w": 210,
-   "h": 244
+   "h": 244,
+   "sw": 0.0544
   },
   {
    "id": "m001",
    "fam": "guitare",
    "w": 291,
-   "h": 363
+   "h": 363,
+   "sw": 0.0386
   },
   {
    "id": "m182",
    "fam": "guitare",
    "w": 1147,
-   "h": 1525
+   "h": 1525,
+   "sw": 0.0324
   },
   {
    "id": "m003",
    "fam": "houblon",
    "w": 286,
-   "h": 339
+   "h": 339,
+   "sw": 0.0474
   },
   {
    "id": "m184",
    "fam": "houblon",
    "w": 1123,
-   "h": 1351
+   "h": 1351,
+   "sw": 0.0501
   },
   {
    "id": "m303",
    "fam": "houblon",
    "w": 432,
-   "h": 553
+   "h": 553,
+   "sw": 0.0606
   },
   {
    "id": "m665",
    "fam": "houblon",
    "w": 222,
-   "h": 303
+   "h": 303,
+   "sw": 0.0532
   },
   {
    "id": "m004",
    "fam": "platines",
    "w": 498,
-   "h": 170
+   "h": 170,
+   "sw": 0.0258
   },
   {
    "id": "m185",
    "fam": "platines",
    "w": 1480,
-   "h": 691
+   "h": 691,
+   "sw": 0.028
   },
   {
    "id": "m552",
    "fam": "platines",
    "w": 335,
-   "h": 157
+   "h": 157,
+   "sw": 0.028
   },
   {
    "id": "m005",
    "fam": "tente",
    "w": 368,
-   "h": 218
+   "h": 218,
+   "sw": 0.0382
   },
   {
    "id": "m189",
    "fam": "tente",
    "w": 1117,
-   "h": 846
+   "h": 846,
+   "sw": 0.0456
   },
   {
    "id": "m006",
-   "fam": "foodtruck",
+   "fam": "vehicule",
    "w": 342,
-   "h": 169
+   "h": 169,
+   "sw": 0.0385
   },
   {
    "id": "m086",
-   "fam": "caravane",
+   "fam": "vehicule",
    "w": 290,
-   "h": 162
+   "h": 162,
+   "sw": 0.0445
   },
   {
    "id": "m009",
    "fam": "dj",
    "w": 258,
-   "h": 194
+   "h": 194,
+   "sw": 0.0502
   },
   {
    "id": "m519",
    "fam": "dj",
    "w": 330,
-   "h": 310
+   "h": 310,
+   "sw": 0.0566
   },
   {
    "id": "m191",
    "fam": "dj",
    "w": 749,
-   "h": 703
+   "h": 703,
+   "sw": 0.0568
   },
   {
    "id": "m010",
    "fam": "enceinte",
    "w": 223,
-   "h": 251
+   "h": 251,
+   "sw": 0.0553
   },
   {
    "id": "m011",
-   "fam": "guirlande",
+   "fam": "fanions",
    "w": 354,
-   "h": 114
+   "h": 114,
+   "sw": 0.0412
   },
   {
    "id": "m301",
-   "fam": "guirlande",
+   "fam": "fanions",
    "w": 1075,
-   "h": 249
+   "h": 249,
+   "sw": 0.0229
   },
   {
    "id": "m590",
-   "fam": "guirlande",
+   "fam": "fanions",
    "w": 245,
-   "h": 65
+   "h": 65,
+   "sw": 0.0234
   },
   {
    "id": "m012",
    "fam": "vinyle",
    "w": 230,
-   "h": 169
+   "h": 169,
+   "sw": 0.0565
   },
   {
    "id": "m014",
    "fam": "live",
    "w": 308,
-   "h": 122
+   "h": 122,
+   "sw": 0.0443
   },
   {
    "id": "m186",
    "fam": "live",
    "w": 1261,
-   "h": 769
+   "h": 769,
+   "sw": 0.0404
   },
   {
    "id": "m016",
-   "fam": "guitariste",
+   "fam": "guitare",
    "w": 198,
-   "h": 194
+   "h": 194,
+   "sw": 0.0675
   },
   {
    "id": "m190",
-   "fam": "guitariste",
+   "fam": "guitare",
    "w": 708,
-   "h": 795
+   "h": 795,
+   "sw": 0.0591
   },
   {
    "id": "m017",
    "fam": "batteur",
    "w": 136,
-   "h": 219
+   "h": 219,
+   "sw": 0.0599
   },
   {
    "id": "m187",
    "fam": "batteur",
    "w": 886,
-   "h": 1037
+   "h": 1037,
+   "sw": 0.0459
   },
   {
    "id": "m553",
    "fam": "batteur",
    "w": 201,
-   "h": 235
+   "h": 235,
+   "sw": 0.0459
   },
   {
    "id": "m611",
-   "fam": "verre",
+   "fam": "chopes",
    "w": 53,
-   "h": 75
+   "h": 75,
+   "sw": 0.0693
   },
   {
    "id": "m083",
-   "fam": "chapiteau",
+   "fam": "fanions",
    "w": 511,
-   "h": 300
+   "h": 300,
+   "sw": 0.0304
   },
   {
    "id": "m084",
-   "fam": "chanteur",
+   "fam": "guitare",
    "w": 397,
-   "h": 312
+   "h": 312,
+   "sw": 0.0356
   },
   {
    "id": "m087",
    "fam": "feu",
    "w": 206,
-   "h": 197
+   "h": 197,
+   "sw": 0.0673
   },
   {
    "id": "m307",
    "fam": "feu",
    "w": 408,
-   "h": 361
+   "h": 361,
+   "sw": 0.0686
   },
   {
    "id": "m089",
    "fam": "micro",
    "w": 154,
-   "h": 189
+   "h": 189,
+   "sw": 0.0764
   },
   {
    "id": "m090",
    "fam": "panneau",
    "w": 193,
-   "h": 121
+   "h": 121,
+   "sw": 0.0657
   },
   {
    "id": "m183",
    "fam": "danseur",
    "w": 1156,
-   "h": 1270
+   "h": 1270,
+   "sw": 0.0388
   },
   {
    "id": "m297",
    "fam": "standjazz",
    "w": 991,
-   "h": 756
+   "h": 756,
+   "sw": 0.0206
   },
   {
    "id": "m298",
    "fam": "saxo",
    "w": 637,
-   "h": 784
+   "h": 784,
+   "sw": 0.0294
   },
   {
    "id": "m300",
    "fam": "trompette",
    "w": 581,
-   "h": 450
+   "h": 450,
+   "sw": 0.0383
   },
   {
    "id": "m299",
    "fam": "portee",
    "w": 991,
-   "h": 433
+   "h": 433,
+   "sw": 0.018
   },
   {
    "id": "m305",
    "fam": "portee",
    "w": 494,
-   "h": 478
+   "h": 478,
+   "sw": 0.0391
   },
   {
    "id": "m308",
    "fam": "portee",
    "w": 413,
-   "h": 345
+   "h": 345,
+   "sw": 0.0461
   },
   {
    "id": "m311",
    "fam": "portee",
    "w": 451,
-   "h": 243
+   "h": 243,
+   "sw": 0.0372
   },
   {
    "id": "m304",
    "fam": "jazzlive",
    "w": 488,
-   "h": 406
+   "h": 406,
+   "sw": 0.0398
   },
   {
    "id": "m306",
    "fam": "bouteilles",
    "w": 418,
-   "h": 396
+   "h": 396,
+   "sw": 0.0793
   },
   {
    "id": "m309",
    "fam": "transat",
    "w": 328,
-   "h": 411
+   "h": 411,
+   "sw": 0.0536
   },
   {
    "id": "m310",
    "fam": "transat",
    "w": 353,
-   "h": 328
+   "h": 328,
+   "sw": 0.0593
   },
   {
    "id": "m586",
-   "fam": "rollercouple",
+   "fam": "roller",
    "w": 194,
-   "h": 171
+   "h": 171,
+   "sw": 0.0331
   },
   {
    "id": "m587",
-   "fam": "rollerdanseur",
+   "fam": "roller",
    "w": 148,
-   "h": 163
+   "h": 163,
+   "sw": 0.0394
   },
   {
    "id": "m588",
-   "fam": "rollerdanseur",
+   "fam": "roller",
    "w": 148,
-   "h": 157
+   "h": 157,
+   "sw": 0.0398
   },
   {
    "id": "m592",
-   "fam": "rollerfille",
+   "fam": "roller",
    "w": 74,
-   "h": 137
+   "h": 137,
+   "sw": 0.0443
   },
   {
    "id": "m593",
-   "fam": "rollersaut",
+   "fam": "roller",
    "w": 122,
-   "h": 85
+   "h": 85,
+   "sw": 0.0547
   },
   {
    "id": "m589",
    "fam": "rollerparty",
    "w": 290,
-   "h": 62
+   "h": 62,
+   "sw": 0.0218
   },
   {
    "id": "m591",
    "fam": "boombox",
    "w": 175,
-   "h": 95
+   "h": 95,
+   "sw": 0.0284
   }
  ],
  "mid": [
@@ -354,31 +412,36 @@
    "id": "m597",
    "kind": "objet",
    "w": 85,
-   "h": 80
+   "h": 80,
+   "sw": 0.0782
   },
   {
    "id": "m620",
    "kind": "objet",
    "w": 48,
-   "h": 45
+   "h": 45,
+   "sw": 0.1733
   },
   {
    "id": "m619",
    "kind": "objet",
    "w": 70,
-   "h": 34
+   "h": 34,
+   "sw": 0.0806
   },
   {
    "id": "m101",
    "kind": "objet",
    "w": 149,
-   "h": 86
+   "h": 86,
+   "sw": 0.0961
   },
   {
    "id": "m319",
    "kind": "objet",
    "w": 346,
-   "h": 121
+   "h": 121,
+   "sw": 0.0878
   }
  ],
  "small": [
@@ -386,297 +449,342 @@
    "id": "m039",
    "kind": "coeur",
    "w": 102,
-   "h": 92
+   "h": 92,
+   "sw": 0.1565
   },
   {
    "id": "m107",
    "kind": "coeur",
    "w": 131,
-   "h": 87
+   "h": 87,
+   "sw": 0.1123
   },
   {
    "id": "m324",
    "kind": "coeur",
    "w": 181,
-   "h": 150
+   "h": 150,
+   "sw": 0.1545
   },
   {
    "id": "m632",
    "kind": "coeur",
    "w": 42,
-   "h": 37
+   "h": 37,
+   "sw": 0.1593
   },
   {
    "id": "m641",
    "kind": "coeur",
    "w": 39,
-   "h": 32
+   "h": 32,
+   "sw": 0.1714
   },
   {
    "id": "m646",
    "kind": "coeur",
    "w": 34,
-   "h": 31
+   "h": 31,
+   "sw": 0.1844
   },
   {
    "id": "m340",
    "kind": "coeur",
    "w": 101,
-   "h": 108
+   "h": 108,
+   "sw": 0.2074
   },
   {
    "id": "m037",
    "kind": "etoile",
    "w": 383,
-   "h": 382
+   "h": 382,
+   "sw": 0.149
   },
   {
    "id": "m041",
    "kind": "etoile",
    "w": 97,
-   "h": 96
+   "h": 96,
+   "sw": 0.1408
   },
   {
    "id": "m051",
    "kind": "etoile",
    "w": 83,
-   "h": 86
+   "h": 86,
+   "sw": 0.1688
   },
   {
    "id": "m207",
    "kind": "etoile",
    "w": 353,
-   "h": 348
+   "h": 348,
+   "sw": 0.161
   },
   {
    "id": "m213",
    "kind": "etoile",
    "w": 312,
-   "h": 345
+   "h": 345,
+   "sw": 0.1317
   },
   {
    "id": "m635",
    "kind": "etoile",
    "w": 38,
-   "h": 37
+   "h": 37,
+   "sw": 0.1902
   },
   {
    "id": "m652",
    "kind": "etoile",
    "w": 55,
-   "h": 55
+   "h": 55,
+   "sw": 0.1626
   },
   {
    "id": "m644",
    "kind": "etoile",
    "w": 39,
-   "h": 32
+   "h": 32,
+   "sw": 0.1787
   },
   {
    "id": "m165",
    "kind": "etoile",
    "w": 40,
-   "h": 49
+   "h": 49,
+   "sw": 0.3263
   },
   {
    "id": "m139",
    "kind": "etoile",
    "w": 68,
-   "h": 64
+   "h": 64,
+   "sw": 0.2377
   },
   {
    "id": "m624",
    "kind": "eclat",
    "w": 37,
-   "h": 49
+   "h": 49,
+   "sw": 0.1398
   },
   {
    "id": "m627",
    "kind": "eclat",
    "w": 41,
-   "h": 42
+   "h": 42,
+   "sw": 0.1668
   },
   {
    "id": "m033",
    "kind": "note",
    "w": 132,
-   "h": 91
+   "h": 91,
+   "sw": 0.1185
   },
   {
    "id": "m040",
    "kind": "note",
    "w": 105,
-   "h": 89
+   "h": 89,
+   "sw": 0.1569
   },
   {
    "id": "m049",
    "kind": "note",
    "w": 79,
-   "h": 93
+   "h": 93,
+   "sw": 0.1584
   },
   {
    "id": "m631",
    "kind": "note",
    "w": 35,
-   "h": 45
+   "h": 45,
+   "sw": 0.1535
   },
   {
    "id": "m645",
    "kind": "note",
    "w": 36,
-   "h": 32
+   "h": 32,
+   "sw": 0.1727
   },
   {
    "id": "m655",
    "kind": "note",
    "w": 46,
-   "h": 51
+   "h": 51,
+   "sw": 0.1956
   },
   {
    "id": "m636",
    "kind": "note",
    "w": 36,
-   "h": 39
+   "h": 39,
+   "sw": 0.1522
   },
   {
    "id": "m151",
    "kind": "note",
    "w": 59,
-   "h": 50
+   "h": 50,
+   "sw": 0.2389
   },
   {
    "id": "m155",
    "kind": "note",
    "w": 51,
-   "h": 53
+   "h": 53,
+   "sw": 0.2658
   },
   {
    "id": "m020",
    "kind": "trait",
    "w": 344,
-   "h": 79
+   "h": 79,
+   "sw": 0.0431
   },
   {
    "id": "m024",
    "kind": "trait",
    "w": 211,
-   "h": 87
+   "h": 87,
+   "sw": 0.0676
   },
   {
    "id": "m109",
    "kind": "trait",
    "w": 164,
-   "h": 58
+   "h": 58,
+   "sw": 0.0793
   },
   {
    "id": "m111",
    "kind": "trait",
    "w": 139,
-   "h": 65
+   "h": 65,
+   "sw": 0.0886
   },
   {
    "id": "m113",
    "kind": "trait",
    "w": 132,
-   "h": 73
+   "h": 73,
+   "sw": 0.1124
   },
   {
    "id": "m115",
    "kind": "trait",
    "w": 134,
-   "h": 60
+   "h": 60,
+   "sw": 0.0948
   },
   {
    "id": "m116",
    "kind": "trait",
    "w": 152,
-   "h": 57
+   "h": 57,
+   "sw": 0.0882
   },
   {
    "id": "m132",
    "kind": "trait",
    "w": 108,
-   "h": 47
+   "h": 47,
+   "sw": 0.1219
   },
   {
    "id": "m141",
    "kind": "trait",
    "w": 93,
-   "h": 42
+   "h": 42,
+   "sw": 0.1423
   },
   {
    "id": "m321",
    "kind": "trait",
    "w": 255,
-   "h": 135
+   "h": 135,
+   "sw": 0.1118
   },
   {
    "id": "m330",
    "kind": "trait",
    "w": 247,
-   "h": 82
+   "h": 82,
+   "sw": 0.1137
   },
   {
    "id": "m333",
    "kind": "trait",
    "w": 198,
-   "h": 90
+   "h": 90,
+   "sw": 0.141
   },
   {
    "id": "m643",
    "kind": "trait",
    "w": 41,
-   "h": 30
+   "h": 30,
+   "sw": 0.1556
   },
   {
    "id": "m219",
    "kind": "trait",
    "w": 367,
-   "h": 227
+   "h": 227,
+   "sw": 0.1293
   },
   {
    "id": "m657",
    "kind": "trait",
    "w": 58,
-   "h": 36
+   "h": 36,
+   "sw": 0.1298
   },
   {
    "id": "m029",
    "kind": "trait",
    "w": 69,
-   "h": 221
+   "h": 221,
+   "sw": 0.0631
   },
   {
    "id": "m043",
    "kind": "trait",
    "w": 59,
-   "h": 131
+   "h": 131,
+   "sw": 0.1215
   },
   {
    "id": "m614",
    "kind": "trait",
    "w": 49,
-   "h": 54
+   "h": 54,
+   "sw": 0.0921
   },
   {
    "id": "m120",
    "kind": "trait",
    "w": 97,
-   "h": 74
+   "h": 74,
+   "sw": 0.1415
   },
   {
    "id": "m143",
    "kind": "trait",
    "w": 70,
-   "h": 55
+   "h": 55,
+   "sw": 0.1873
   }
  ],
  "themes": {
   "roller": [
-   "rollercouple",
-   "rollerdanseur",
-   "rollerfille",
-   "rollersaut",
+   "roller",
    "rollerparty",
    "boombox"
   ],
@@ -689,10 +797,8 @@
   ],
   "biere": [
    "chopes",
-   "chope",
    "houblon",
-   "bouteilles",
-   "verre"
+   "bouteilles"
   ],
   "musique": [
    "guitare",
@@ -701,23 +807,41 @@
    "enceinte",
    "vinyle",
    "live",
-   "guitariste",
    "batteur",
-   "chanteur",
    "micro",
    "danseur",
    "boombox"
   ],
   "festival": [
    "tente",
-   "foodtruck",
-   "caravane",
-   "guirlande",
-   "chapiteau",
+   "vehicule",
+   "fanions",
    "feu",
    "panneau",
    "transat",
    "houblon"
+  ],
+  "tout": [
+   "chopes",
+   "guitare",
+   "houblon",
+   "platines",
+   "tente",
+   "vehicule",
+   "dj",
+   "enceinte",
+   "fanions",
+   "vinyle",
+   "live",
+   "batteur",
+   "feu",
+   "micro",
+   "danseur",
+   "bouteilles",
+   "transat",
+   "roller",
+   "rollerparty",
+   "boombox"
   ]
  }
 }
