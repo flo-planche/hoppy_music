@@ -657,7 +657,7 @@
         "state": "not-announced"
       },
       "updatedAt": "2026-12-21",
-      "description": "En mai 2026, la première Session Roller avait installé une piste et une scène dans le gymnase Jean-Colignon : on venait rider ou simplement écouter, avec quatre artistes de 17h à 1h, un foodtruck et de la bière artisanale. On remet ça le samedi 20 mars 2027, au même endroit, 6 rue du 8 Mai 1945 à Louvres. Côté musique, il y en aura pour toutes les générations, des années 80 aux sons que les ados écoutent aujourd'hui. Pensez à vos rollers : l'an dernier, il n'y avait pas de location sur place. La programmation, les horaires et le tarif seront publiés ici.",
+      "description": "En mai 2026, la première Session Roller avait installé une piste et une scène dans le gymnase Jean-Colignon : on venait rider ou simplement écouter, avec quatre artistes de 17h à 1h, un foodtruck et de la bière artisanale. On remet ça le samedi 20 mars 2027, au même endroit, 6 rue du 8 Mai 1945 à Louvres. Côté musique, il y en aura pour toutes les générations, des années 80 aux sons que les ados écoutent aujourd'hui. Des foodtrucks seront sur place. Pensez à vos rollers : l'an dernier, il n'y avait pas de location sur place. La programmation, les horaires et le tarif seront publiés ici.",
       "cardText": "Retour de la piste de roller au gymnase Jean-Colignon, en musique des années 80 à aujourd'hui.",
       "images": [
         {
@@ -668,7 +668,16 @@
           "alt": "DJ aux platines dans la fumée turquoise, Session Roller 2026"
         }
       ],
-      "seoDescription": "Session Roller à Louvres (95) le samedi 20 mars 2027 au gymnase Jean-Colignon : piste de roller et musique de toutes les générations, des années 80 à aujourd'hui."
+      "seoDescription": "Session Roller à Louvres (95) le samedi 20 mars 2027 au gymnase Jean-Colignon : piste de roller et musique de toutes les générations, des années 80 à aujourd'hui.",
+      "onsite": [
+        {
+          "label": "Restauration",
+          "value": "Foodtrucks"
+        }
+      ],
+      "practicalInfo": {
+        "food": "Foodtrucks sur place"
+      }
     },
     {
       "id": "session-2027-guinguette",
@@ -693,7 +702,7 @@
         "state": "not-announced"
       },
       "updatedAt": "2026-12-21",
-      "description": "Le samedi 15 mai 2027, la Session #6 accueille les habitants de Bad Sobernheim, la ville allemande jumelée avec Louvres. Pour l'occasion, on sort en plein air, façon guinguette, au bois des Marlots, rue des Marlots à Louvres. Jusqu'ici, les Sessions se passaient en salle : à La Grange à Dîmes d'Écouen, à la Brasserie d'Orville, au gymnase Jean-Colignon et à l'espace culturel Bernard-Dague. La programmation, les horaires et le tarif seront publiés ici.",
+      "description": "Le samedi 15 mai 2027, la Session #6 accueille les habitants de Bad Sobernheim, la ville allemande jumelée avec Louvres. Pour l'occasion, on sort en plein air, façon guinguette, au bois des Marlots, rue des Marlots à Louvres. Jusqu'ici, les Sessions se passaient en salle : à La Grange à Dîmes d'Écouen, à la Brasserie d'Orville, au gymnase Jean-Colignon et à l'espace culturel Bernard-Dague. Des foodtrucks seront sur place. La programmation, les horaires et le tarif seront publiés ici.",
       "cardText": "Guinguette en plein air au bois des Marlots, pour accueillir Bad Sobernheim, ville jumelée avec Louvres.",
       "images": [
         {
@@ -704,7 +713,16 @@
           "alt": "Duo de guitares acoustiques en plein air, Hoppy Music Festival 2024"
         }
       ],
-      "seoDescription": "Guinguette en plein air au bois des Marlots, à Louvres (95), le samedi 15 mai 2027, pour accueillir Bad Sobernheim, ville jumelée. Session #6 de Hoppy Music."
+      "seoDescription": "Guinguette en plein air au bois des Marlots, à Louvres (95), le samedi 15 mai 2027, pour accueillir Bad Sobernheim, ville jumelée. Session #6 de Hoppy Music.",
+      "onsite": [
+        {
+          "label": "Restauration",
+          "value": "Foodtrucks"
+        }
+      ],
+      "practicalInfo": {
+        "food": "Foodtrucks sur place"
+      }
     },
     {
       "id": "session-2027-afro",
@@ -729,8 +747,8 @@
         "state": "not-announced"
       },
       "updatedAt": "2026-12-21",
-      "description": "La Session #7 sera consacrée aux musiques afro, le samedi 3 juillet 2027, en plein air sur la raquette Malraux, rue André-Malraux à Louvres, à côté du collège. L'afrobeat a déjà eu sa place aux Sessions : Novy Collectif en avait joué un set à la Session Roller de mai 2026. La programmation, les horaires et le tarif seront publiés ici.",
-      "cardText": "Musiques afro en plein air, sur la raquette Malraux.",
+      "description": "La Session #7 sera consacrée aux musiques afro : afrobeats, afro house, coupé-décalé, rumba congolaise. Rendez-vous le samedi 3 juillet 2027, en plein air sur la raquette Malraux, rue André-Malraux à Louvres, à côté du collège. L'afrobeat a déjà eu sa place aux Sessions : Novy Collectif en avait joué un set à la Session Roller de mai 2026. Des foodtrucks seront sur place. La programmation, les horaires et le tarif seront publiés ici.",
+      "cardText": "Afrobeats, afro house, coupé-décalé et rumba congolaise en plein air, sur la raquette Malraux.",
       "images": [
         {
           "src": "/assets/images/events/festival-2026/photo-03.jpg",
@@ -741,7 +759,22 @@
           "alt": "Une chanteuse et une danseuse sur scène, Hoppy Music Festival 2026"
         }
       ],
-      "seoDescription": "Session Afro en plein air à Louvres (95), le samedi 3 juillet 2027, sur la raquette Malraux : musiques afro, programmation bientôt en ligne."
+      "seoDescription": "Session Afro en plein air à Louvres (95), le samedi 3 juillet 2027 : afrobeats, afro house, coupé-décalé, rumba congolaise et foodtrucks.",
+      "onsite": [
+        {
+          "label": "Restauration",
+          "value": "Foodtrucks"
+        }
+      ],
+      "practicalInfo": {
+        "food": "Foodtrucks sur place"
+      },
+      "genres": [
+        "Afrobeats",
+        "Afro house",
+        "Coupé-décalé",
+        "Rumba congolaise"
+      ]
     },
     {
       "id": "festival-2027",
@@ -763,7 +796,7 @@
         "state": "not-announced"
       },
       "updatedAt": "2026-12-21",
-      "description": "Le Hoppy Music Festival revient pour sa 3ᵉ édition le samedi 11 septembre 2027, rue du 8 Mai 1945 à Louvres, au même endroit qu'en 2026. La première édition avait eu lieu en 2024, chemin de Chennevières. L'an dernier, sept artistes s'étaient succédé sur scène, avec les bières de la Brasserie d'Orville, des foodtrucks et un village d'artisans et d'associations. Le village sera de retour en 2027, et la programmation restera éclectique, comme les deux premières fois. Elle sera annoncée ici.",
+      "description": "Le Hoppy Music Festival revient pour sa 3ᵉ édition le samedi 11 septembre 2027, rue du 8 Mai 1945 à Louvres, au même endroit qu'en 2026. La première édition avait eu lieu en 2024, chemin de Chennevières. L'an dernier, sept artistes s'étaient succédé sur scène, avec les bières de la Brasserie d'Orville, des foodtrucks et un village d'artisans et d'associations. Le village et les foodtrucks seront de retour en 2027, et la programmation restera éclectique, comme les deux premières fois. Elle sera annoncée ici.",
       "cardText": "3ᵉ édition, rue du 8 Mai 1945 : concerts éclectiques et village d'artisans et d'associations. Programmation à venir.",
       "images": [
         {
@@ -775,7 +808,20 @@
           "alt": "Un batteur en plein soleil, Hoppy Music Festival 2026"
         }
       ],
-      "seoDescription": "Hoppy Music Festival 2027, 3ᵉ édition, le samedi 11 septembre à Louvres (95), rue du 8 Mai 1945 : concerts éclectiques et village d'artisans. Programmation à venir."
+      "seoDescription": "Hoppy Music Festival 2027, 3ᵉ édition, le samedi 11 septembre à Louvres (95), rue du 8 Mai 1945 : concerts éclectiques et village d'artisans. Programmation à venir.",
+      "onsite": [
+        {
+          "label": "Foodtrucks",
+          "value": "Sur place"
+        },
+        {
+          "label": "Village",
+          "value": "Artisans et associations"
+        }
+      ],
+      "practicalInfo": {
+        "food": "Foodtrucks sur place"
+      }
     }
   ]
 }
