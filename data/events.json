@@ -693,8 +693,8 @@
         "state": "not-announced"
       },
       "updatedAt": "2026-12-21",
-      "description": "Jusqu'ici, les Sessions se passaient en salle : à La Grange à Dîmes d'Écouen, à la Brasserie d'Orville, au gymnase Jean-Colignon et à l'espace culturel Bernard-Dague. Pour la Session #6, on sort en plein air, façon guinguette, le samedi 15 mai 2027 au bois des Marlots, rue des Marlots à Louvres. La programmation, les horaires et le tarif seront publiés ici.",
-      "cardText": "En plein air, au bois des Marlots.",
+      "description": "Le samedi 15 mai 2027, la Session #6 accueille les habitants de Bad Sobernheim, la ville allemande jumelée avec Louvres. Pour l'occasion, on sort en plein air, façon guinguette, au bois des Marlots, rue des Marlots à Louvres. Jusqu'ici, les Sessions se passaient en salle : à La Grange à Dîmes d'Écouen, à la Brasserie d'Orville, au gymnase Jean-Colignon et à l'espace culturel Bernard-Dague. La programmation, les horaires et le tarif seront publiés ici.",
+      "cardText": "Guinguette en plein air au bois des Marlots, pour accueillir Bad Sobernheim, ville jumelée avec Louvres.",
       "images": [
         {
           "src": "/assets/images/events/festival-2024/2.jpg",
@@ -704,7 +704,7 @@
           "alt": "Duo de guitares acoustiques en plein air, Hoppy Music Festival 2024"
         }
       ],
-      "seoDescription": "Guinguette en plein air au bois des Marlots, à Louvres (95), le samedi 15 mai 2027 : la Session #6 de Hoppy Music. Programmation bientôt en ligne."
+      "seoDescription": "Guinguette en plein air au bois des Marlots, à Louvres (95), le samedi 15 mai 2027, pour accueillir Bad Sobernheim, ville jumelée. Session #6 de Hoppy Music."
     },
     {
       "id": "session-2027-afro",
