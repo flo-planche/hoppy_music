@@ -1,0 +1,71 @@
+{
+ "name": "bande-bas",
+ "W": 1080,
+ "H": 1920,
+ "seed": 21,
+ "keepout": [],
+ "textGap": 0,
+ "regions": [
+  {
+   "x": 40,
+   "y": 1540,
+   "w": 1000,
+   "h": 350
+  }
+ ],
+ "themes": [
+  "musique",
+  "festival"
+ ],
+ "excludeFamilies": [
+  "panneau",
+  "chopes",
+  "houblon",
+  "rollerdanseur",
+  "danseur",
+  "vinyle",
+  "rollercouple",
+  "verre",
+  "caravane",
+  "rollerfille",
+  "rollersaut",
+  "rollerparty"
+ ],
+ "big": {
+  "max": 7,
+  "size": [
+   150,
+   190
+  ],
+  "gap": 28,
+  "rot": 8
+ },
+ "mid": {
+  "max": 1,
+  "size": [
+   70,
+   84
+  ],
+  "gap": 16
+ },
+ "links": {
+  "sizes": [
+   [
+    32,
+    40
+   ],
+   [
+    24,
+    30
+   ],
+   [
+    18,
+    22
+   ]
+  ],
+  "gap": 14,
+  "patience": 80,
+  "max": 30,
+  "maxUses": 1
+ }
+}

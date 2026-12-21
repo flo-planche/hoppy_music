@@ -9,6 +9,11 @@ export interface AgendaItem {
   /** Thème de Session (« Roller ») ou titre du festival (« Festival »). */
   name: string;
   place: string;
+  day?: number;
+  month?: string;
+  /** « 20.03 » */
+  dm?: string;
+  theme?: string;
 }
 
 /**

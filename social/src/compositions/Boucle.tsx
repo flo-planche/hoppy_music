@@ -8,6 +8,7 @@ import { BoilDefs } from '../components/Boil';
 import { Doodle } from '../components/Doodle';
 import { DoodleField } from '../components/DoodleField';
 import { AgendaCentre } from '../components/AgendaCentre';
+import { AgendaCalendrier, AgendaFil, AgendaTracklist } from '../components/AgendaConcepts';
 import { DoodleLayout } from '../components/DoodleLayout';
 import { Filtre } from '../components/Filtre';
 import { Grain } from '../components/Grain';
@@ -54,10 +55,12 @@ export const boucleSchema = z.object({
     title: z.string(),
     subtitle: z.string(),
     footer: z.string(),
-    items: z.array(z.object({ date: z.string(), kind: z.enum(['session', 'festival']), name: z.string(), place: z.string() })),
+    items: z.array(z.object({ date: z.string(), kind: z.enum(['session', 'festival']), name: z.string(), place: z.string(), day: z.number().optional(), month: z.string().optional(), dm: z.string().optional(), theme: z.string().optional() })),
   }).optional(),
   /** Composition de dessins calculée par scripts/pack.mjs. */
   layout: z.string().optional(),
+  /** Concept de mise en page de l'agenda. */
+  concept: z.enum(['centre', 'calendrier', 'tracklist', 'fil']).optional(),
   /** Haut du bloc agenda, en px. */
   agendaTop: z.number().optional(),
   /** Texte seul sur fond transparent (sert à mesurer les zones de texte). */
@@ -72,9 +75,10 @@ export type BoucleProps = z.infer<typeof boucleSchema>;
  * Boucle infinie : fond vidéo au ralenti (ou photo), voile, calque fixe, dessins qui bougent.
  * Aucune apparition de texte : tout ce qui est écrit reste fixe du début à la fin.
  */
-export const Boucle: React.FC<BoucleProps> = ({ format, background, overlay, filtre, agenda, field, layer, doodles, grain, showSafeZones, layout, agendaTop, textOnly }) => {
+export const Boucle: React.FC<BoucleProps> = ({ format, background, overlay, filtre, agenda, field, layer, doodles, grain, showSafeZones, layout, agendaTop, textOnly, concept }) => {
   const f = formats[format as FormatId];
-  const text = agenda && <AgendaCentre {...agenda} top={agendaTop ?? f.safe.top + 80} />;
+  const C = { calendrier: AgendaCalendrier, tracklist: AgendaTracklist, fil: AgendaFil }[concept as string];
+  const text = agenda && (C ? <C {...agenda} /> : <AgendaCentre {...agenda} top={agendaTop ?? f.safe.top + 80} />);
   if (textOnly) return <AbsoluteFill>{text}</AbsoluteFill>;
   return (
     <AbsoluteFill style={{ backgroundColor: colors.bg }}>
