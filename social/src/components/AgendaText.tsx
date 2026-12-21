@@ -14,6 +14,8 @@ export interface AgendaItem {
   /** « 20.03 » */
   dm?: string;
   theme?: string;
+  /** Numéro de la Session tiré du titre du site (« #5 »). */
+  num?: string;
 }
 
 /**

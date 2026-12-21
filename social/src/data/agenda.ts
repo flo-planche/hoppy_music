@@ -3,6 +3,7 @@ import site from '../../../data/events.json';
 import type { AgendaItem } from '../components/AgendaText';
 
 interface Ev {
+  title?: string;
   publication: string;
   status: string;
   kind: 'session' | 'festival';
@@ -28,6 +29,7 @@ export function agendaFromEvents(year: number) {
         theme: (e.theme || 'festival').toLowerCase(),
         kind: e.kind,
         name: e.kind === 'session' ? e.theme || '' : 'Festival',
+        num: e.title?.match(/#\d+/)?.[0],
         place: (e.venue?.name || e.venue?.street || e.venue?.city || '').toUpperCase(),
       };
     });
