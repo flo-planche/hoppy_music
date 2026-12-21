@@ -61,6 +61,8 @@ export const boucleSchema = z.object({
   /** Composition de dessins calculée par scripts/pack.mjs. */
   layout: z.string().optional(),
   /** Concept de mise en page de l'agenda. */
+  /** Tracé animé du houblon du t-shirt (concept tshirt). */
+  trace: z.enum(['centre', 'main', 'silhouette']).optional(),
   concept: z.enum(['centre', 'calendrier', 'tracklist', 'fil', 'disque', 'pochette', 'filillustre', 'tshirt']).optional(),
   /** Haut du bloc agenda, en px. */
   agendaTop: z.number().optional(),
@@ -76,10 +78,10 @@ export type BoucleProps = z.infer<typeof boucleSchema>;
  * Boucle infinie : fond vidéo au ralenti (ou photo), voile, calque fixe, dessins qui bougent.
  * Aucune apparition de texte : tout ce qui est écrit reste fixe du début à la fin.
  */
-export const Boucle: React.FC<BoucleProps> = ({ format, background, overlay, filtre, agenda, field, layer, doodles, grain, showSafeZones, layout, agendaTop, textOnly, concept }) => {
+export const Boucle: React.FC<BoucleProps> = ({ format, background, overlay, filtre, agenda, field, layer, doodles, grain, showSafeZones, layout, agendaTop, textOnly, concept, trace }) => {
   const f = formats[format as FormatId];
   const C = { calendrier: AgendaCalendrier, tracklist: AgendaTracklist, fil: AgendaFil, disque: AgendaDisque, pochette: AgendaPochette, filillustre: AgendaFilIllustre, tshirt: AgendaTshirt }[concept as string];
-  const text = agenda && (C ? <C {...agenda} /> : <AgendaCentre {...agenda} top={agendaTop ?? f.safe.top + 80} />);
+  const text = agenda && (C ? <C {...agenda} trace={trace} /> : <AgendaCentre {...agenda} top={agendaTop ?? f.safe.top + 80} />);
   if (textOnly) return <AbsoluteFill>{text}</AbsoluteFill>;
   return (
     <AbsoluteFill style={{ backgroundColor: colors.bg }}>

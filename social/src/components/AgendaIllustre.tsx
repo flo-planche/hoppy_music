@@ -2,6 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { colors, fonts } from '../brand/tokens';
 import type { AgendaItem } from './AgendaText';
+import { HoublonTrace, type TraceStyle } from './HoublonTrace';
 
 type Props = { title: string; subtitle: string; items: AgendaItem[]; footer: string };
 
@@ -17,18 +18,18 @@ const Name: React.FC<{ it: AgendaItem; size: number }> = ({ it, size }) => (
 );
 
 /** Les quatre pistes : la soirée, la date en grand à droite (pas d'adresse). */
-const Pistes: React.FC<Props & { top: number; L?: number; R?: number; pad?: number }> = ({ items, footer, top, L = 90, R = 990, pad = 28 }) => (
+const Pistes: React.FC<Props & { top: number; L?: number; R?: number; pad?: number; nameSize?: number; dateSize?: number; rule?: number; noFooter?: boolean }> = ({ items, footer, top, L = 90, R = 990, pad = 28, nameSize = 50, dateSize = 70, rule = 4, noFooter }) => (
   <div style={{ position: 'absolute', top, left: L, width: R - L }}>
-    <div style={{ height: 4, background: colors.text }} />
+    <div style={{ height: rule, background: colors.text }} />
     {items.map(it => (
       <div key={it.dm} style={{ display: 'flex', alignItems: 'center', gap: 26, padding: `${pad}px 0`, borderBottom: '2px solid rgba(251,252,251,0.5)' }}>
         <div style={{ flex: 1 }}>
-          <Name it={it} size={50} />
+          <Name it={it} size={nameSize} />
         </div>
-        <span style={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 70, lineHeight: 1 }}>{it.dm}</span>
+        <span style={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: dateSize, lineHeight: 1 }}>{it.dm}</span>
       </div>
     ))}
-    <div style={{ marginTop: 26, textAlign: 'center', ...label(24, { letterSpacing: '0.04em', textTransform: 'none', fontWeight: 400 }) }}>{footer}</div>
+    {!noFooter && <div style={{ marginTop: 26, textAlign: 'center', ...label(24, { letterSpacing: '0.04em', textTransform: 'none', fontWeight: 400 }) }}>{footer}</div>}
   </div>
 );
 
@@ -83,18 +84,18 @@ export const AgendaFilIllustre: React.FC<Props> = ({ items, footer }) => (
   </AbsoluteFill>
 );
 
-/** D. LE HOUBLON DU T-SHIRT : le dessin du t-shirt Hoppy Music en tête, le titre dessous, puis les pistes. */
-export const TSHIRT = { w: 952, h: 1133, height: 720, top: 236 };
-export const AgendaTshirt: React.FC<Props> = p => {
+/** D. LE HOUBLON DU T-SHIRT : le dessin du t-shirt en tête, le titre, les quatre soirées. Aéré, sans sous-titre ni pied. */
+export const TSHIRT = { w: 952, h: 1133, height: 620, top: 330 };
+export const AgendaTshirt: React.FC<Props & { trace?: TraceStyle }> = ({ trace, ...p }) => {
   const w = TSHIRT.height * TSHIRT.w / TSHIRT.h;
+  const titleTop = TSHIRT.top + TSHIRT.height + 64;
   return (
     <AbsoluteFill style={{ color: colors.text }}>
-      <Img src={staticFile('doodles/houblon-tshirt.svg')} style={{ position: 'absolute', top: TSHIRT.top, left: 540 - w / 2, width: w, height: TSHIRT.height }} />
-      <div style={{ position: 'absolute', top: TSHIRT.top + TSHIRT.height + 22, left: 0, width: 1080, textAlign: 'center' }}>
-        <div style={label(24, { letterSpacing: '0.3em', marginBottom: 14 })}>Hoppy Music · Louvres (95)</div>
-        <div style={{ fontFamily: fonts.heading, fontWeight: 700, fontSize: 104, lineHeight: 1, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>Agenda 2027</div>
-      </div>
-      <Pistes {...p} top={TSHIRT.top + TSHIRT.height + 196} pad={22} />
+      {trace
+        ? <HoublonTrace style={trace} left={540 - w / 2} top={TSHIRT.top} height={TSHIRT.height} />
+        : <Img src={staticFile('doodles/houblon-tshirt.svg')} style={{ position: 'absolute', top: TSHIRT.top, left: 540 - w / 2, width: w, height: TSHIRT.height }} />}
+      <div style={{ position: 'absolute', top: titleTop, left: 0, width: 1080, textAlign: 'center', fontFamily: fonts.heading, fontWeight: 700, fontSize: 84, lineHeight: 1, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>Agenda 2027</div>
+      <Pistes {...p} top={titleTop + 84 + 56} L={150} R={930} pad={26} nameSize={38} dateSize={52} rule={3} noFooter />
     </AbsoluteFill>
   );
 };
