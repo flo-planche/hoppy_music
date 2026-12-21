@@ -1,6 +1,6 @@
 {
   "$comment": "Généré par scripts/state-hash.mjs (workflow horaire). Un changement d'empreinte = un événement a changé d'état : le commit déclenche le rebuild Vercel. Ne pas modifier à la main.",
-  "hash": "b77ae9619f376083",
+  "hash": "d26c041923ddb9f0",
   "beat": "2026-12",
   "states": [
     {
@@ -32,6 +32,26 @@
       "id": "session-2026-jazz",
       "temporal": "past",
       "ticket": "none"
+    },
+    {
+      "id": "session-2027-roller",
+      "temporal": "upcoming",
+      "ticket": "not-announced"
+    },
+    {
+      "id": "session-2027-guinguette",
+      "temporal": "upcoming",
+      "ticket": "not-announced"
+    },
+    {
+      "id": "session-2027-afro",
+      "temporal": "upcoming",
+      "ticket": "not-announced"
+    },
+    {
+      "id": "festival-2027",
+      "temporal": "upcoming",
+      "ticket": "not-announced"
     }
   ]
 }
