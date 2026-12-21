@@ -1,0 +1,7 @@
+{ "name": "agenda-2027-a", "W": 1080, "H": 1920, "seed": 5,
+  "keepoutPng": "out/textonly-Agenda2027-story-0.png", "keepout": [], "textGap": 48,
+  "regions": [{ "x": 36, "y": 36, "w": 1008, "h": 1848 }],
+  "themes": ["roller", "musique", "festival", "biere"], "excludeFamilies": ["panneau"],
+  "big": { "max": 20, "size": [150, 210], "gap": 22, "rot": 8 },
+  "mid": { "max": 2, "size": [70, 90], "gap": 16 },
+  "links": { "sizes": [[44, 56], [32, 42], [24, 30]], "gap": 14, "patience": 80 } }

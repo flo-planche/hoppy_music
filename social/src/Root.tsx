@@ -33,7 +33,8 @@ const agenda2027: Omit<BoucleProps, 'format'> = {
   overlay: 0.55,
   agenda: agendaFromEvents(2027),
   doodles: [],
-  field: { seed: 11, themes: ['roller', 'festival', 'musique', 'biere'], big: [140, 230], small: [40, 80], gap: 18, themeShare: 0.6 },
+  layout: 'agenda-2027-a',
+  showSafeZones: false,
 };
 
 export const Root: React.FC = () => (
