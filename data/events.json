@@ -669,7 +669,7 @@
           "alt": "DJ aux platines dans la fumée turquoise, Session Roller 2026"
         }
       ],
-      "seoDescription": "Soirée roller disco au gymnase Jean-Colignon de Louvres (Val-d'Oise), le samedi 20 mars 2027 : piste de roller et musique des années 80 à aujourd'hui.",
+      "seoDescription": "Soirée roller disco au gymnase Jean-Colignon de Louvres (Val-d'Oise), le samedi 20 mars 2027 : disco, funk, pop et tubes des années 80 à aujourd'hui.",
       "onsite": [
         {
           "label": "Restauration",
@@ -679,7 +679,13 @@
       "practicalInfo": {
         "food": "Foodtrucks sur place"
       },
-      "seoTitle": "Roller disco à Louvres (95), samedi 20 mars 2027 | Hoppy Music"
+      "seoTitle": "Roller disco à Louvres (95), samedi 20 mars 2027 | Hoppy Music",
+      "genres": [
+        "Disco",
+        "Funk",
+        "Pop",
+        "Années 80"
+      ]
     },
     {
       "id": "session-2027-guinguette",
@@ -704,7 +710,7 @@
         "state": "not-announced"
       },
       "updatedAt": "2026-12-21",
-      "description": "Le samedi 15 mai 2027, la Session #6 accueille les habitants de Bad Sobernheim, la ville allemande jumelée avec Louvres. Pour l'occasion, on sort en plein air, façon guinguette, au bois des Marlots, rue des Marlots à Louvres. Jusqu'ici, les Sessions se passaient en salle : à La Grange à Dîmes d'Écouen, à la Brasserie d'Orville, au gymnase Jean-Colignon et à l'espace culturel Bernard-Dague. Des foodtrucks seront sur place. La programmation, les horaires et le tarif seront publiés ici.",
+      "description": "Le samedi 15 mai 2027, la Session #6 accueille les habitants de Bad Sobernheim, la ville allemande jumelée avec Louvres. Pour l'occasion, on sort en plein air, façon guinguette, au bois des Marlots, rue des Marlots à Louvres. Jusqu'ici, les Sessions se passaient en salle : à La Grange à Dîmes d'Écouen, à la Brasserie d'Orville, au gymnase Jean-Colignon et à l'espace culturel Bernard-Dague. Côté musique, l'esprit guinguette : musette, chanson française et swing manouche. Des foodtrucks seront sur place. La programmation, les horaires et le tarif seront publiés ici.",
       "cardText": "Guinguette en plein air au bois des Marlots, pour accueillir Bad Sobernheim, ville jumelée avec Louvres.",
       "images": [
         {
@@ -715,7 +721,7 @@
           "alt": "Duo de guitares acoustiques en plein air, Hoppy Music Festival 2024"
         }
       ],
-      "seoDescription": "Guinguette en plein air au bois des Marlots, à Louvres (Val-d'Oise), le samedi 15 mai 2027, pour accueillir Bad Sobernheim, ville jumelée. Foodtrucks sur place.",
+      "seoDescription": "Guinguette en plein air au bois des Marlots, Louvres (Val-d'Oise), le samedi 15 mai 2027 : musette, chanson française, swing manouche et foodtrucks.",
       "onsite": [
         {
           "label": "Restauration",
@@ -725,7 +731,12 @@
       "practicalInfo": {
         "food": "Foodtrucks sur place"
       },
-      "seoTitle": "Guinguette en plein air à Louvres (95), 15 mai 2027 | Hoppy Music"
+      "seoTitle": "Guinguette en plein air à Louvres (95), 15 mai 2027 | Hoppy Music",
+      "genres": [
+        "Musette",
+        "Chanson française",
+        "Swing manouche"
+      ]
     },
     {
       "id": "session-2027-afro",
