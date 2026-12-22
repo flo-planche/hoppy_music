@@ -164,7 +164,7 @@ test('T12 — pages de détail : nom, dates, lieu, canonical et JSON-LD dans le 
   assert.ok(text(jazz).includes('le samedi 21 novembre 2026, de 17h à 1h du matin'), 'date et horaires dans la phrase d’intro (la fiche ne la répète plus pour une archive)');
   assert.ok(text(jazz).includes('Espace Culturel Bernard-Dague, 4 rue du 8 Mai 1945, 95380 Louvres'));
   assert.equal(canonical(jazz), `${BASE}/sessions/jazz-2026/`);
-  assert.ok(jazz.includes('<title>Hoppy Music Session Jazz 2026 à Louvres, 21 novembre</title>'));
+  assert.ok(jazz.includes('<title>Soirée jazz à Louvres (95), 21 novembre 2026 | Hoppy Music</title>'));
   const ev = ldNodes(jazz).find(n => n['@type'] === 'MusicEvent');
   assert.equal(ev.startDate, '2026-11-21T17:00:00+01:00');
   assert.equal(ev.endDate, '2026-11-22T01:00:00+01:00');
