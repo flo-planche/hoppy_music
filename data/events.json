@@ -646,7 +646,7 @@
       "shortTitle": "Session Roller",
       "theme": "Roller",
       "anchor": "session-5",
-      "startDate": "2027-03-20",
+      "startDate": "2027-03-20T19:00:00+01:00",
       "venue": {
         "name": "Gymnase Jean Colignon",
         "street": "6 rue du 8 Mai 1945",
@@ -657,8 +657,8 @@
       "ticketing": {
         "state": "not-announced"
       },
-      "updatedAt": "2026-12-21",
-      "description": "En mai 2026, la première Session Roller avait installé une piste et une scène dans le gymnase Jean-Colignon : on venait rider ou simplement écouter, avec quatre artistes de 17h à 1h, un foodtruck et de la bière artisanale. On remet ça le samedi 20 mars 2027, au même endroit, 6 rue du 8 Mai 1945 à Louvres. Côté musique, il y en aura pour toutes les générations, des années 80 aux sons que les ados écoutent aujourd'hui. Des foodtrucks seront sur place. Pensez à vos rollers : l'an dernier, il n'y avait pas de location sur place. La programmation, les horaires et le tarif seront publiés ici.",
+      "updatedAt": "2026-12-22",
+      "description": "En mai 2026, la première Session Roller avait installé une piste et une scène dans le gymnase Jean-Colignon : on venait rider ou simplement écouter, avec quatre artistes de 17h à 1h, un foodtruck et de la bière artisanale. On remet ça le samedi 20 mars 2027, au même endroit, 6 rue du 8 Mai 1945 à Louvres. Côté musique, il y en aura pour toutes les générations, des années 80 aux sons que les ados écoutent aujourd'hui. Des foodtrucks seront sur place. Pensez à vos rollers : l'an dernier, il n'y avait pas de location sur place. Ça se passe de 19h à 1h. La programmation et le tarif seront publiés ici.",
       "cardText": "Retour de la piste de roller au gymnase Jean-Colignon, en musique des années 80 à aujourd'hui.",
       "images": [
         {
@@ -685,7 +685,8 @@
         "Funk",
         "Pop",
         "Années 80"
-      ]
+      ],
+      "endDate": "2027-03-21T01:00:00+01:00"
     },
     {
       "id": "session-2027-guinguette",
@@ -698,7 +699,7 @@
       "shortTitle": "Session Guinguette",
       "theme": "Guinguette",
       "anchor": "session-6",
-      "startDate": "2027-05-15",
+      "startDate": "2027-05-15T17:00:00+02:00",
       "venue": {
         "name": "Bois des Marlots",
         "street": "Rue des Marlots",
@@ -709,8 +710,8 @@
       "ticketing": {
         "state": "not-announced"
       },
-      "updatedAt": "2026-12-21",
-      "description": "Le samedi 15 mai 2027, la Session #6 accueille les habitants de Bad Sobernheim, la ville allemande jumelée avec Louvres. Pour l'occasion, on sort en plein air, façon guinguette, au bois des Marlots, rue des Marlots à Louvres. Jusqu'ici, les Sessions se passaient en salle : à La Grange à Dîmes d'Écouen, à la Brasserie d'Orville, au gymnase Jean-Colignon et à l'espace culturel Bernard-Dague. Côté musique, l'esprit guinguette : musette, chanson française et swing manouche. Des foodtrucks seront sur place. La programmation, les horaires et le tarif seront publiés ici.",
+      "updatedAt": "2026-12-22",
+      "description": "Le samedi 15 mai 2027, la Session #6 accueille les habitants de Bad Sobernheim, la ville allemande jumelée avec Louvres. Pour l'occasion, on sort en plein air, façon guinguette, au bois des Marlots, rue des Marlots à Louvres. Jusqu'ici, les Sessions se passaient en salle : à La Grange à Dîmes d'Écouen, à la Brasserie d'Orville, au gymnase Jean-Colignon et à l'espace culturel Bernard-Dague. Côté musique, l'esprit guinguette : musette, chanson française et swing manouche. Des foodtrucks seront sur place. Ça se passe de 17h à 2h. La programmation et le tarif seront publiés ici.",
       "cardText": "Guinguette en plein air au bois des Marlots, pour accueillir Bad Sobernheim, ville jumelée avec Louvres.",
       "images": [
         {
@@ -736,7 +737,8 @@
         "Musette",
         "Chanson française",
         "Swing manouche"
-      ]
+      ],
+      "endDate": "2027-05-16T02:00:00+02:00"
     },
     {
       "id": "session-2027-afro",
@@ -749,7 +751,7 @@
       "shortTitle": "Session Afro",
       "theme": "Afro",
       "anchor": "session-7",
-      "startDate": "2027-07-03",
+      "startDate": "2027-07-03T19:00:00+02:00",
       "venue": {
         "name": "Raquette Malraux",
         "street": "Rue André Malraux",
@@ -760,8 +762,8 @@
       "ticketing": {
         "state": "not-announced"
       },
-      "updatedAt": "2026-12-21",
-      "description": "La Session #7 sera consacrée aux musiques afro : afrobeats, afro house, coupé-décalé, rumba congolaise. Rendez-vous le samedi 3 juillet 2027, en plein air sur la raquette Malraux, rue André-Malraux à Louvres, à côté du collège. L'afrobeat a déjà eu sa place aux Sessions : Novy Collectif en avait joué un set à la Session Roller de mai 2026. Des foodtrucks seront sur place. La programmation, les horaires et le tarif seront publiés ici.",
+      "updatedAt": "2026-12-22",
+      "description": "La Session #7 sera consacrée aux musiques afro : afrobeats, afro house, coupé-décalé, rumba congolaise. Rendez-vous le samedi 3 juillet 2027, en plein air sur la raquette Malraux, rue André-Malraux à Louvres, à côté du collège. L'afrobeat a déjà eu sa place aux Sessions : Novy Collectif en avait joué un set à la Session Roller de mai 2026. Des foodtrucks seront sur place. Ça se passe de 19h à 1h. La programmation et le tarif seront publiés ici.",
       "cardText": "Afrobeats, afro house, coupé-décalé et rumba congolaise en plein air, sur la raquette Malraux.",
       "images": [
         {
@@ -789,7 +791,8 @@
         "Coupé-décalé",
         "Rumba congolaise"
       ],
-      "seoTitle": "Soirée afro à Louvres (95), samedi 3 juillet 2027 | Hoppy Music"
+      "seoTitle": "Soirée afro à Louvres (95), samedi 3 juillet 2027 | Hoppy Music",
+      "endDate": "2027-07-04T01:00:00+02:00"
     },
     {
       "id": "festival-2027",
@@ -800,7 +803,7 @@
       "edition": 3,
       "title": "Hoppy Music Festival 2027",
       "shortTitle": "3ᵉ édition",
-      "startDate": "2027-09-11",
+      "startDate": "2027-09-11T15:00:00+02:00",
       "venue": {
         "street": "Rue du 8 Mai 1945",
         "postalCode": "95380",
@@ -810,8 +813,8 @@
       "ticketing": {
         "state": "not-announced"
       },
-      "updatedAt": "2026-12-21",
-      "description": "Le Hoppy Music Festival revient pour sa 3ᵉ édition le samedi 11 septembre 2027, rue du 8 Mai 1945 à Louvres, au même endroit qu'en 2026. La première édition avait eu lieu en 2024, chemin de Chennevières. L'an dernier, sept artistes s'étaient succédé sur scène, avec les bières de la Brasserie d'Orville, des foodtrucks et un village d'artisans et d'associations. Le village et les foodtrucks seront de retour en 2027, et la programmation restera éclectique, comme les deux premières fois : rock psyché, reggae, drum & bass et blues en 2024, puis pop française, rap, rock alternatif et musiques caribéennes en 2026. Elle sera annoncée ici.",
+      "updatedAt": "2026-12-22",
+      "description": "Le Hoppy Music Festival revient pour sa 3ᵉ édition le samedi 11 septembre 2027, de 15h à 2h, rue du 8 Mai 1945 à Louvres, au même endroit qu'en 2026. La première édition avait eu lieu en 2024, chemin de Chennevières. L'an dernier, sept artistes s'étaient succédé sur scène, avec les bières de la Brasserie d'Orville, des foodtrucks et un village d'artisans et d'associations. Le village et les foodtrucks seront de retour en 2027, et la programmation restera éclectique, comme les deux premières fois : rock psyché, reggae, drum & bass et blues en 2024, puis pop française, rap, rock alternatif et musiques caribéennes en 2026. Elle sera annoncée ici.",
       "cardText": "3ᵉ édition, rue du 8 Mai 1945 : concerts éclectiques et village d'artisans et d'associations. Programmation à venir.",
       "images": [
         {
@@ -837,7 +840,8 @@
       "practicalInfo": {
         "food": "Foodtrucks sur place"
       },
-      "seoTitle": "Hoppy Music Festival 2027 à Louvres, Val-d'Oise (95), 11 septembre"
+      "seoTitle": "Hoppy Music Festival 2027 à Louvres, Val-d'Oise (95), 11 septembre",
+      "endDate": "2027-09-12T02:00:00+02:00"
     }
   ]
 }
