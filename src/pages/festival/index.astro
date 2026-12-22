@@ -28,7 +28,8 @@ const heldSentence = held.length
   ? `${ucfirst(countFem(held.length, 'édition'))} ${held.length > 1 ? 'ont' : 'a'} eu lieu, ${listFr(chrono.map(e => `le ${formatDateShort(e)}`))}.`
   : '';
 const genresSentence = chrono.filter(e => e.genres?.length).map(e => `${e.genres!.map(g => lcfirst(g)).join(', ')} en ${c.year(e)}`).join(' ; ');
-const description = `Le Hoppy Music Festival à Louvres (Val-d'Oise) : concerts d'artistes locaux, bières artisanales, foodtrucks. Éditions ${listFr(heldYears.map(String))}${nextAnnounced?.announcedYear ? ` ; prochaine édition annoncée pour ${nextAnnounced.announcedYear}` : ''}.`;
+const next = upcoming[0];
+const description = `Festival de musique à Louvres (Val-d'Oise, 95) : artistes locaux, bières artisanales, foodtrucks. ${next ? `${next.edition}ᵉ édition le ${formatDateShort(next)}` : nextAnnounced?.announcedYear ? `Prochaine édition annoncée pour ${nextAnnounced.announcedYear}` : ''}${heldYears.length ? `, après ${listFr(heldYears.map(String))}` : ''}.`;
 const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Festival', path: '/festival/' }];
 const latest = held[0];
 // En-tête : trois photos des éditions passées (mosaïque, comme l'agenda). Choix éditorial dans
@@ -37,7 +38,7 @@ const curated = introPhotos(c, 'festival');
 const mosaic = curated.length >= 3 ? curated : mosaicPhotos(c, held);
 ---
 <BaseLayout
-    title="Hoppy Music Festival | Festival de musique à Louvres (95)"
+    title="Hoppy Music Festival | Festival de musique à Louvres, Val-d'Oise (95)"
     description={description}
     path="/festival/"
     image={latest ? c.heroPhoto(latest) : c.site.defaultImage}
