@@ -34,11 +34,11 @@ const latest = archives.find(e => e.status !== 'cancelled' && c.galleryPhotos(e)
 // data/site.json (curation.intros.sessions), sinon sélection automatique.
 const curated = introPhotos(c, 'sessions');
 const mosaic = curated.length >= 3 ? curated : mosaicPhotos(c, archives);
-const description = `Les Hoppy Music Sessions : soirées concerts à thème à ${listFr(cities)} (95). Programmations, lieux, tarifs pratiqués et photos des ${held.length} Sessions.`;
+const description = `Roller disco, guinguette, soirée afro, jazz, électro : les Hoppy Music Sessions sont des soirées concerts à thème à ${listFr(cities)}, dans le Val-d'Oise (95). Dates, lieux et photos.`;
 const lead = `Les Hoppy Music Sessions sont des soirées de concerts organisées par l'association Culture Louvres et Alentours entre deux éditions du festival. ${heldSentence}`;
 ---
 <BaseLayout
-    title="Hoppy Music Sessions | Concerts à Louvres et alentours (95)"
+    title="Hoppy Music Sessions | Soirées concerts à Louvres, Val-d'Oise (95)"
     description={description}
     path="/sessions/"
     image={latest ? c.heroPhoto(latest) : c.site.defaultImage}

@@ -31,7 +31,7 @@ const curated = introPhotos(c, 'agenda');
 const mosaic = curated.length >= 3 ? curated : archives.filter(e => e.status !== 'cancelled' && c.galleryPhotos(e).length).slice(0, 3)
   .map((e, i) => ({ photo: secondaryPhoto(c, e, i === 0 ? 'portrait' : i === 1 ? 'any' : 'portrait'), label: c.plainName(e) }));
 
-const title = 'Agenda des concerts Hoppy Music à Louvres (95)';
+const title = "Agenda des concerts Hoppy Music à Louvres, Val-d'Oise (95)";
 const description = "Prochains concerts Hoppy Music à Louvres et dans le Val-d'Oise : dates confirmées du festival et des Sessions, puis archives de toutes les éditions depuis 2024.";
 const listed = [...upcoming, ...cancelled, ...announced.filter(e => hasPage(e)), ...archives];
 ---

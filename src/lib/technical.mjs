@@ -1,4 +1,5 @@
 // Fichiers techniques : sitemap.xml, robots.txt, llms.txt (servis par src/pages/*.ts).
+import { listFr } from './text.mjs';
 import { hasPage, eventPath, formatHours, lastModified, toInstant, parisDateString } from './events.mjs';
 
 /**
@@ -50,14 +51,15 @@ export function llms(c) {
   const announced = c.lists.announced();
   const archives = c.lists.past();
   const festivals = c.lists.festivals();
-  const years = festivals.map(e => c.year(e));
+  const years = festivals.filter(e => c.state(e) === 'past' && e.status !== 'cancelled').map(e => c.year(e));
+  const nextFestival = festivals.find(e => c.active(e));
   const announcedFestival = announced.find(e => e.kind === 'festival' && e.announcedYear);
-  const festivalNote = [years.length ? `éditions ${years.join(' et ')}` : '', announcedFestival ? `prochaine annoncée pour ${announcedFestival.announcedYear}` : ''].filter(Boolean).join(', ');
+  const festivalNote = [years.length ? `éditions ${listFr(years.map(String))}` : '', nextFestival ? `prochaine édition le ${c.dateText(nextFestival).toLowerCase()}` : announcedFestival ? `prochaine annoncée pour ${announcedFestival.announcedYear}` : ''].filter(Boolean).join(', ');
   const line = e => `- [${e.title}](${c.abs(eventPath(e))}) : ${c.dateText(e)}${formatHours(e) ? ', ' + formatHours(e) : ''}${e.venue ? ', ' + c.venueLine(e) : ''}${e.performers?.length ? `. Programmation : ${e.performers.map(p => p.name).join(', ')}` : ''}${e.priceText ? `. Tarif : ${e.priceText.replace(/\.$/, '')}` : ''}`;
   const o = c.site.organization;
   return `# Hoppy Music
 
-> Hoppy Music est un projet musical associatif à Louvres (95380, Val-d'Oise, Île-de-France), porté par l'association Culture Louvres et Alentours. Il organise le Hoppy Music Festival (${festivalNote}) et les Hoppy Music Sessions, des soirées de concerts à thème entre deux festivals.
+> Hoppy Music est un projet musical associatif à Louvres (95380, Val-d'Oise, Île-de-France), porté par l'association Culture Louvres et Alentours. Il organise le Hoppy Music Festival (${festivalNote}) et les Hoppy Music Sessions, des soirées de concerts à thème entre deux festivals (roller disco, guinguette, soirée afro, jazz, nuit électronique). Tout se passe dans le Val-d'Oise (95), en Plaine de France, près de Roissy.
 
 Ce fichier est généré automatiquement depuis les mêmes données que le site. Seules les dates confirmées par l'association sont listées ; un événement passé n'est jamais présenté comme à venir.
 
