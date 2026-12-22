@@ -30,6 +30,33 @@ const heldSentence = held.length
 const genresSentence = chrono.filter(e => e.genres?.length).map(e => `${e.genres!.map(g => lcfirst(g)).join(', ')} en ${c.year(e)}`).join(' ; ');
 const next = upcoming[0];
 const description = `Festival de musique à Louvres (Val-d'Oise, 95) : artistes locaux, bières artisanales, foodtrucks. ${next ? `${next.edition}ᵉ édition le ${formatDateShort(next)}` : nextAnnounced?.announcedYear ? `Prochaine édition annoncée pour ${nextAnnounced.announcedYear}` : ''}${heldYears.length ? `, après ${listFr(heldYears.map(String))}` : ''}.`;
+// Questions : formulées comme les recherches (« festival dans le 95 », « festival Val-d'Oise »),
+// réponses tirées de data/ uniquement. Reprises en JSON-LD FAQPage pour les moteurs et les IA.
+const allGenres = [...new Set(chrono.flatMap(e => (e.genres || []).map(g => lcfirst(g))))];
+const nextPlace = next?.venue ? c.venueLine(next) : '';
+const faq = [
+  next && {
+    q: `Quel festival de musique dans le Val-d'Oise (95) en ${new Intl.DateTimeFormat('fr-FR', { month: 'long', timeZone: 'Europe/Paris' }).format(new Date(next.startDate!))} ${c.year(next)} ?`,
+    a: `Le Hoppy Music Festival, ${next.edition}ᵉ édition, a lieu le ${formatDateShort(next)}${nextPlace ? `, ${nextPlace}` : ' à Louvres'}. ${next.performers?.length ? `Programmation : ${next.performers.map(p => p.name).join(', ')}.` : 'La programmation sera publiée sur cette page.'}`,
+  },
+  {
+    q: 'Le Hoppy Music Festival a-t-il lieu tous les ans ?',
+    a: `${held.length ? `${ucfirst(countFem(held.length, 'édition'))} ${held.length > 1 ? 'ont' : 'a'} eu lieu, en ${listFr(heldYears.map(String))}.` : ''} ${next ? `La ${next.edition}ᵉ est prévue le ${formatDateShort(next)}.` : nextAnnounced?.announcedYear ? `La prochaine édition est annoncée pour ${nextAnnounced.announcedYear}, sans date publiée à ce jour.` : 'La prochaine édition sera annoncée sur cette page.'}`.trim(),
+  },
+  allGenres.length && {
+    q: 'Quels styles de musique au festival ?',
+    a: `La programmation change à chaque édition et mélange les styles. Sont déjà passés sur scène : ${listFr(allGenres)}.`,
+  },
+  {
+    q: 'Le festival est-il payant ?',
+    a: `Cela dépend de l'édition. ${held.filter(e => e.priceText).map(e => `En ${c.year(e)} : ${lcfirst(e.priceText!)}.`).join(' ')} ${next?.priceText ? `En ${c.year(next)} : ${lcfirst(next.priceText)}.` : 'Les tarifs de la prochaine édition seront publiés ici.'}`,
+  },
+  {
+    q: 'Où se trouve Louvres ?',
+    a: "Louvres (95380) est une commune du Val-d'Oise, en Plaine de France, près de Roissy. Le festival s'y tient depuis sa première édition.",
+  },
+].filter(Boolean) as { q: string; a: string }[];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 const crumbs = [{ name: 'Accueil', path: '/' }, { name: 'Festival', path: '/festival/' }];
 const latest = held[0];
 // En-tête : trois photos des éditions passées (mosaïque, comme l'agenda). Choix éditorial dans
@@ -38,13 +65,13 @@ const curated = introPhotos(c, 'festival');
 const mosaic = curated.length >= 3 ? curated : mosaicPhotos(c, held);
 ---
 <BaseLayout
-    title="Hoppy Music Festival | Festival de musique à Louvres, Val-d'Oise (95)"
+    title="Hoppy Music Festival | Festival dans le 95, à Louvres (Val-d'Oise)"
     description={description}
     path="/festival/"
     image={latest ? c.heroPhoto(latest) : c.site.defaultImage}
     section="festival"
     breadcrumbs={crumbs}
-    jsonld={[collectionLd(c, '/festival/', 'Hoppy Music Festival', description, [...upcoming, ...announced.filter(e => e.startDate), ...shown])]}
+    jsonld={[collectionLd(c, '/festival/', 'Hoppy Music Festival', description, [...upcoming, ...announced.filter(e => e.startDate), ...shown]), faqLd]}
     navTransparent
     preloadImage={mosaic[0] ? { src: mosaic[0].photo.src, srcset: srcset(mosaic[0].photo), sizes: '(max-width: 640px) 100vw, 34vw' } : undefined}
 >
@@ -52,7 +79,7 @@ const mosaic = curated.length >= 3 ? curated : mosaicPhotos(c, held);
         <ListHero
             crumbs={crumbs}
             layout="mosaic"
-            title="Hoppy Music Festival à Louvres (Val-d'Oise)"
+            title="Hoppy Music Festival à Louvres (Val-d'Oise, 95)"
             photos={mosaic}
             lead={`Le Hoppy Music Festival est le grand rendez-vous de Hoppy Music à Louvres, dans le Val-d'Oise, organisé par l'association Culture Louvres et Alentours. ${heldSentence}`}
         />
@@ -62,7 +89,7 @@ const mosaic = curated.length >= 3 ? curated : mosaicPhotos(c, held);
                 <h2 id="h-bref" class="fh-label">Le festival en bref</h2>
                 <div class="fh-brief-text">
                     {genresSentence && <p class="fh-quote">Le festival programme des artistes de la scène francilienne et locale, dans des styles très différents : {genresSentence}.</p>}
-                    <p>La bière artisanale fait partie du projet depuis le début. <em>Hop</em> veut dire houblon en anglais.</p>
+                    <p>C'est un festival de musique dans le 95, à Louvres, en Plaine de France. La bière artisanale fait partie du projet depuis le début. <em>Hop</em> veut dire houblon en anglais.</p>
                     <p>Entre deux festivals, les <a href="/sessions/">Hoppy Music Sessions</a> proposent des soirées à thème à Louvres et alentours.</p>
                 </div>
             </div>
@@ -101,10 +128,7 @@ const mosaic = curated.length >= 3 ? curated : mosaicPhotos(c, held);
             <div class="fh-inner fh-brief-grid">
                 <h2 id="h-faq" class="fh-label">Questions sur le festival</h2>
                 <dl class="fh-qa">
-                    <dt>Le Hoppy Music Festival a-t-il lieu tous les ans ?</dt>
-                    <dd>{heldSentence ? `${ucfirst(countFem(held.length, 'édition'))} ${held.length > 1 ? 'ont' : 'a'} eu lieu, en ${listFr(heldYears.map(String))}.` : ''} {nextAnnounced?.announcedYear ? `La prochaine édition est annoncée pour ${nextAnnounced.announcedYear}, sans date publiée à ce jour.` : 'La prochaine édition sera annoncée sur cette page.'}</dd>
-                    <dt>Le festival est-il payant ?</dt>
-                    <dd>Cela dépend de l'édition. {held.filter(e => e.priceText).map(e => `En ${c.year(e)} : ${lcfirst(e.priceText!)}.`).join(' ')} Les tarifs de la prochaine édition seront publiés avec sa date.</dd>
+                    {faq.map(q => <><dt>{q.q}</dt><dd>{q.a}</dd></>)}
                 </dl>
             </div>
         </section>
