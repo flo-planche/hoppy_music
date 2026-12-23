@@ -62,10 +62,13 @@ export function toLocation(event) {
   };
 }
 
-/** Photo de l'événement : la photo de hero (data/photos.json), sinon l'affiche, sinon l'image par défaut du site. */
+/**
+ * Photo de l'événement, comme la page du site : photo de hero (data/photos.json), sinon 1re photo,
+ * sinon l'image choisie dans events.json (images), sinon l'affiche, sinon l'image par défaut.
+ */
 function pickImage(event, photos, site) {
-  const hero = (photos[event.id] || []).find(p => p.heroCandidate);
-  const img = hero || event.poster || site.defaultImage;
+  const list = (photos[event.id] || []).filter(p => p.subject !== 'affiche');
+  const img = list.find(p => p.heroCandidate) || list[0] || event.images?.[0] || event.poster || site.defaultImage;
   return img ? { url: absolute(site, img.src), credit: img.credit } : null;
 }
 
